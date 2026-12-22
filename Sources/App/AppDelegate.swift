@@ -120,7 +120,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// iOS starts a monitor at a common size, not at its best one, and may even call a small fallback size its preferred one.
     private func useBestSize(of screen: UIScreen) {
         var mode = screen.preferredMode
-        if (mode?.size.height ?? 0) < 720 { mode = screen.availableModes.max { $0.size.height < $1.size.height } }
+        if (mode?.size.height ?? 0) <= 480 { mode = screen.availableModes.max { $0.size.height < $1.size.height } }
         guard let best = mode, best.size != screen.currentMode?.size else { return }
         if asked != best.size { asked = best.size; tries = 0 }
         guard tries < 3 else { return }

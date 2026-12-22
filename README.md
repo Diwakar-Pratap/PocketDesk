@@ -55,6 +55,8 @@ Open PocketDesk, then plug in the monitor. Without a monitor you get a small liv
 | Swipe three fingers up / down | All windows / show the desktop |
 | Swipe three fingers left or right | Switches window |
 
+With a monitor connected, you can also hold the phone sideways for a wider trackpad.
+
 While a monitor is connected, the phone's screen goes black after 30 seconds without a touch, to save its battery. The trackpad still works in the dark, and a touch lights the phone up again. You can turn this off in Settings on the desktop.
 
 Keyboard shortcuts are listed in PocketDesk's Settings. For a Bluetooth or USB mouse, turn on **Settings > Accessibility > Touch > AssistiveTouch**.

@@ -5,3 +5,8 @@ DerivedData/
 .DS_Store
 shots/
 *.ipa
+node_modules/
+__pycache__/
+out/
+Payload/
+install.log

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>frame</title>
+<style>body{margin:0;font:16px sans-serif} #h{position:absolute;left:0;top:0;width:300px;height:30px;background:#eee} #h:hover{background:rgb(1,2,3)}
+#b{position:absolute;left:10px;top:40px;width:100px;height:30px} #i{position:absolute;left:130px;top:40px;width:120px;height:24px} #s{position:absolute;left:10px;top:80px}
+#v{position:absolute;left:130px;top:80px;width:60px;height:30px;background:#369} iframe{position:absolute;left:10px;top:120px;width:300px;height:120px;border:2px solid}</style>
+<div id="h">hover</div><button id="b">B</button><input id="i"><select id="s"><option>one<option>two</select><div id="v"></div>
+<script src="/dev/native.js"></script><script src="/page.js"></script><script src="/input.js"></script>
+<script>
+const log = [];
+for (const t of ['mousedown', 'mouseup', 'click', 'mouseleave']) b.addEventListener(t, () => log.push(t));
+v.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen()));
+const inner = new URLSearchParams(location.search).get('inner');
+if (inner) document.body.append(Object.assign(document.createElement('iframe'), { src: inner, id: 'f' }));
+</script>

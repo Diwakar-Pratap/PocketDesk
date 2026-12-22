@@ -24,6 +24,9 @@ import WebKit
         let major = UIDevice.current.systemVersion.split(separator: ".").first ?? "18"
         c.applicationNameForUserAgent = "Version/\(major).0 Safari/605.1.15"
         let u = c.userContentController
+        if #unavailable(iOS 18.4) {
+            u.addUserScript(WKUserScript(source: "window.__pdNoUpload = true", injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
+        }
         u.addUserScript(script("page", .page))
         u.addUserScript(script("input", world))
         u.add(bridge, contentWorld: world, name: "pdInput")
@@ -40,8 +43,12 @@ final class DeskWebView: WKWebView {
 final class WebBridge: NSObject, WKScriptMessageHandler {
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
         guard let pane = (m.webView as? DeskWebView)?.pane, let body = m.body as? [String: Any] else { return }
-        if m.name == "pdInput", let code = body["claim"] as? String { pane.claimed(code, by: m.frameInfo) }
-        if m.name == "pdPage", m.frameInfo.isMainFrame, let on = body["fullscreen"] as? Bool { pane.owner?.pane(pane, fullscreen: on) }
+        if m.name == "pdInput", let code = body["claim"] as? String, let id = body["id"] as? String {
+            pane.claimed(code, by: WebPane.Frame(id: id, info: m.frameInfo))
+        }
+        guard m.name == "pdPage" else { return }
+        if m.frameInfo.isMainFrame, let on = body["fullscreen"] as? Bool { pane.owner?.pane(pane, fullscreen: on) }
+        if body["upload"] != nil { DesktopView.shared.toast("Uploading files to websites needs iOS 18.4 or later") }
     }
 }
 
@@ -57,6 +64,8 @@ final class WebBridge: NSObject, WKScriptMessageHandler {
 /// A web page on the desktop. Turns pointer and key events into input for the page, one at a time and in order.
 final class WebPane: UIView, PointerTarget, KeyTarget {
     typealias Reply = [String: Any]
+    /// A frame inside the page. The id is new for every page the frame loads.
+    struct Frame { let id: String, info: WKFrameInfo }
     private struct Item { var event: [String: Any]; var done: ((Reply) -> Void)? }
 
     let web: DeskWebView
@@ -66,11 +75,12 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
     private var queue: [Item] = []
     private var busy = false
     private var ticket = 0
-    private var claims: [String: WKFrameInfo] = [:]
+    private var claims: [String: Frame] = [:]
     private var claimOrder: [String] = []
-    private var waiting: [String: (WKFrameInfo?) -> Void] = [:]
-    private var pressFrame: WKFrameInfo?
-    private var hoverFrame: WKFrameInfo?
+    private var waiting: [String: (Frame?) -> Void] = [:]
+    /// The frames under the pointer, and those of the last click. Outermost first.
+    private var hovered: [Frame] = []
+    private var clicked: [Frame] = []
     /// Where the last click landed, so a dropdown's answer goes back to the frame that has the dropdown.
     private var answerFrame: WKFrameInfo?
     private var observers: [NSKeyValueObservation] = []
@@ -183,63 +193,61 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
         }
         // A page stuck in a long task must not freeze its window for good.
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { finish([:], false) }
-        run(item.event, in: nil, depth: 0) { finish($0, true) }
+        run(item.event, in: []) { finish($0, true) }
     }
 
-    private func run(_ event: [String: Any], in frame: WKFrameInfo?, depth: Int, done: @escaping (Reply) -> Void) {
-        guard let data = try? JSONSerialization.data(withJSONObject: event), let json = String(data: data, encoding: .utf8) else { done([:]); return }
-        web.evaluateJavaScript("window.__pd ? window.__pd.run(\(json)) : '{}'", in: frame, in: WebEngine.world) { [weak self] result in
+    private func call(_ event: [String: Any], in frame: WKFrameInfo?, done: @escaping (Reply) -> Void = { _ in }) {
+        web.callAsyncJavaScript("return window.__pd ? window.__pd.run(e) : '{}'", arguments: ["e": event], in: frame, in: WebEngine.world) { result in
             MainActor.assumeIsolated {
-                guard let self else { return }
                 guard case .success(let value) = result, let s = value as? String,
                       let r = (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? Reply else { done([:]); return }
                 #if DEBUG
                 if let e = r["error"] { print("PocketDesk input error:", e, event) }
                 #endif
-                guard let code = r["frame"] as? String, depth < 6 else {
-                    self.track(event, frame)
-                    done(r)
-                    return
-                }
-                var next = event
-                if let nx = r["nx"], let ny = r["ny"] { next["nx"] = nx; next["ny"] = ny }
-                self.awaitClaim(code) { info in
-                    guard let info else { done([:]); return }
-                    self.run(next, in: info, depth: depth + 1, done: done)
-                }
+                done(r)
             }
         }
     }
 
-    /// Tells a frame when a press or hover that began in it has ended somewhere else.
-    private func track(_ event: [String: Any], _ frame: WKFrameInfo?) {
-        func quiet(_ t: String, _ f: WKFrameInfo) {
-            web.evaluateJavaScript("window.__pd && window.__pd.run({t:'\(t)'})", in: f, in: WebEngine.world, completionHandler: nil)
+    /// Runs an event in the page, following it into frames from other sites. `path` is the frames entered so far.
+    private func run(_ event: [String: Any], in path: [Frame], done: @escaping (Reply) -> Void) {
+        call(event, in: path.last?.info) { [weak self] r in
+            guard let self else { return }
+            guard let code = r["frame"] as? String, path.count < 6 else {
+                self.track(event, path)
+                done(r)
+                return
+            }
+            var next = event
+            if let nx = r["nx"], let ny = r["ny"] { next["nx"] = nx; next["ny"] = ny }
+            self.awaitClaim(code) { frame in
+                guard let frame else { done([:]); return }
+                self.run(next, in: path + [frame], done: done)
+            }
+        }
+    }
+
+    /// A frame can't tell when the pointer or the caret has gone somewhere else, so it is told from here.
+    private func track(_ event: [String: Any], _ path: [Frame]) {
+        func left(_ old: [Frame], _ message: String) {
+            for f in old where !path.contains(where: { $0.id == f.id }) { call(["t": message], in: f.info) }
         }
         switch event["t"] as? String {
-        case "down": pressFrame = frame
-        case "up":
-            if frame == nil, let f = pressFrame { quiet("cancel", f) }
-            pressFrame = nil
-            answerFrame = frame
-        case "move":
-            if frame == nil, let f = hoverFrame { quiet("leave", f) }
-            hoverFrame = frame
-        case "leave":
-            if let f = hoverFrame { quiet("leave", f) }
-            hoverFrame = nil
+        case "move", "leave": left(hovered, "leave"); hovered = path
+        case "down": left(clicked, "away"); clicked = path
+        case "up": answerFrame = path.last?.info
         default: break
         }
     }
 
-    func claimed(_ code: String, by frame: WKFrameInfo) {
+    func claimed(_ code: String, by frame: Frame) {
         if let w = waiting.removeValue(forKey: code) { w(frame); return }
         claims[code] = frame
         claimOrder.append(code)
         if claimOrder.count > 16 { claims[claimOrder.removeFirst()] = nil }
     }
 
-    private func awaitClaim(_ code: String, _ done: @escaping (WKFrameInfo?) -> Void) {
+    private func awaitClaim(_ code: String, _ done: @escaping (Frame?) -> Void) {
         if let f = claims.removeValue(forKey: code) { done(f); return }
         waiting[code] = done
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
@@ -279,9 +287,7 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
     private var shape = CursorKind.arrow
     func cursor(at local: CGPoint) -> CursorKind { shape }
 
-    func focusChanged(_ focused: Bool) {
-        if focused { send(["t": "state"]) }
-    }
+    func focusChanged(_ focused: Bool) { send(["t": focused ? "state" : "away"]) }
 
     func handleKey(_ k: KeyStroke) -> Bool {
         if owner?.pane(self, shortcut: k) == true { return true }
@@ -340,10 +346,7 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
     }
 
     /// Answers go to the frame that asked. Going through the queue would send them to wherever the pointer is now.
-    private func reply(_ event: [String: Any]) {
-        guard let data = try? JSONSerialization.data(withJSONObject: event), let json = String(data: data, encoding: .utf8) else { return }
-        web.evaluateJavaScript("window.__pd && window.__pd.run(\(json))", in: answerFrame, in: WebEngine.world, completionHandler: nil)
-    }
+    private func reply(_ event: [String: Any]) { call(event, in: answerFrame) }
 
     func pasteText() {
         guard let s = UIPasteboard.general.string, !s.isEmpty else { return }
@@ -465,8 +468,8 @@ extension WebPane: WKNavigationDelegate, WKDownloadDelegate {
     }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        pressFrame = nil
-        hoverFrame = nil
+        hovered = []
+        clicked = []
         answerFrame = nil
         editable = false
         owner?.pane(self, fullscreen: false)
@@ -474,7 +477,7 @@ extension WebPane: WKNavigationDelegate, WKDownloadDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if DesktopView.shared.isKeyTarget(self) { send(["t": "state"]) }
+        focusChanged(DesktopView.shared.isKeyTarget(self))
         owner?.paneChanged(self)
     }
 

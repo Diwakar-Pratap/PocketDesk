@@ -231,7 +231,7 @@ final class WebInputTests: DeskCase {
 
     func testTypingEditingAndSubmitting() async throws {
         try await page("<form onsubmit='log.push(\"sent:\"+q.value);return false'><input id=q size=40></form>")
-        _ = try await js("q.addEventListener('focus',()=>log.push('focus')); 1")
+        _ = try await js("q.addEventListener('focus', () => log.push('focus')); 1")
         click(try await at("#q"))
         try await settle("focus", "log")
         try await until("the keyboard to be wanted") { pane.wantsKeyboard }
@@ -290,15 +290,33 @@ final class WebInputTests: DeskCase {
     }
 
     func testFrameFromAnotherSite() async throws {
-        try await page("<div style='height:40px'></div><iframe id=f sandbox='allow-scripts' style='width:500px;height:220px;border:3px solid' srcdoc=\"<body style='margin:0'><button id=b style='position:absolute;left:100px;top:50px;width:120px;height:40px' onclick='parent.postMessage(&quot;clicked&quot;,&quot;*&quot;)'>B</button><input id=i style='position:absolute;left:100px;top:120px;width:200px;height:30px' oninput='parent.postMessage(&quot;typed:&quot;+this.value,&quot;*&quot;)'></body>\"></iframe>")
+        let say = "parent.postMessage", all = "&quot;*&quot;"
+        let frame = """
+        <body style='margin:0'><div style='position:absolute;width:90px;height:40px;background:#eee' onmouseenter='\(say)(&quot;in&quot;,\(all))' onmouseleave='\(say)(&quot;out&quot;,\(all))'></div>
+        <button style='position:absolute;left:100px;top:50px;width:120px;height:40px' onclick='\(say)(&quot;clicked&quot;,\(all))'>B</button>
+        <input style='position:absolute;left:100px;top:120px;width:200px;height:30px' oninput='\(say)(&quot;typed:&quot;+this.value,\(all))'>
+        <select style='position:absolute;left:350px;top:50px;width:80px;height:30px' onchange='\(say)(&quot;chose:&quot;+this.value,\(all))'><option>x<option>y</select></body>
+        """
+        try await page("<div style='height:40px'></div><iframe id=f sandbox='allow-scripts' style='width:500px;height:220px;border:3px solid' srcdoc=\"\(frame)\"></iframe>")
         _ = try await js("addEventListener('message', e => { if (typeof e.data === 'string') log.push(e.data) }); 1")
         try await pause(0.4)
-        click(try await at("#f", 163.0 / 506, 73.0 / 226))
+        func spot(_ x: Double, _ y: Double) async throws -> CGPoint { try await at("#f", (x + 3) / 506, (y + 3) / 226) }
+
+        click(try await spot(160, 70))
         try await settle("clicked", "log")
-        click(try await at("#f", 203.0 / 506, 138.0 / 226))
+        click(try await spot(200, 135))
         try await until("the keyboard to be wanted") { pane.wantsKeyboard }
         type("abc")
         try await settle("typed:abc", "log.at(-1)")
+        click(try await spot(390, 65))
+        try await pause(0.4)
+        for _ in 0..<2 { desk.key(.named("ArrowDown")) }
+        desk.key(.named("Enter"))
+        try await settle("chose:y", "log.at(-1)")
+        desk.movePointer(to: try await spot(40, 20))
+        try await settle("in", "log.at(-1)")
+        desk.movePointer(to: pane.convert(CGPoint(x: 60, y: 30), to: desk))
+        try await settle("out", "log.at(-1)")
     }
 
     func testAPageCannotFakeClicksInAFrame() async throws {
@@ -347,13 +365,25 @@ final class WebInputTests: DeskCase {
         try await until("the clipboard") { UIPasteboard.general.string == "Copythis" }
     }
 
-    func testHoverStyles() async throws {
-        try await page("<style>#m{display:none} #n:hover #m{display:block}</style><div id=n style='width:200px;padding:20px;background:#eee'>Menu<div id=m>Item</div></div>")
+    func testHoverStylesEvenWhenTheyNeedAMouse() async throws {
+        try await page("<style>#m{display:none} @media (hover: hover) { #n:hover #m{display:block} }</style><div id=n style='width:200px;padding:20px;background:#eee'>Menu<div id=m>Item</div></div>")
+        try await check("[matchMedia('(hover: hover)').matches, matchMedia('(pointer: coarse)').matches, navigator.maxTouchPoints]", "true,false,0")
         desk.movePointer(to: try await at("#n"))
-        try await until("the hover menu") {
-            desk.movePointer(by: CGVector(dx: 1, dy: 0))
-            return try await value("getComputedStyle(m).display") == "block"
-        }
+        try await settle("block", "getComputedStyle(m).display")
+        desk.movePointer(to: pane.convert(CGPoint(x: 600, y: 500), to: desk))
+        try await settle("none", "getComputedStyle(m).display")
+    }
+
+    func testAFocusedFieldLooksFocusedAndTypingStaysWithThePhone() async throws {
+        try await page("<style>#q:focus{color:rgb(1,2,3)}</style><input id=q>")
+        func find(_ v: UIView) -> KeyCaptureView? { v as? KeyCaptureView ?? v.subviews.lazy.compactMap(find).first }
+        let keys = try XCTUnwrap(desk.window.flatMap(find))
+        click(try await at("#q"))
+        try await settle("rgb(1, 2, 3)", "getComputedStyle(q).color")
+        try await pause(0.5)
+        XCTAssertTrue(keys.isFirstResponder)
+        desk.open(id: "calculator")
+        XCTAssertFalse(desk.isKeyTarget(pane))
     }
 
     func testFullscreenFillsTheMonitorAndEscapeLeaves() async throws {

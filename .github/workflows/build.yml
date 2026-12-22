@@ -2,6 +2,7 @@ name: Build
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,38 +11,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { ios: "26", runner: macos-26, phone: iPhone 17 Pro }
-          - { ios: "27", runner: xcode-27, phone: iPhone 18 Pro }
-    name: test-ios${{ matrix.ios }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 35
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: Generate the Xcode project
-        run: |
-          node Tests/calc.test.js
-          brew install --quiet xcodegen
-          xcodegen
-      - name: Test on a simulated iPhone
-        env:
-          TEST_RUNNER_SHOTS_DIR: ${{ github.workspace }}/out/shots
+      - name: Check the page scripts in WebKit
         run: |
           mkdir -p out
           set -o pipefail
-          xcodebuild test -project PocketDesk.xcodeproj -scheme PocketDesk -destination 'platform=iOS Simulator,name=${{ matrix.phone }}' \
-            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/full.log | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error"
+          node Tests/calc.test.js
+          npm install --no-save --silent playwright@1
+          npx playwright install --with-deps webkit > install.log 2>&1 || { tail -30 install.log; exit 1; }
+          python3 dev/preview.py > /dev/null 2>&1 &
+          sleep 2
+          node dev/webkit-check.mjs 2>&1 | tee out/full.log
       - name: Publish results
         if: always()
-        run: bash .github/publish-results.sh ci-test-ios${{ matrix.ios }} "${{ github.token }}"
+        run: bash .github/publish-results.sh ci-scripts "${{ github.token }}"
 
-  ipa:
+  ios27:
     runs-on: xcode-27
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: Build for iPhone, unsigned
@@ -52,24 +43,50 @@ jobs:
           set -o pipefail
           xcodebuild build -project PocketDesk.xcodeproj -scheme PocketDesk -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee out/full.log | grep -E "error:|BUILD"
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee -a out/full.log | grep -E "error:|BUILD"
           APP=DerivedData/Build/Products/Release-iphoneos/PocketDesk.app
-          # Without this API the monitor only mirrors the phone on iOS 27, which no simulator test would notice.
+          # Without this API the monitor only mirrors the phone on iOS 27.
           nm -u "$APP/PocketDesk" | grep -q UISceneAccessory || { echo "error: iOS 27 monitor support is missing" | tee -a out/full.log; exit 1; }
           mkdir Payload
           cp -R "$APP" Payload/
           zip -qry PocketDesk.ipa Payload
           ls -l PocketDesk.ipa
-      - name: Publish results
-        if: failure()
-        run: bash .github/publish-results.sh ci-ipa "${{ github.token }}"
       - uses: actions/upload-artifact@v5
         with:
           name: ipa
           path: PocketDesk.ipa
+      - name: Test on a simulated iPhone
+        run: bash .github/test.sh "iPhone 18 Pro"
+      - name: Connect a simulated monitor
+        if: always()
+        timeout-minutes: 6
+        run: bash .github/monitor-check.sh "iPhone 18 Pro" 2>&1 | tee -a out/full.log
+      - name: Publish results
+        if: always()
+        run: bash .github/publish-results.sh ci-ios27 "${{ github.token }}"
+
+  ios26:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test on a simulated iPhone
+        run: |
+          brew install --quiet xcodegen
+          xcodegen
+          bash .github/test.sh "iPhone 17 Pro"
+      - name: Connect a simulated monitor
+        if: always()
+        timeout-minutes: 6
+        run: bash .github/monitor-check.sh "iPhone 17 Pro" 2>&1 | tee -a out/full.log
+      - name: Publish results
+        if: always()
+        run: bash .github/publish-results.sh ci-ios26 "${{ github.token }}"
 
   release:
-    needs: [test, ipa]
+    needs: [scripts, ios27, ios26]
+    # GitHub sometimes has no free Mac for the iOS 26 tests. That alone doesn't hold back a release; a failed test does.
+    if: ${{ !cancelled() && needs.scripts.result == 'success' && needs.ios27.result == 'success' && needs.ios26.result != 'failure' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5

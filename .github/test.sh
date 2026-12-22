@@ -1,0 +1,7 @@
+#!/bin/bash
+# Runs every test on a simulated iPhone: test.sh <phone name>
+set -o pipefail
+mkdir -p out/shots
+TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test -project PocketDesk.xcodeproj -scheme PocketDesk -destination "platform=iOS Simulator,name=$1" \
+  -derivedDataPath DerivedData -test-timeouts-enabled YES -maximum-test-execution-time-allowance 60 CODE_SIGNING_ALLOWED=NO 2>&1 | tee -a out/full.log |
+  grep -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error"

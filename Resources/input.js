@@ -1,31 +1,35 @@
 // Recreates mouse and keyboard input inside a page. It runs in its own script world, so pages can't see or call it.
 //
 // Frames: a page can't reach into a frame from another site, and must not be able to fake clicks there. So when input
-// lands on a frame, a one-time code is posted to it; this same script inside the frame hands the code to the app over
-// a channel pages don't have, and the app then sends the input to that frame directly.
+// lands on such a frame, a one-time code is posted to it; this same script inside the frame hands the code to the app
+// over a channel pages don't have, and the app then sends the input to that frame directly.
 (() => {
   'use strict';
   if (window.__pd) return;
   const PD = 77777;
   const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pdInput;
-  const S = { hover: null, down: null, prevented: false, capture: null, drag: null, buttons: 0, x: 0, y: 0 };
+  // frame: the frame a press began in, which gets everything until release. sub: the frame the last click went to.
+  const S = { hover: null, down: null, frame: null, sub: null, picking: null, capture: null, drag: null, buttons: 0, x: 0, y: 0, keyboard: false, quiet: false };
   const TEXT = new Set(['text', 'search', 'url', 'tel', 'email', 'password', 'number', '']);
   const PICK = new Set(['date', 'time', 'datetime-local', 'month', 'week', 'color']);
+  const secret = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('');
+  const ID = secret(); // Lets the app tell frames apart.
 
   window.addEventListener('message', (e) => {
     const code = e.data && typeof e.data === 'object' && e.data.__pd;
     if (typeof code === 'string' && e.source === window.parent && window !== window.top && native) {
       e.stopImmediatePropagation();
-      native.postMessage({ claim: code });
+      native.postMessage({ claim: code, id: ID });
     }
   }, true);
   window.addEventListener('__pdcapture', (e) => { S.capture = e.composedPath()[0]; }, true);
   window.addEventListener('__pdrelease', () => { S.capture = null; }, true);
 
-  const isFrame = (el) => el && (el.localName === 'iframe' || el.localName === 'frame');
-  const isField = (el) => el && ((el.localName === 'input' && TEXT.has(el.type)) || el.localName === 'textarea');
+  const isFrame = (el) => !!el && (el.localName === 'iframe' || el.localName === 'frame');
+  const isField = (el) => !!el && ((el.localName === 'input' && TEXT.has(el.type)) || el.localName === 'textarea');
   const usable = (el) => isField(el) && !el.disabled && !el.readOnly;
   const editable = (el) => usable(el) || !!(el && el.isContentEditable);
+  const selectable = (el) => { const c = getComputedStyle(el); return c.userSelect !== 'none' && c.webkitUserSelect !== 'none'; };
 
   function point(e) {
     const v = window.visualViewport;
@@ -42,23 +46,30 @@
     }
   }
   function up(el) { return el.parentElement || (el.getRootNode && el.getRootNode().host) || null; }
+  function chain(el) { const a = []; for (; el; el = up(el)) a.push(el); return a; }
   function closest(el, test) { for (; el; el = up(el)) if (test(el)) return el; return null; }
   function active() {
     let el = document.activeElement;
     while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
     return el;
   }
-  function relay(frame, x, y) {
-    const code = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('');
-    const r = frame.getBoundingClientRect();
-    const k = frame.offsetWidth ? r.width / frame.offsetWidth : 1;
-    const out = { frame: code };
+
+  // This script inside a frame of the same site, which can simply be called. Null for a frame of another site.
+  function direct(frame) { try { return frame.contentWindow.__pd || null; } catch (e) { return null; } }
+  function relay(frame, e, x, y) {
+    if (!frame.contentWindow) return {};
+    const next = { ...e };
     if (x !== undefined) {
-      out.nx = (x - r.left - frame.clientLeft * k) / Math.max(1, frame.clientWidth * k);
-      out.ny = (y - r.top - frame.clientTop * k) / Math.max(1, frame.clientHeight * k);
+      const r = frame.getBoundingClientRect(), k = frame.offsetWidth ? r.width / frame.offsetWidth : 1;
+      next.nx = (x - r.left - frame.clientLeft * k) / Math.max(1, frame.clientWidth * k);
+      next.ny = (y - r.top - frame.clientTop * k) / Math.max(1, frame.clientHeight * k);
     }
+    const inside = direct(frame);
+    if (e.t === 'up') S.sub = inside;
+    if (inside) return inside.process(next);
+    const code = secret();
     frame.contentWindow.postMessage({ __pd: code }, '*');
-    return out;
+    return { frame: code, nx: next.nx, ny: next.ny };
   }
 
   // ---- mouse events
@@ -75,11 +86,11 @@
   const fireM = (el, type, i) => el.dispatchEvent(new MouseEvent(type, i));
   const fireP = (el, type, i) => el.dispatchEvent(new PointerEvent(type, pointerInit(i)));
 
-  function chain(el) { const a = []; for (; el; el = up(el)) a.push(el); return a; }
   function hover(el, x, y, e) {
     const old = S.hover && S.hover.isConnected ? S.hover : null;
     if (old === el) return;
     S.hover = el;
+    if (isFrame(old)) { const inside = direct(old); if (inside) inside.process({ t: 'leave' }); }
     const was = chain(old), now = chain(el);
     const left = was.filter((n) => !now.includes(n)), entered = now.filter((n) => !was.includes(n));
     const i = init(x, y, e, { button: -1 });
@@ -98,41 +109,110 @@
         fireP(n, 'pointerenter', { ...i, bubbles: false, relatedTarget: old });
         fireM(n, 'mouseenter', { ...i, button: 0, bubbles: false, relatedTarget: old });
       }
+      watch(el.getRootNode());
     }
-    hoverCSS(left, entered);
+    mark('hover', now);
   }
 
-  // Only a real pointer turns on :hover, so matching rules are copied to use an attribute. Style sheets loaded from
-  // another site can't be read; menus that depend on those open on click where the site supports it.
-  const HOVER = 'data-pd-hover';
-  let hoverReady = false;
-  const seen = new WeakMap();
-  function hoverCSS(left, entered) {
-    if (!hoverReady) { hoverReady = true; setTimeout(copyHover, 300); setInterval(copyHover, 4000); }
-    for (const n of left) if (n.hasAttribute && n.hasAttribute(HOVER)) n.removeAttribute(HOVER);
-    for (const n of entered) if (n.setAttribute && n !== document.documentElement && n !== document.body) n.setAttribute(HOVER, '');
+  // ---- :hover, :active and :focus
+  // Only a real pointer and a focused view turn these on, so matching rules are copied to use attributes instead.
+  // The copies live in a sheet of their own: adding rules to a site's sheets would break sites that count them.
+  // Style sheets from another site can't be read, so hover effects defined there don't show.
+  const STATES = /:(hover|active|focus-within|focus-visible|focus)(?![-\w])/;
+  const marks = {}, roots = new Map();
+  let timer = 0;
+  function mark(name, list) {
+    const attr = 'data-pd-' + name, old = marks[name] || [];
+    // Editors watch their own contents for changes, so nothing inside one is touched.
+    const now = list.filter((n) => n !== document.documentElement && n !== document.body && !(n.isContentEditable && n.parentElement && n.parentElement.isContentEditable));
+    for (const n of old) if (!now.includes(n)) n.removeAttribute(attr);
+    for (const n of now) if (!old.includes(n)) n.setAttribute(attr, '');
+    marks[name] = now;
   }
-  function copyHover() {
-    for (const sheet of [...document.styleSheets, ...(document.adoptedStyleSheets || [])]) {
-      let rules;
-      try { rules = sheet.cssRules; } catch (e) { continue; }
-      if (!rules || seen.get(sheet) === rules.length) continue;
-      walk(sheet, rules, 0);
-      seen.set(sheet, rules.length);
+  function markFocus() {
+    const el = active(), on = !!el && el !== document.body && el !== document.documentElement;
+    mark('focus', on ? [el] : []);
+    mark('focus-visible', on && (S.keyboard || editable(el)) ? [el] : []);
+    mark('focus-within', on ? chain(el) : []);
+    if (on) watch(el.getRootNode());
+  }
+  // iOS tells a page about focus only in the window it considers active, which one on the monitor never is.
+  // So whenever focus has moved without the events for it, they are sent from here.
+  let focused = null;
+  function syncFocus() {
+    const el = active(), now = el && el !== document.body && el !== document.documentElement ? el : null;
+    if (now !== focused) {
+      const old = focused && focused.isConnected ? focused : null;
+      const tell = (n, type, other) => n.dispatchEvent(new FocusEvent(type, { bubbles: type.length > 5, composed: true, view: window, relatedTarget: other }));
+      focused = now;
+      if (isFrame(old)) { const inside = direct(old); if (inside) inside.process({ t: 'away' }); } else if (old) { tell(old, 'blur', now); tell(old, 'focusout', now); }
+      if (now && now === focused && !isFrame(now)) { tell(now, 'focus', old); tell(now, 'focusin', old); }
+      redraw();
+    }
+    markFocus();
+  }
+  window.addEventListener('focus', (e) => { if (e.isTrusted && e.target !== window) focused = e.composedPath()[0]; }, true);
+  window.addEventListener('blur', (e) => { if (e.isTrusted && e.composedPath()[0] === focused) focused = null; }, true);
+  document.addEventListener('__pdfocus', syncFocus);
+
+  function watch(root) {
+    if (!root || !root.styleSheets) return;
+    if (!roots.has(root)) {
+      if (roots.size > 80) return;
+      roots.set(root, { sheet: null, parts: new Map() });
+      setTimeout(restyle, 0);
+    }
+    if (!timer) timer = setInterval(restyle, 3000);
+  }
+  function restyle() {
+    for (const [root, r] of roots) {
+      if (root.host && !root.host.isConnected) { roots.delete(root); continue; }
+      const own = root.adoptedStyleSheets || [], sheets = [...root.styleSheets, ...own].filter((s) => s !== r.sheet);
+      let changed = false;
+      for (const s of sheets) {
+        let rules = null;
+        try { rules = s.cssRules; } catch (e) { continue; }
+        const old = r.parts.get(s);
+        if (!rules || (old && old.n === rules.length)) continue;
+        const out = [];
+        collect(rules, out, 0);
+        const css = out.join('\n');
+        r.parts.set(s, { n: rules.length, css });
+        if (css !== (old ? old.css : '')) changed = true;
+      }
+      for (const [s, p] of r.parts) if (!sheets.includes(s)) { r.parts.delete(s); if (p.css) changed = true; }
+      if (changed) {
+        r.sheet = r.sheet || new CSSStyleSheet();
+        r.sheet.replaceSync([...r.parts.values()].map((p) => p.css).join('\n'));
+      }
+      if (r.sheet && !own.includes(r.sheet)) root.adoptedStyleSheets = [...own, r.sheet];
     }
   }
-  function walk(owner, rules, depth) {
-    if (rules.length > 6000 || depth > 4) return;
-    for (let i = rules.length - 1; i >= 0; i--) {
-      const r = rules[i];
-      if (r.selectorText && r.selectorText.includes(':hover') && !r.selectorText.includes(HOVER)) {
-        const next = rules[i + 1];
-        const sel = r.selectorText.replace(/:hover/g, `[${HOVER}]`);
-        if (next && next.selectorText === sel) continue;
-        try { owner.insertRule(`${sel}{${r.style.cssText}}`, i + 1); } catch (e) {}
-      } else if (r.cssRules && r.insertRule && !r.selectorText) walk(r, r.cssRules, depth + 1);
+  const swap = (s) => s.replace(new RegExp(STATES.source, 'g'), '[data-pd-$1]');
+  const desktop = (s) => s.replace(/\((any-)?hover:\s*hover\)|\((any-)?hover\)/g, '(min-width: 0px)').replace(/\((any-)?hover:\s*none\)/g, '(max-width: 0px)')
+    .replace(/\((any-)?pointer:\s*fine\)/g, '(min-width: 0px)').replace(/\((any-)?pointer:\s*(coarse|none)\)/g, '(max-width: 0px)');
+  function collect(rules, out, depth) {
+    if (depth > 6) return;
+    for (const r of rules) {
+      if (r.media && /hover|pointer/.test(r.media.mediaText)) {
+        // iOS says "no mouse", which switches many sites to their touch layout.
+        const t = desktop(r.media.mediaText);
+        if (t !== r.media.mediaText) r.media.mediaText = t;
+      }
+      if (r.selectorText !== undefined && STATES.test(r.selectorText)) { out.push(swap(r.cssText)); continue; }
+      let inner = r.cssRules;
+      if (r.styleSheet) { try { inner = r.styleSheet.cssRules; } catch (e) { inner = null; } }
+      if (!inner || !inner.length) continue;
+      const some = [];
+      collect(inner, some, depth + 1);
+      if (!some.length) continue;
+      if (r.styleSheet) out.push(...some);
+      else out.push(`${r.selectorText !== undefined ? r.selectorText : r.cssText.slice(0, r.cssText.indexOf('{'))}{${some.join('\n')}}`);
     }
   }
+  const startStyles = () => { watch(document); clearInterval(timer); timer = 0; };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startStyles); else startStyles();
+  window.addEventListener('load', () => setTimeout(restyle, 0));
 
   function cursorFor(el) {
     if (!el) return 'arrow';
@@ -148,7 +228,7 @@
     if (c === 'auto') {
       if (editable(el)) return 'text';
       if (closest(el, (n) => n.localName === 'a' && n.href)) return 'hand';
-      if ([...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && getComputedStyle(el).userSelect !== 'none') return 'text';
+      if ([...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && selectable(el)) return 'text';
     }
     return 'arrow';
   }
@@ -195,7 +275,6 @@
   function overlay() {
     if (host && host.isConnected) return layer;
     host = document.createElement('div');
-    host.style.cssText = '';
     Object.assign(host.style, { all: 'initial', position: 'fixed', left: '0', top: '0', width: '0', height: '0', zIndex: '2147483647', pointerEvents: 'none' });
     layer = host.attachShadow({ mode: 'closed' });
     document.documentElement.appendChild(host);
@@ -217,9 +296,9 @@
     clearInterval(blink);
     const el = active(), sel = getSelection();
     const field = isField(el) && canSelect(el);
-    const caretHere = field ? usable(el) : !!(el && el.isContentEditable && sel.rangeCount);
+    const caretHere = !S.quiet && (field ? usable(el) : !!(el && el.isContentEditable && sel.rangeCount));
     const ranged = field ? el.selectionStart !== el.selectionEnd : sel.rangeCount > 0 && !sel.isCollapsed;
-    if (!caretHere && !ranged && !(isField(el) && usable(el))) { if (layer) layer.replaceChildren(); return; }
+    if (!caretHere && !ranged && (S.quiet || !usable(el))) { if (layer) layer.replaceChildren(); return; }
     overlay().replaceChildren();
     const color = '#3b82f6';
     let caret = null;
@@ -256,7 +335,7 @@
         caret = { left: q.left, top: q.top, width: 1.5, height: q.height };
       }
     }
-    if (caret) {
+    if (caret && !S.quiet) {
       caret.width = 1.5;
       const c = box(caret, el && getComputedStyle(el).caretColor.startsWith('rgb') ? getComputedStyle(el).caretColor : color, '1');
       blink = setInterval(() => { c.style.opacity = c.style.opacity === '1' ? '0' : '1'; }, 530);
@@ -264,6 +343,7 @@
   }
   function redraw() { if (!drawQueued) { drawQueued = true; requestAnimationFrame(draw); } }
   for (const n of ['selectionchange', 'input', 'focusin', 'focusout']) document.addEventListener(n, redraw, true);
+  for (const n of ['focusin', 'focusout']) document.addEventListener(n, () => setTimeout(markFocus, 0), true);
   window.addEventListener('scroll', redraw, { capture: true, passive: true });
   window.addEventListener('resize', redraw, { passive: true });
 
@@ -294,13 +374,20 @@
   // ---- pointer
   function move(e) {
     const [x, y] = point(e);
+    if (S.frame) {
+      if (S.frame.isConnected) return relay(S.frame, e, x, y);
+      S.frame = null;
+    }
     S.x = x; S.y = y;
     let el = at(x, y);
-    if (S.capture && S.capture.isConnected && S.buttons) el = S.capture;
-    else if (S.buttons && !el) el = S.down;
-    if (isFrame(el) && !S.buttons) { hover(el, x, y, e); return relay(el, x, y); }
+    if (S.buttons) {
+      // While a button is down the page keeps getting the movement, even past its edge or over a frame.
+      if (S.capture && S.capture.isConnected) el = S.capture;
+      else if (!el || isFrame(el)) el = S.down;
+    }
     if (!el) return { cursor: 'arrow' };
     if (S.capture !== el) hover(el, x, y, e);
+    if (isFrame(el)) return relay(el, e, x, y);
     const i = init(x, y, e, { button: 0 });
     fireP(el, 'pointermove', { ...i, button: -1 });
     fireM(el, 'mousemove', i);
@@ -308,10 +395,9 @@
     if (d) {
       if (d.kind === 'range') slide(d.el, x);
       else if (d.kind === 'field') { const n = indexAt(d.el, x, y); select(d.el, d.from, n, n < d.from ? 'backward' : 'forward'); }
-      else if (d.kind === 'text') {
-        const c = document.caretRangeFromPoint && document.caretRangeFromPoint(x, y);
-        if (c && host && !host.contains(c.startContainer)) getSelection().setBaseAndExtent(d.node, d.offset, c.startContainer, c.startOffset);
-        else if (c) getSelection().setBaseAndExtent(d.node, d.offset, c.startContainer, c.startOffset);
+      else if (d.node.isConnected) {
+        const c = document.caretRangeFromPoint(x, y);
+        if (c) getSelection().setBaseAndExtent(d.node, d.offset, c.startContainer, c.startOffset);
       }
     }
     return { cursor: cursorFor(el) };
@@ -320,24 +406,32 @@
   function down(e) {
     const [x, y] = point(e), el = at(x, y), b = e.b || 0;
     S.x = x; S.y = y;
+    S.frame = S.down = S.capture = S.drag = null;
+    S.buttons = 0;
+    S.keyboard = S.quiet = false;
     if (!el) return {};
     hover(el, x, y, e);
-    if (isFrame(el)) { if (active() !== el) el.focus({ preventScroll: true }); return relay(el, x, y); }
+    if (isFrame(el)) {
+      S.frame = el;
+      if (active() !== el) el.focus({ preventScroll: true });
+      return relay(el, e, x, y);
+    }
     S.down = el;
-    S.capture = null;
-    S.drag = null;
     S.buttons = b === 2 ? 2 : b === 1 ? 4 : 1;
+    mark('active', b === 0 ? chain(el) : []);
     const i = init(x, y, e, { button: b, detail: e.n || 1 });
     fireP(el, 'pointerdown', i);
-    S.prevented = !fireM(el, 'mousedown', i);
-    if (S.prevented || b === 1) return { editable: editable(active()) };
+    if (!fireM(el, 'mousedown', i) || b === 1 || !el.isConnected) return { editable: editable(active()) };
 
-    if (el.localName === 'select' || el.localName === 'option') return {};
+    if (el.localName === 'select' || el.localName === 'option') {
+      closest(el, (n) => n.localName === 'select').focus({ preventScroll: true });
+      return { editable: false };
+    }
     if (el.localName === 'input' && el.type === 'range' && !el.disabled) {
       el.focus({ preventScroll: true });
       S.drag = { kind: 'range', el, from: el.value };
       slide(el, x);
-      return {};
+      return { editable: false };
     }
     const label = closest(el, (n) => n.localName === 'label');
     const target = closest(el, (n) => n.matches && n.matches('input,textarea,button,select,a[href],summary,[tabindex],video[controls],audio[controls],[contenteditable]:not([contenteditable="false"])'));
@@ -345,23 +439,23 @@
     const focus = ed || target;
     if (focus) { if (active() !== focus) focus.focus({ preventScroll: true }); }
     else if (!label && active() && active() !== document.body) active().blur();
+    syncFocus();
 
     if (b === 2) {
       // Right-clicking inside a selection keeps it, so Copy still has something to copy.
       if (ed && getSelection().isCollapsed) caretTo(x, y);
       return { editable: editable(active()) };
     }
-    const f = isField(el) ? el : null;
-    if (f && canSelect(f)) {
-      const n = indexAt(f, x, y), k = e.n || 1;
-      if (k >= 3) select(f, 0, f.value.length);
-      else if (k === 2) select(f, ...wordAt(f.value, n));
+    if (isField(el) && canSelect(el)) {
+      const n = indexAt(el, x, y), k = e.n || 1;
+      if (k >= 3) select(el, 0, el.value.length);
+      else if (k === 2) select(el, ...wordAt(el.value, n));
       else {
-        const from = (e.m & 1) ? f.selectionStart : n;
-        select(f, from, n);
-        S.drag = { kind: 'field', el: f, from };
+        const from = (e.m & 1) ? el.selectionStart : n;
+        select(el, from, n);
+        S.drag = { kind: 'field', el, from };
       }
-    } else if (getComputedStyle(el).userSelect !== 'none' && getComputedStyle(el).webkitUserSelect !== 'none') caretTo(x, y, e);
+    } else if (!isField(el) && selectable(el)) caretTo(x, y, e);
     return { editable: editable(active()) };
   }
   function caretTo(x, y, e) {
@@ -379,23 +473,29 @@
   }
 
   function release(e) {
-    const [x, y] = point(e), b = e.b || 0, was = S.down, drag = S.drag, cap = S.capture;
-    let el = at(x, y);
+    const [x, y] = point(e), b = e.b || 0;
+    S.picking = S.sub = null;
+    if (S.frame) {
+      const f = S.frame;
+      S.frame = null;
+      return f.isConnected ? relay(f, e, x, y) : {};
+    }
+    const was = S.down, drag = S.drag, cap = S.capture && S.capture.isConnected ? S.capture : null, under = at(x, y);
     S.buttons = 0;
-    S.down = null;
-    S.drag = null;
-    S.capture = null;
-    if (!was) return isFrame(el) ? relay(el, x, y) : {};
-    if (!el || isFrame(el)) el = was;
-    const i = init(x, y, e, { button: b, detail: e.n || 1 }), aim = cap && cap.isConnected ? cap : el;
+    S.down = S.drag = S.capture = null;
+    mark('active', []);
+    if (!was) return {};
+    const over = isFrame(under) ? null : under, aim = cap || over || was;
+    const i = init(x, y, e, { button: b, detail: e.n || 1 });
     fireP(aim, 'pointerup', i);
     fireM(aim, 'mouseup', i);
-    if (cap) fireP(aim, 'lostpointercapture', i);
+    if (cap) fireP(cap, 'lostpointercapture', i);
     if (drag && drag.kind === 'range') {
       if (drag.el.value !== drag.from) drag.el.dispatchEvent(new Event('change', { bubbles: true }));
       return {};
     }
-    const path = chain(el), common = chain(was).find((n) => path.includes(n));
+    // A click needs the press and the release on the same thing. Letting go somewhere else cancels it.
+    const path = chain(cap || over), common = chain(was).find((n) => path.includes(n));
     if (!common || !common.isConnected) return {};
     if (b === 2) return context(common, x, y, i);
     const link = closest(common, (n) => n.localName === 'a' && n.href);
@@ -431,6 +531,7 @@
     return { select: options, dx: (r.left - S.x) * k, dy: (r.bottom - S.y) * k, w: r.width * k };
   }
   function pick(e) {
+    if (!S.picking && S.sub) return S.sub.process(e);
     const el = S.picking;
     if (!el || !el.isConnected) return {};
     if (el.localName === 'select') {
@@ -457,7 +558,7 @@
 
   function scroll(e) {
     const [x, y] = point(e), el = at(x, y);
-    if (isFrame(el)) return relay(el, x, y);
+    if (isFrame(el)) return relay(el, e, x, y);
     const w = new WheelEvent('wheel', { ...init(x, y, e, {}), deltaX: e.dx, deltaY: e.dy, deltaMode: 0 });
     if (el && !el.dispatchEvent(w)) return {};
     let dx = e.dx, dy = e.dy;
@@ -473,12 +574,6 @@
     return {};
   }
 
-  function cancel() {
-    if (S.down) { fireP(S.down, 'pointercancel', init(S.x, S.y, {}, {})); fireM(S.down, 'mouseup', init(S.x, S.y, {}, {})); }
-    S.down = S.drag = S.capture = null;
-    S.buttons = 0;
-    return {};
-  }
   function leave() { hover(null, S.x, S.y, {}); return {}; }
 
   // ---- keyboard
@@ -558,8 +653,9 @@
 
   function key(e) {
     const el = active() || document.body;
-    if (isFrame(el)) return relay(el);
+    if (isFrame(el)) return relay(el, e);
     if (!el) return {};
+    S.keyboard = true;
     const i = keyInit(e), k = e.key, cmd = i.ctrlKey || i.metaKey;
     const go = el.dispatchEvent(new KeyboardEvent('keydown', i));
     let out = {};
@@ -568,10 +664,10 @@
       if (c === 'a') { if (isField(el) && canSelect(el)) el.select(); else if (el.isContentEditable) document.execCommand('selectAll'); else getSelection().selectAllChildren(document.body); }
       else if (c === 'c' || c === 'x') {
         const t = selected();
-        const data = new DataTransfer(), html = !isField(el) && getSelection().rangeCount ? getSelection() : null;
+        const data = new DataTransfer();
         const ev = new ClipboardEvent(c === 'c' ? 'copy' : 'cut', { bubbles: true, cancelable: true, composed: true, clipboardData: data });
         if (el.dispatchEvent(ev)) { if (t) out.copy = t; if (c === 'x' && t && editable(el)) document.execCommand('delete'); }
-        else { const own = data.getData('text/plain') || (html && String(html)); if (own) out.copy = own; }
+        else { const own = data.getData('text/plain') || t; if (own) out.copy = own; }
       } else if (c === 'v') out.wantPaste = true;
       else if (c === 'z') document.execCommand(i.shiftKey ? 'redo' : 'undo');
       else if (c === 'y') document.execCommand('redo');
@@ -621,7 +717,7 @@
   }
   function paste(e) {
     const el = active();
-    if (isFrame(el)) return relay(el);
+    if (isFrame(el)) return relay(el, e);
     if (!el) return {};
     const data = new DataTransfer();
     data.setData('text/plain', e.text);
@@ -637,14 +733,25 @@
     return { icon: l.length ? l[0].href : new URL('/apple-touch-icon.png', location.href).href };
   }
 
-  const RUN = { move, down, up: release, scroll, cancel, leave, key, paste, pick, icon,
-    state: () => (isFrame(active()) ? relay(active()) : { editable: editable(active()) }),
+  // Whether this window is the one being typed into.
+  function attend(e, on) {
+    if (isFrame(active())) return relay(active(), e);
+    S.quiet = !on;
+    redraw();
+    return on ? { editable: editable(active()) } : {};
+  }
+
+  const RUN = { move, down, up: release, scroll, leave, key, paste, pick, icon, state: (e) => attend(e, true), away: (e) => attend(e, false),
     exitFullscreen: () => { document.dispatchEvent(new CustomEvent('__pdexitfullscreen')); return {}; } };
-  Object.defineProperty(window, '__pd', { value: {
-    run(e) {
-      let out;
-      try { out = RUN[e.t](e) || {}; } catch (err) { out = { error: String(err && err.message || err) }; }
-      return JSON.stringify(out);
-    },
-  } });
+  function process(e) {
+    try {
+      const out = RUN[e.t](e) || {};
+      if (e.t !== 'move' && e.t !== 'scroll') syncFocus();
+      return out;
+    } catch (err) { return { error: String((err && (err.stack || err.message)) || err) }; }
+  }
+  // The work happens in a timer. Done straight away, inside the app's call, focusing a field would make iOS open its own
+  // keyboard for the page and take typing away from the phone. A timer still counts as the user's click for playing media.
+  const run = (e) => new Promise((done) => setTimeout(() => done(JSON.stringify(process(e))), 0));
+  Object.defineProperty(window, '__pd', { value: { process, run } });
 })();

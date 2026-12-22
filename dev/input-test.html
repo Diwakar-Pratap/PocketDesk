@@ -1,46 +1,154 @@
 <!doctype html><meta charset="utf-8"><title>input.js checks</title>
-<style>body{margin:20px;font:16px sans-serif} #m{display:none} #n:hover #m{display:block}</style>
-<button id="b">Button</button> <input id="q" style="font:20px monospace;width:300px;padding:4px" value="abcdefghij"> <input id="em" type="email">
+<style>body{margin:20px;font:16px sans-serif} #m{display:none} #n:hover #m{display:block} #q:focus{outline:3px solid rgb(9,8,7)}
+@media (min-width: 1px){ #a1:active{color:rgb(4,5,6)} } iframe{width:340px;height:250px;border:3px solid;margin:0 8px 0 0}</style>
+<pre id="out">running</pre>
+<button id="b">Button</button> <button id="a1">Hold</button> <input id="q" style="font:20px monospace;width:300px;padding:4px" value="abcdefghij"> <input id="em" type="email">
 <textarea id="t" rows="4" cols="40"></textarea>
 <select id="s"><option>red<option>green<option>blue</select> <input id="r" type="range" value="0" style="width:300px"> <input type="checkbox" id="c">
+<label id="lb">Name <input id="li"></label> <label id="lc"><input type="checkbox" id="lx"> Agree</label>
 <div id="e" contenteditable style="border:1px solid;min-height:60px;width:400px"></div>
 <p id="p" style="display:inline-block">Hello brave new world</p>
 <div id="n" style="width:200px;padding:10px;background:#eee">Menu<div id="m">Item</div></div>
 <div id="l" style="height:100px;width:300px;overflow:auto;border:1px solid"><div style="height:900px">list</div></div>
+<div id="k" style="width:300px;height:20px;background:#ccc"></div> <a id="ln" href="https://example.org/x">link</a>
 <form id="f"><input id="fi" name="x"></form>
-<pre id="out"></pre>
-<script src="/page.js"></script><script src="/input.js"></script>
+<iframe id="same"></iframe><iframe id="other" allow="fullscreen"></iframe>
+<script src="/dev/native.js"></script><script src="/page.js"></script><script src="/input.js"></script>
 <script>
-const run = (e) => JSON.parse(__pd.run(e)), log = [];
-const pos = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), v = visualViewport; return { nx: (r.left + r.width * fx) / v.width, ny: (r.top + r.height * fy) / v.height }; };
-const click = (el, o = {}, fx, fy) => { const p = pos(el, fx, fy); run({ t: 'move', ...p }); run({ t: 'down', ...p, ...o }); return run({ t: 'up', ...p, ...o }); };
-const key = (k, m = 0) => run({ t: 'key', key: k, m, ...(k.length === 1 && !(m & 10) ? { text: k } : {}) });
-const type = (s) => [...s].forEach((c) => key(c));
-const res = [], ok = (name, got, want) => res.push(`${JSON.stringify(got) === JSON.stringify(want) ? 'ok  ' : 'FAIL'} ${name}${JSON.stringify(got) === JSON.stringify(want) ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`);
+const log = [], res = [], $ = (i) => document.getElementById(i);
 const sleep = (n) => new Promise((r) => setTimeout(r, n));
+const pos = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), v = visualViewport; return { nx: (r.left + r.width * fx) / v.width, ny: (r.top + r.height * fy) / v.height }; };
+// A spot inside a frame, in the frame's own pixels. Both frames have a 3px border.
+const spot = (f, x, y) => { const r = f.getBoundingClientRect(), v = visualViewport; return { nx: (r.left + 3 + x) / v.width, ny: (r.top + 3 + y) / v.height }; };
+const press = async (p, o = {}) => { await send({ t: 'move', ...p }); await send({ t: 'down', ...p, ...o }); return send({ t: 'up', ...p, ...o }); };
+const click = (el, o, fx, fy) => press(pos(el, fx, fy), o);
+const drag = async (a, z) => { await send({ t: 'move', ...a }); await send({ t: 'down', ...a }); await send({ t: 'move', ...z }); return send({ t: 'up', ...z }); };
+const key = (k, m = 0) => send({ t: 'key', key: k, m, ...(k.length === 1 && !(m & 10) ? { text: k } : {}) });
+const type = async (s) => { for (const c of s) await key(c); };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const ok = (name, got, want) => res.push(same(got, want) ? `ok   ${name}` : `FAIL ${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+const watch = (el, types, note = (e) => e.type) => { const l = []; for (const t of types.split(' ')) el.addEventListener(t, (e) => l.push(note(e))); return l; };
+
+const tests = {
+  async mouse() {
+    const l = watch(b, 'pointerdown mousedown pointerup mouseup click dblclick');
+    await click(b); ok('event order', l, ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']);
+    l.length = 0; await click(b, { n: 1 }); await click(b, { n: 2 }); ok('double click', l.filter((x) => x.includes('cl')), ['click', 'click', 'dblclick']);
+    l.length = 0; await drag(pos(b), pos($('p'))); ok('letting go elsewhere is no click', l, ['pointerdown', 'mousedown']);
+    await click(c); ok('checkbox', c.checked, true);
+    await click($('lc'), {}, .7); ok('label ticks its box', lx.checked, true);
+    const lf = watch(li, 'focus'); await click($('lb'), {}, .05); ok('and gets its focus event', lf, ['focus']); await type('x'); ok('label focuses its field', li.value, 'x');
+    const up = await click(ln, { m: 2 }); ok('ctrl-click opens a tab', up.openNew, 'https://example.org/x');
+    ok('middle click opens a tab', (await click(ln, { b: 1 })).openNew, 'https://example.org/x');
+    const menu = (await click(ln, { b: 2 })).menu; ok('right-click menu', menu && menu.link, 'https://example.org/x');
+    k.addEventListener('contextmenu', (e) => e.preventDefault()); ok("a page's own right-click menu", (await click(k, { b: 2 })).menu, undefined);
+  },
+  async capture() {
+    const l = watch(k, 'pointerdown pointermove pointerup lostpointercapture', (e) => (e.type === 'pointermove' ? 'm' + Math.round(e.clientX - k.getBoundingClientRect().left) : e.type.slice(0, 10)));
+    k.addEventListener('pointerdown', (e) => k.setPointerCapture(e.pointerId));
+    const a = pos(k, .1), z = { nx: a.nx, ny: pos($('p')).ny };
+    await send({ t: 'move', ...a }); l.length = 0; await send({ t: 'down', ...a }); await send({ t: 'move', ...z }); await send({ t: 'up', ...z });
+    ok('captured pointer keeps reporting', l, ['pointerdow', 'm30', 'pointerup', 'lostpointe']);
+  },
+  async typing() {
+    const g = document.createElement('canvas').getContext('2d'); g.font = getComputedStyle(q).font;
+    const seen = watch(q, 'focus focusin blur focusout'), l2 = watch(em, 'focus blur');
+    await click(q, {}, (4 + 2 + g.measureText('abcd').width) / q.getBoundingClientRect().width); ok('caret in input', q.selectionStart, 4);
+    ok('focus is marked for styles', q.hasAttribute('data-pd-focus'), true);
+    ok('focus events come once', seen.splice(0), ['focus', 'focusin']);
+    em.focus(); ok("so do those of the page's own focus()", [...seen.splice(0), ...l2.splice(0)], ['blur', 'focusout', 'focus']);
+    q.focus(); q.setSelectionRange(4, 4);
+    await type('-'); ok('insert at caret', q.value, 'abcd-efghij');
+    await key('End'); await key('Backspace'); ok('end, backspace', q.value, 'abcd-efghi');
+    await key('a', 2); await type('x'); ok('select all, replace', q.value, 'x');
+    await key('z', 2); ok('undo', q.value === 'x', false);
+    const l = watch(q, 'keydown keypress beforeinput input keyup', (e) => e.type + (e.type === 'keydown' ? e.keyCode + e.code : ''));
+    await type('a'); ok('key events', l, ['keydown65KeyA', 'keypress', ...(/Chrome/.test(navigator.userAgent) ? [] : ['beforeinput']), 'input', 'keyup']);
+    await click(em); await type('a@b.co'); await key('Backspace'); ok('email field', em.value, 'a@b.c');
+    await click(t); await type('one two'); await key('Enter'); await type('three'); ok('textarea', t.value, 'one two\nthree');
+    await key('ArrowUp'); await type('!'); ok('arrow up', t.value, 'one t!wo\nthree');
+    await key('Backspace', 2); ok('delete word', t.value, 'one wo\nthree');
+    await send({ t: 'paste', text: 'P' }); ok('paste', t.value, 'one Pwo\nthree');
+    await click(e); await type('one'); await key('Enter'); await type('two'); ok('rich text', e.innerText.replace(/\n+/g, '\n').trim(), 'one\ntwo');
+    let sent = 0; f.addEventListener('submit', (x) => { x.preventDefault(); sent++; }); await click(fi); await type('a'); await key('Enter'); ok('enter submits', sent, 1);
+    await key('Tab', 1); ok('shift-tab goes back', document.activeElement === ln, true);
+  },
+  async choosing() {
+    const l = watch(s, 'input change');
+    ok('select asks', (await click(s)).select?.length, 3); await reply({ t: 'pick', i: 2 }); ok('select picks', [s.value, ...l], ['blue', 'input', 'change']);
+    await drag(pos(r, .04), pos(r, .75)); ok('slider', +r.value > 65 && +r.value < 85, true);
+  },
+  async selecting() {
+    await click($('p'), { n: 2 }, .05); ok('double click word', String(getSelection()), 'Hello');
+    ok('copy', (await key('c', 2)).copy, 'Hello');
+    await drag(pos($('p'), .001), pos($('p'), .6)); ok('drag select', String(getSelection()).startsWith('Hello bra'), true);
+    await click(b); ok('a click elsewhere clears it', String(getSelection()), '');
+  },
+  async moving() {
+    await send({ t: 'scroll', ...pos(l), dx: 0, dy: 120 }); ok('list scroll', [l.scrollTop, scrollY], [120, 0]);
+    await send({ t: 'move', ...pos(n, .5, .3) }); await sleep(50); ok('hover style', getComputedStyle(m).display, 'block');
+    await send({ t: 'move', ...pos(b) }); ok('hover ends', getComputedStyle(m).display, 'none');
+    await send({ t: 'down', ...pos(a1) }); ok('pressed style in a media rule', getComputedStyle(a1).color, 'rgb(4, 5, 6)'); await send({ t: 'up', ...pos(a1) }); ok('pressed style ends', a1.hasAttribute('data-pd-active'), false);
+    const count = document.styleSheets[0].cssRules.length; await sleep(20); ok("the page's own sheets keep their rules", document.styleSheets[0].cssRules.length, count);
+    ok('desktop hints', [navigator.maxTouchPoints, matchMedia('(hover: hover)').matches, matchMedia('(pointer: coarse)').matches], [0, true, false]);
+  },
+  async fullscreen() {
+    const l = watch(document, 'fullscreenchange'); told.length = 0;
+    $('n').requestFullscreen(); await sleep(120);
+    const r1 = $('n').getBoundingClientRect();
+    ok('full screen fills the page', [Math.round(r1.width), Math.round(r1.height), document.fullscreenElement === $('n'), l.length], [innerWidth, innerHeight, true, 1]);
+    await send({ t: 'exitFullscreen' }); await sleep(120); ok('and ends', [document.fullscreenElement, $('n').getBoundingClientRect().width, told], [null, 220, [{ fullscreen: true }, { fullscreen: false }]]);
+  },
+  // Each runs the same steps in a frame. Only one from another site needs the one-time codes.
+  sameSite: () => inFrame('same-site frame', same_),
+  otherSite: () => inFrame("other site's frame", $('other')),
+  async nested() {
+    const fr = $('other'), at = (x, y) => spot(fr, 10 + 2 + x, 120 + 2 + y), w = fr.contentWindow[0];
+    await press(at(60, 55)); ok('click two frames down', await ask(w, 'log.join()'), 'mousedown,mouseup,click');
+    await press(at(180, 52)); await type('deep'); ok('typing two frames down', await ask(w, 'i.value'), 'deep');
+    await send({ t: 'move', ...at(100, 10) }); await sleep(50); ok('hover two frames down', await ask(w, "getComputedStyle(h).backgroundColor"), 'rgb(1, 2, 3)');
+    await send({ t: 'move', ...pos(b) }); ok('and ends', await ask(w, "getComputedStyle(h).backgroundColor"), 'rgb(238, 238, 238)');
+  },
+  async frameFullscreen() {
+    const fr = $('other'); told.length = 0;
+    await press(spot(fr, 160, 95)); await sleep(200);
+    ok('full screen from a frame', [Math.round(fr.getBoundingClientRect().width), document.fullscreenElement === fr, told], [innerWidth, true, [{ fullscreen: true }]]);
+    ok('its element fills it too', await ask(fr.contentWindow, 'v.getBoundingClientRect().width === innerWidth'), 'true');
+    await send({ t: 'exitFullscreen' }); await sleep(200);
+    ok('and ends in both', [document.fullscreenElement, await ask(fr.contentWindow, 'String(document.fullscreenElement) + v.getBoundingClientRect().width')], [null, 'null60']);
+  },
+  async security() {
+    const w = $('other').contentWindow, before = await ask(w, 'log.length');
+    w.postMessage({ __pd: 'guess', t: 'down', nx: .1, ny: .2 }, '*'); w.postMessage({ __pd: { t: 'down' } }, '*'); await sleep(80);
+    ok("a page can't fake input in a frame", await ask(w, 'log.length'), before);
+  },
+};
+const same_ = $('same');
+async function inFrame(name, fr) {
+  const w = fr.contentWindow;
+  await press(spot(fr, 60, 55)); ok(`${name}: click`, await ask(w, 'log.splice(0).join()'), 'mousedown,mouseup,click');
+  await drag(spot(fr, 60, 55), pos(b)); ok(`${name}: release outside still ends the press`, (await ask(w, 'log.splice(0).join()')).startsWith('mousedown'), true);
+  const r = await press(spot(fr, 180, 52)); ok(`${name}: field wants the keyboard`, r.editable, true);
+  await type('hi'); ok(`${name}: typing`, await ask(w, 'i.value'), 'hi');
+  ok(`${name}: list asks`, (await press(spot(fr, 30, 90))).select?.length, 2);
+  await reply({ t: 'pick', i: 1 }); ok(`${name}: list picks`, await ask(w, 's.value'), 'two');
+  await send({ t: 'move', ...spot(fr, 100, 10) }); await sleep(50); ok(`${name}: hover`, await ask(w, 'getComputedStyle(h).backgroundColor'), 'rgb(1, 2, 3)');
+  await send({ t: 'move', ...pos(b) }); ok(`${name}: hover ends outside`, await ask(w, 'getComputedStyle(h).backgroundColor'), 'rgb(238, 238, 238)');
+  await click(q); ok(`${name}: focus comes back`, document.activeElement === q, true);
+}
 (async () => {
-  for (const x of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) b.addEventListener(x, (e) => log.push(e.type));
-  click(b); ok('event order', log, ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']);
-  click(c); ok('checkbox', c.checked, true);
-  const g = document.createElement('canvas').getContext('2d'); g.font = getComputedStyle(q).font;
-  click(q, {}, (4 + 2 + g.measureText('abcd').width) / q.getBoundingClientRect().width); ok('caret in input', q.selectionStart, 4);
-  type('-'); ok('insert at caret', q.value, 'abcd-efghij');
-  key('End'); key('Backspace'); ok('end, backspace', q.value, 'abcd-efghi');
-  key('a', 2); type('x'); ok('select all, replace', q.value, 'x');
-  click(em); type('a@b.co'); key('Backspace'); ok('email field', em.value, 'a@b.c');
-  click(t); type('one two'); key('Enter'); type('three'); ok('textarea', t.value, 'one two\nthree');
-  key('ArrowUp'); type('!'); ok('arrow up', t.value, 'one t!wo\nthree');
-  key('Backspace', 2); ok('delete word', t.value, 'one wo\nthree');
-  ok('select asks', click(s).select?.length, 3); s.addEventListener('change', () => log.push('chg')); run({ t: 'pick', i: 2 }); ok('select picks', [s.value, log.at(-1)], ['blue', 'chg']);
-  const a = pos(r, .04), z = pos(r, .75); run({ t: 'down', ...a }); run({ t: 'move', ...z }); run({ t: 'up', ...z }); ok('slider', +r.value > 65 && +r.value < 85, true);
-  click(e); type('one'); key('Enter'); type('two'); ok('rich text', e.innerText.replace(/\n+/g, '\n').trim(), 'one\ntwo');
-  click(p, { n: 2 }, .05); ok('double click word', String(getSelection()), 'Hello');
-  ok('copy', key('c', 2).copy, 'Hello');
-  const d1 = pos(p, .001), d2 = pos(p, .6); run({ t: 'down', ...d1 }); run({ t: 'move', ...d2 }); run({ t: 'up', ...d2 }); ok('drag select', String(getSelection()).startsWith('Hello bra'), true);
-  run({ t: 'scroll', ...pos(l), dx: 0, dy: 120 }); ok('list scroll', l.scrollTop, 120);
-  click(b); let sent = 0; f.addEventListener('submit', (e) => { e.preventDefault(); sent++; }); click(fi); type('a'); key('Enter'); ok('enter submits', sent, 1);
-  run({ t: 'move', ...pos(n, .5, .3) }); await sleep(500); ok('hover style', getComputedStyle(m).display, 'block');
-  ok('desktop hints', [navigator.maxTouchPoints, matchMedia('(hover: hover)').matches, matchMedia('(pointer: coarse)').matches], [0, true, false]);
-  out.textContent = res.join('\n'); document.title = res.some((x) => x.startsWith('FAIL')) ? 'FAIL' : 'PASS';
-})().catch((x) => { out.textContent = res.join('\n') + '\nTHREW ' + x.stack; document.title = 'FAIL'; });
+  // localhost and 127.0.0.1 are different sites to a browser, though this is one server.
+  const there = location.origin.replace(location.hostname, location.hostname === 'localhost' ? '127.0.0.1' : 'localhost');
+  const loaded = ['same', 'other'].map((i) => new Promise((r) => { $(i).onload = r; }));
+  same_.src = '/dev/input-frame.html';
+  $('other').src = `${there}/dev/input-frame.html?inner=${encodeURIComponent(location.origin + '/dev/input-frame.html')}`;
+  await Promise.all(loaded); await sleep(300);
+  for (const [name, t] of Object.entries(tests)) {
+    scrollTo(0, 0);
+    try { await Promise.race([t(), sleep(8000).then(() => { throw new Error('timed out'); })]); } catch (x) { res.push(`FAIL ${name} threw: ${x.stack || x}`); }
+  }
+  res.push(...failures.map((x) => 'FAIL ' + x));
+  out.textContent = res.join('\n');
+  document.title = `${res.some((x) => x.startsWith('FAIL')) ? 'FAIL' : 'PASS'} ${res.filter((x) => x.startsWith('ok')).length}/${res.length}`;
+})();
 </script>

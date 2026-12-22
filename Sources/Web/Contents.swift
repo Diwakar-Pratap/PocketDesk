@@ -125,6 +125,7 @@ final class BrowserContent: UIView, WindowContent, WebPaneOwner {
         more = DeskButton(symbol: "ellipsis", size: 14) { [weak self] in self?.menu() }
         for v in [back!, forward!, reload!, address, more!, progress] as [UIView] { toolbar.addSubview(v) }
         progress.backgroundColor = Theme.accent
+        strip.restyle()
         tabs.forEach { $0.pane.restyle() }
         newTab.rebuild()
         refresh()
@@ -303,10 +304,8 @@ private final class TabStrip: UIView {
     var onNew: (() -> Void)?
     private var buttons: [TabButton] = []
     private var plus: DeskButton?
-    private var titles: [String] = []
 
     func set(_ titles: [String], current: Int) {
-        self.titles = titles
         while buttons.count > titles.count { buttons.removeLast().removeFromSuperview() }
         while buttons.count < titles.count {
             let i = buttons.count
@@ -322,11 +321,20 @@ private final class TabStrip: UIView {
             b.label.font = Theme.font(12.5)
             b.front = i == current
         }
-        plus?.removeFromSuperview()
-        let p = DeskButton(symbol: "plus", size: 13) { [weak self] in self?.onNew?() }
-        addSubview(p)
-        plus = p
+        if plus == nil {
+            let p = DeskButton(symbol: "plus", size: 13) { [weak self] in self?.onNew?() }
+            addSubview(p)
+            plus = p
+        }
         setNeedsLayout()
+    }
+
+    /// Drops every button, so the next `set` makes them in the current colours and size.
+    func restyle() {
+        for b in buttons { b.removeFromSuperview() }
+        buttons = []
+        plus?.removeFromSuperview()
+        plus = nil
     }
 
     override func layoutSubviews() {

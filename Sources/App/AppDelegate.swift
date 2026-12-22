@@ -11,7 +11,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        let monitor = session.role == .windowExternalDisplayNonInteractive
+        let monitor = session.role != .windowApplication
         let c = UISceneConfiguration(name: monitor ? "Monitor" : "Phone", sessionRole: session.role)
         c.delegateClass = monitor ? MonitorSceneDelegate.self : PhoneSceneDelegate.self
         return c
@@ -57,7 +57,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     private let host = DesktopHostView()
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
-        guard let s = scene as? UIWindowScene, session.role == .windowExternalDisplayNonInteractive else { return }
+        guard let s = scene as? UIWindowScene else { return }
         // TVs often crop the edges, which would hide the taskbar.
         s.screen.overscanCompensation = .scale
         let w = UIWindow(windowScene: s)

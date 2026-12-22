@@ -13,8 +13,6 @@ final class TrackpadView: UIView {
     private let thud = UIImpactFeedbackGenerator(style: .medium)
     var mods: () -> KeyMods = { [] }
     var used: () -> Void = {}
-    /// Set while a real mouse is moving, whose clicks iOS also reports as touches.
-    var ignoreUntil: TimeInterval = 0
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -77,8 +75,15 @@ final class TrackpadView: UIView {
 
     // MARK: Touches
 
+    /// Forgets the touches in progress.
+    func drop() {
+        ids = [:]
+        holdTimer?.invalidate()
+        gesture.cancel()
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard CACurrentMediaTime() > ignoreUntil else { return }
+        guard !HardwareMouse.shared.isClicking else { return }
         gesture.speed = CGFloat(Prefs.shared.pointerSpeed) * max(0.7, DesktopView.shared.bounds.width / 1600)
         gesture.natural = Prefs.shared.naturalScroll
         for t in touches {
@@ -104,8 +109,6 @@ final class TrackpadView: UIView {
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        touches.forEach { ids[ObjectIdentifier($0)] = nil }
-        holdTimer?.invalidate()
-        gesture.cancel()
+        drop()
     }
 }

@@ -145,7 +145,8 @@ async function inFrame(name, fr) {
   await Promise.all(loaded); await sleep(300);
   for (const [name, t] of Object.entries(tests)) {
     scrollTo(0, 0);
-    try { await Promise.race([t(), sleep(8000).then(() => { throw new Error('timed out'); })]); } catch (x) { res.push(`FAIL ${name} threw: ${x.stack || x}`); }
+    try { await Promise.race([t(), sleep(8000).then(() => { throw new Error('timed out'); })]); } catch (x) { res.push(`FAIL ${name} stopped: ${x.message || x} ${x.stack || ''}`); }
+    out.textContent = res.join('\n');
   }
   res.push(...failures.map((x) => 'FAIL ' + x));
   out.textContent = res.join('\n');

@@ -32,8 +32,9 @@ final class KeyCaptureView: UIView, UIKeyInput {
     var keyboardType: UIKeyboardType = .default
 
     var hasText: Bool { true }
-    func insertText(_ text: String) { send(.typed(text)) }
-    func deleteBackward() { send(.named("Backspace")) }
+    func insertText(_ text: String) { if !isStrayTap { send(.typed(text)) } }
+    func deleteBackward() { if !isStrayTap { send(.named("Backspace")) } }
+    private var isStrayTap: Bool { showsKeyboard && HardwareMouse.shared.isClicking }
 
     func send(_ k: KeyStroke) {
         var k = k

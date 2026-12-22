@@ -12,23 +12,7 @@ concurrency:
 
 jobs:
   scripts:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - name: Check the page scripts in WebKit
-        run: |
-          mkdir -p out
-          set -o pipefail
-          node Tests/calc.test.js
-          npm install --no-save --silent playwright@1
-          npx playwright install --with-deps webkit > install.log 2>&1 || { tail -30 install.log; exit 1; }
-          python3 dev/preview.py > /dev/null 2>&1 &
-          sleep 2
-          node dev/webkit-check.mjs 2>&1 | tee out/full.log
-      - name: Publish results
-        if: always()
-        run: bash .github/publish-results.sh ci-scripts "${{ github.token }}"
+    uses: ./.github/workflows/scripts.yml
 
   ios27:
     runs-on: xcode-27

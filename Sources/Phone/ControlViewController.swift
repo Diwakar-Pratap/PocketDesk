@@ -73,7 +73,7 @@ final class ControlViewController: UIViewController {
             UIView.animate(withDuration: 0.4) { self.hint.alpha = 0 }
         }
         HardwareMouse.shared.mods = mods
-        HardwareMouse.shared.onActivity = { [weak self] in self?.pad.ignoreUntil = CACurrentMediaTime() + 0.25 }
+        HardwareMouse.shared.onPress = { [weak self] in self?.pad.drop() }
         HardwareMouse.shared.onChange = { [weak self] in self?.refresh() }
         HardwareMouse.shared.start()
         DesktopView.shared.onKeyboardWanted = { [weak self] want in
@@ -178,7 +178,7 @@ final class ControlViewController: UIViewController {
         c.baseBackgroundColor = UIColor(white: 0.16, alpha: 1)
         c.baseForegroundColor = .white
         c.cornerStyle = .large
-        let b = UIButton(configuration: c, primaryAction: UIAction { _ in action() })
+        let b = phoneButton(c, action)
         b.accessibilityLabel = name
         return b
     }
@@ -209,6 +209,10 @@ final class ControlViewController: UIViewController {
         detail.text = on ? "\(Int(b.width)) × \(Int(b.height)). Keep PocketDesk open on this phone.\(extra)"
             : "Plug in a USB-C display, or use Screen Mirroring to a TV. You can try the desktop here first.\(extra)"
     }
+}
+
+@MainActor private func phoneButton(_ c: UIButton.Configuration, _ action: @escaping () -> Void) -> UIButton {
+    UIButton(configuration: c, primaryAction: UIAction { _ in if !HardwareMouse.shared.isClicking { action() } })
 }
 
 private extension NSLayoutConstraint {
@@ -255,7 +259,7 @@ private final class KeyRow: UIView {
         c.baseBackgroundColor = UIColor(white: 0.24, alpha: 1)
         c.baseForegroundColor = .white
         c.contentInsets = .zero
-        return UIButton(configuration: c, primaryAction: UIAction { _ in action() })
+        return phoneButton(c, action)
     }
 
     func show(_ m: KeyMods) {

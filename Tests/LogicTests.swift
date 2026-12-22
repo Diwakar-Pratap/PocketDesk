@@ -124,7 +124,7 @@ final class AddressTests: XCTestCase {
         let p = Prefs.shared
         XCTAssertEqual(p.resolve("example.com")?.absoluteString, "https://example.com")
         XCTAssertEqual(p.resolve("sub.example.co.in/a?b=1")?.absoluteString, "https://sub.example.co.in/a?b=1")
-        XCTAssertEqual(p.resolve("192.168.1.5:8770")?.absoluteString, "http://192.168.1.5:8770")
+        XCTAssertEqual(p.resolve("192.168.1.5:8080")?.absoluteString, "http://192.168.1.5:8080")
         XCTAssertEqual(p.resolve("localhost:3000/x")?.absoluteString, "http://localhost:3000/x")
         XCTAssertEqual(p.resolve("https://a.b/c")?.absoluteString, "https://a.b/c")
         XCTAssertEqual(p.resolve("best c++ & rust?")?.absoluteString, "https://www.google.com/search?q=best%20c%2B%2B%20%26%20rust%3F")

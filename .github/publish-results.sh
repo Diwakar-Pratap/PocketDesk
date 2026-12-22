@@ -1,7 +1,7 @@
 #!/bin/bash
 # Puts a job's results and screenshots on a branch of their own: publish-results.sh <branch> <token>
 cd out || exit 0
-grep -E "^(ok|FAIL|PASS|Monitor)|error:|Test Case.*(passed|failed)|Executed|SUCCEEDED|FAILED|PocketDesk input error|Fatal error" full.log | awk '!seen[$0]++' > summary.txt
+grep -E "^(ok|FAIL|PASS|Monitor|Site)|error:|Test Case.*(passed|failed)|Executed|SUCCEEDED|FAILED|PocketDesk input error|Fatal error" full.log | awk '!seen[$0]++' > summary.txt
 tail -250 full.log > tail.txt
 rm -f full.log
 git init -q -b "$1"

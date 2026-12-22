@@ -43,6 +43,39 @@ import WebKit
 
     func type(_ s: String) { for c in s { desk.key(.typed(String(c))) } }
 
+    // MARK: Web pages
+
+    var pane: WebPane!
+
+    func js(_ s: String) async throws -> Any? {
+        try await withCheckedThrowingContinuation { (k: CheckedContinuation<Any?, Error>) in
+            pane.web.evaluateJavaScript(s, in: nil, in: .page) { r in
+                switch r {
+                case .success(let v): k.resume(returning: v)
+                case .failure(let e): k.resume(throwing: e)
+                }
+            }
+        }
+    }
+
+    func value(_ s: String) async throws -> String { try await js("String(\(s))") as? String ?? "nil" }
+
+    func check(_ expr: String, _ want: String, _ why: String = "", line: UInt = #line) async throws {
+        let got = try await value(expr)
+        XCTAssertEqual(got, want, why, line: line)
+    }
+
+    func at(_ selector: String, _ fx: Double = 0.5, _ fy: Double = 0.5) async throws -> CGPoint {
+        let s = try await value("(()=>{const r=document.querySelector('\(selector)').getBoundingClientRect(),v=visualViewport;return [(r.left+r.width*\(fx)-v.offsetLeft)/v.width,(r.top+r.height*\(fy)-v.offsetTop)/v.height].join()})()")
+        let n = s.split(separator: ",").compactMap { Double($0) }
+        XCTAssertEqual(n.count, 2, s)
+        return pane.convert(CGPoint(x: n[0] * pane.bounds.width, y: n[1] * pane.bounds.height), to: desk)
+    }
+
+    func settle(_ want: String, _ expr: String) async throws {
+        try await until("\(expr) to be \(want)", 5) { try await value(expr) == want }
+    }
+
     func shot(_ name: String) async throws {
         try await pause(0.6)
         let f = UIGraphicsImageRendererFormat()
@@ -165,8 +198,6 @@ final class WindowTests: DeskCase {
 
 /// Real WebKit pages, driven only through the desktop pointer and keyboard.
 final class WebInputTests: DeskCase {
-    private var pane: WebPane!
-
     private func page(_ body: String, viewport: Bool = true) async throws {
         let app = DeskApp(id: "viewer", name: "Test", kind: .viewer, url: nil, symbol: "doc", color: "#64748B")
         let c = WebAppContent(app: app, url: nil)
@@ -177,35 +208,6 @@ final class WebInputTests: DeskCase {
                                 baseURL: URL(string: "https://pocketdesk.test/"))
         try await until("the page to load") { try await js("window.loaded === 1") as? Bool == true }
         try await pause(0.35)
-    }
-
-    private func js(_ s: String) async throws -> Any? {
-        try await withCheckedThrowingContinuation { (k: CheckedContinuation<Any?, Error>) in
-            pane.web.evaluateJavaScript(s, in: nil, in: .page) { r in
-                switch r {
-                case .success(let v): k.resume(returning: v)
-                case .failure(let e): k.resume(throwing: e)
-                }
-            }
-        }
-    }
-
-    private func value(_ s: String) async throws -> String { try await js("String(\(s))") as? String ?? "nil" }
-
-    private func check(_ expr: String, _ want: String, _ why: String = "", line: UInt = #line) async throws {
-        let got = try await value(expr)
-        XCTAssertEqual(got, want, why, line: line)
-    }
-
-    private func at(_ selector: String, _ fx: Double = 0.5, _ fy: Double = 0.5) async throws -> CGPoint {
-        let s = try await value("(()=>{const r=document.querySelector('\(selector)').getBoundingClientRect(),v=visualViewport;return [(r.left+r.width*\(fx)-v.offsetLeft)/v.width,(r.top+r.height*\(fy)-v.offsetTop)/v.height].join()})()")
-        let n = s.split(separator: ",").compactMap { Double($0) }
-        XCTAssertEqual(n.count, 2, s)
-        return pane.convert(CGPoint(x: n[0] * pane.bounds.width, y: n[1] * pane.bounds.height), to: desk)
-    }
-
-    private func settle(_ want: String, _ expr: String) async throws {
-        try await until("\(expr) to be \(want)", 5) { try await value(expr) == want }
     }
 
     func testClickReachesTheRightElement() async throws {

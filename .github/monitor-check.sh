@@ -81,8 +81,10 @@ finger 200 560 -70 60 # Slides across the trackpad, which also lights the phone 
 phone_picture phone
 screencapture -x out/shots/check-mac.png
 picture slide
+finger 200 560 4 4 # After half a minute without a touch the phone is dark, and the next touch would only light it up.
 finger 45 808 # Start
 picture start
+screencapture -x out/shots/check-mac-start.png
 press 'keystroke "notes"'
 press 'key code 36' 6
 press 'keystroke "Typed on a keyboard"' 2
@@ -100,6 +102,8 @@ phone_picture unplugged
 monitor 3840
 picture 4k
 finger 200 560 60 40
-picture 4k-slide
+finger 45 808
+picture 4k-start
+phone_picture 4k-phone
 grep -E "^Monitor size|error" out/app.log | cut -c1-300 | head -30
 exit 0

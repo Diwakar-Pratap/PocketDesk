@@ -79,6 +79,11 @@ final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
 final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private let host = DesktopHostView()
+    private var timer: Timer?
+    private var asked: UIScreenMode?
+    #if DEBUG
+    private var said = ""
+    #endif
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let s = scene as? UIWindowScene else { return }
@@ -93,23 +98,25 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
         w.isHidden = false
         window = w
         Displays.shared.attach(host)
-        NotificationCenter.default.addObserver(self, selector: #selector(modeChanged), name: UIScreen.modeDidChangeNotification, object: nil)
+        fit()
+        // iOS doesn't reliably say when a monitor changes its size, so this looks.
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.fit() } }
     }
 
-    func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: UICoordinateSpace,
-                     interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation, traitCollection previousTraitCollection: UITraitCollection) {
-        fit("scene")
-    }
-
-    @objc private func modeChanged() { fit("mode") }
-
-    /// A monitor can start at a small size and switch to its real one a moment later. iOS leaves the window at the first size.
-    private func fit(_ why: String) {
-        guard let w = window, let s = w.windowScene else { return }
-        let full = s.screen.bounds
+    /// A monitor can start at a small size. This asks for the monitor's own size, and follows whatever it ends up at.
+    private func fit() {
+        guard let w = window, let screen = w.windowScene?.screen else { return }
         #if DEBUG
-        print("Monitor size (\(why)): window \(w.frame.size), scene \(s.coordinateSpace.bounds.size), screen \(full.size)")
+        let sizes = screen.availableModes.map { "\(Int($0.size.width))x\(Int($0.size.height))" }.joined(separator: " ")
+        let now = "window \(w.frame.size), screen \(screen.bounds.size) at \(screen.scale), mode \(screen.currentMode?.size ?? .zero), "
+            + "preferred \(screen.preferredMode?.size ?? .zero), all \(sizes)"
+        if now != said { said = now; print("Monitor size: \(now)") }
         #endif
+        if let best = screen.preferredMode, best != asked, best.size != screen.currentMode?.size {
+            asked = best
+            screen.currentMode = best
+        }
+        let full = screen.bounds
         guard w.frame != full else { return }
         w.frame = full
         w.layoutIfNeeded()
@@ -117,6 +124,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
+        timer?.invalidate()
         Displays.shared.detach(host)
         window = nil
     }

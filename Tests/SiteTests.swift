@@ -1,76 +1,88 @@
 import XCTest
 @testable import PocketDesk
 
-/// Uses a few real websites the way a person would and takes pictures to look at. It never fails a build: sites change.
+/// Uses real websites the way a person would, says what worked and takes pictures to look at.
+/// It never fails a build: sites change, and some block the addresses of GitHub's Macs.
 final class SiteTests: DeskCase {
-    private func wait(_ seconds: Double, _ test: () async -> Bool) async throws -> Bool {
+    private var window: WindowView!
+
+    override func setUp() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["SHOTS_DIR"] != nil, "Only when pictures are wanted")
+        executionTimeAllowance = 300
+        try await super.setUp()
+        window = try XCTUnwrap(desk.open(id: "browser"))
+        window.snap(.max)
+        try await pause(0.4)
+        pane = try XCTUnwrap((window.content as? BrowserContent)?.currentPane)
+    }
+
+    /// Waits until this is true in the page. The Macs can take most of a minute for a big site.
+    private func wait(_ expr: String, _ seconds: Double = 60) async throws -> Bool {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
-            if await test() { return true }
-            try await pause(0.2)
+            if (try? await value("!!(\(expr))")) == "true" { return true }
+            try await pause(0.3)
         }
         return false
     }
 
-    private func visit(_ address: String) async throws {
+    private func visit(_ address: String, until ready: String) async throws -> Bool {
         desk.key(.named("l", .ctrl))
         type(address)
         desk.key(.named("Enter"))
         try await pause(1)
-        let web = pane.web
-        _ = try await wait(20) { !web.isLoading }
+        let ok = try await wait("document.readyState == \"complete\" && (\(ready))")
         try await pause(2)
+        return ok
     }
 
     private func report(_ name: String, _ ok: Bool) { print("Site: \(name): \(ok ? "works" : "did NOT work")") }
 
-    /// Clicks the first of these that is on the page.
-    private func press(_ selectors: String) async throws -> Bool {
-        guard try await value("!!document.querySelector('\(selectors)')") == "true" else { return false }
-        click(try await at(selectors))
-        return true
+    func testWikipedia() async throws {
+        report("Wikipedia opens", try await visit("en.wikipedia.org", until: "document.querySelector(\"input[name=search]\")"))
+        click(try await at("input[name=search]"))
+        type("Samsung DeX")
+        report("Wikipedia suggests while typing", try await wait("document.querySelector(\".cdx-menu-item,.suggestions-result\")", 20))
+        try await shot("site-wikipedia-search")
+        desk.key(.named("Enter"))
+        report("Wikipedia finds the article", try await wait("location.href.includes(\"Samsung_DeX\")", 40))
+        try await pause(3)
+        try await shot("site-wikipedia")
     }
 
-    func testRealSites() async throws {
-        try XCTSkipUnless(ProcessInfo.processInfo.environment["SHOTS_DIR"] != nil, "Only when pictures are wanted")
-        executionTimeAllowance = 180
-        let w = try XCTUnwrap(desk.open(id: "browser"))
-        w.snap(.max)
-        try await pause(0.4)
-        pane = try XCTUnwrap((w.content as? BrowserContent)?.currentPane)
-        do {
-            try await visit("en.wikipedia.org")
-            if try await press("#searchInput,input[name=search]") {
-                type("Samsung DeX")
-                let list = try await wait(6) { ((try? await self.value("document.querySelectorAll(\".cdx-menu-item,.suggestions-result\").length")) ?? "0") != "0" }
-                report("Wikipedia suggestions", list)
-                try await shot("site-wikipedia-search")
-                desk.key(.named("Enter"))
-                report("Wikipedia search", try await wait(12) { self.pane.web.url?.absoluteString.contains("Samsung_DeX") == true })
-            } else { report("Wikipedia search box", false) }
-            try await shot("site-wikipedia")
+    func testYouTube() async throws {
+        let box = "input[name=search_query],input#search"
+        report("YouTube opens", try await visit("www.youtube.com", until: "document.querySelector(\"\(box)\") && document.querySelector(\"ytd-masthead\")"))
+        try await pause(5)
+        click(try await at(box))
+        type("big buck bunny")
+        try await shot("site-youtube")
+        desk.key(.named("Enter"))
+        report("YouTube searches", try await wait("location.href.includes(\"search_query=big\") && document.querySelector(\"ytd-video-renderer\")"))
+        try await pause(3)
+        try await shot("site-youtube-results")
+    }
 
-            try await visit("www.youtube.com/results?search_query=big+buck+bunny")
-            try await shot("site-youtube")
-            if try await press("input[name=search_query],input#search") {
-                desk.key(.named("a", .ctrl))
-                type("sintel trailer")
-                desk.key(.named("Enter"))
-                report("YouTube search", try await wait(10) { self.pane.web.url?.absoluteString.contains("sintel") == true })
-                try await pause(3)
-            } else { report("YouTube search box", false) }
-            try await visit("www.youtube.com/watch?v=aqz-KE-bpKQ")
-            _ = try await wait(12) { ((try? await self.value("(document.querySelector(\"video\")||{}).currentTime > 1")) ?? "") == "true" }
-            report("YouTube plays", try await value("(document.querySelector(\"video\")||{}).currentTime > 1") == "true")
-            desk.key(.named("f"))
-            report("YouTube full screen", try await wait(4) { w.isFullscreen })
-            try await shot("site-youtube-full")
-            desk.key(.named("Escape"))
-            report("YouTube leaves full screen", try await wait(4) { !w.isFullscreen })
+    func testWhatsApp() async throws {
+        report("WhatsApp shows its sign-in code", try await visit("web.whatsapp.com", until: "document.querySelector(\"canvas\")"))
+        try await shot("site-whatsapp")
+    }
 
-            try await visit("web.whatsapp.com")
-            try await pause(5)
-            try await shot("site-whatsapp")
-        } catch { print("Site: stopped early:", error) }
+    /// A plain video with the browser's own controls. Bad for the app: a video that jumps to the phone or doesn't start.
+    func testVideo() async throws {
+        pane.web.loadHTMLString("""
+            <meta charset=utf-8><body style="margin:0;background:#222"><video id=v controls width=1000 height=562 src="https://media.w3.org/2010/05/sintel/trailer.mp4"></video>
+            <br><button id=f onclick="v.requestFullscreen()" style="font-size:30px">Full screen</button>
+            """, baseURL: URL(string: "https://www.w3.org"))
+        report("Video loads", try await wait("window.v && v.readyState > 1"))
+        click(try await at("#v"))
+        report("Video plays when clicked", try await wait("v.currentTime > 1.5", 40))
+        click(try await at("#f"))
+        report("Video fills the monitor", try await wait("document.fullscreenElement == v && v.getBoundingClientRect().width == innerWidth", 10) && window.isFullscreen)
+        try await shot("site-video-full")
+        desk.key(.named("Escape"))
+        report("Escape leaves full screen", try await wait("!document.fullscreenElement", 10) && !window.isFullscreen)
+        let before = Double(try await value("v.currentTime")) ?? 0
+        report("Video keeps playing", try await wait("v.currentTime > \(before + 0.5)", 20))
     }
 }

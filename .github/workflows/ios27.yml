@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: bash .github/setup.sh
       - name: Try it on a simulated iPhone
-        run: bash .github/test.sh "iPhone 18 Pro" monitor tests sites
+        run: bash .github/test.sh "iPhone 18 Pro" monitor tests web sites
       - name: Publish results
         if: always()
         run: bash .github/publish-results.sh ci-ios27 "${{ github.token }}"

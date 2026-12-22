@@ -1,10 +1,10 @@
 # Tests on simulated iPhones with iOS 26. Uses Intel Macs, which are also free and far less busy than the Apple silicon ones.
-# Part of every build. Push a branch named try/tests, try/sites or try/monitor to run one part alone.
+# Part of every build. Push a branch named try/web, try/tests, try/sites or try/monitor to run one part alone.
 name: iOS 26
 on:
   workflow_call:
   push:
-    branches: ['try/tests', 'try/sites', 'try/monitor']
+    branches: ['try/web', 'try/tests', 'try/sites', 'try/monitor']
 permissions:
   contents: write
 
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(startsWith(github.ref_name, 'try/') && format('["{0}"]', github.ref_name) || '["try/tests", "try/sites", "try/monitor"]') }}
+        part: ${{ fromJSON(startsWith(github.ref_name, 'try/') && format('["{0}"]', github.ref_name) || '["try/web", "try/tests", "try/sites", "try/monitor"]') }}
     steps:
       - uses: actions/checkout@v5
       - run: bash .github/setup.sh

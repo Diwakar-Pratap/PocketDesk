@@ -1,6 +1,7 @@
 #!/bin/bash
 # Tests the app on a simulated iPhone: test.sh <phone name> <part>...
-# Parts: tests (everything with a right answer), sites (tries real websites and never fails), monitor (plugs in a simulated monitor).
+# Parts: web (input inside web pages), tests (everything else that has a right answer), sites (tries real websites and never fails),
+# monitor (plugs in a simulated monitor and takes pictures).
 set -o pipefail
 phone=$1; shift
 mkdir -p out/shots
@@ -10,13 +11,15 @@ result=0
 run() {
   # GitHub's Macs can be slow, so the tests wait up to three times as long for things to happen.
   TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test "${common[@]}" "$@" \
-    -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 180 2>&1 | tee -a out/full.log |
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -maximum-test-execution-time-allowance 300 2>&1 |
+    grep --line-buffered -vE "CHHaptic|hapticpattern|ProcessSuspension" | tee -a out/full.log | # The simulator can't vibrate and says so at every tap.
     grep --line-buffered -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:"
 }
 
 for part in "$@"; do
   case $part in
-    tests) run -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
+    web) run -only-testing:PocketDeskTests/WebInputTests || result=1 ;;
+    tests) run -skip-testing:PocketDeskTests/WebInputTests -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
     sites) run -only-testing:PocketDeskTests/SiteTests || true ;;
     monitor)
       if xcodebuild build "${common[@]}" 2>&1 | tee -a out/full.log | grep --line-buffered -E "error:|BUILD"; then

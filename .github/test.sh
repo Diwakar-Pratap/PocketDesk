@@ -5,7 +5,9 @@
 set -o pipefail
 phone=$1; shift
 mkdir -p out/shots
-common=(-project PocketDesk.xcodeproj -scheme PocketDesk -destination "platform=iOS Simulator,name=$phone" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO)
+common=(-project PocketDesk.xcodeproj -scheme PocketDesk -destination "platform=iOS Simulator,name=$phone" -derivedDataPath DerivedData
+  # Signed for the simulator only. An unsigned app gets no keychain, which some websites need for their encryption.
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
 result=0
 
 run() {

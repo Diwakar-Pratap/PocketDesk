@@ -102,6 +102,10 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.showsHorizontalScrollIndicator = false
         web.allowsLinkPreview = false
+        // Phones lay a page out at the width it asks for, or 980 points, and then magnify it. Computers ignore that and use the
+        // window's width. There is no public way to choose this; if iOS drops this one, pages only look bigger.
+        let viewport = NSSelectorFromString("_overrideViewportWithArguments:")
+        if web.responds(to: viewport) { web.perform(viewport, with: ["width": "device-width", "initial-scale": "1"]) }
         #if DEBUG
         web.isInspectable = true
         #endif

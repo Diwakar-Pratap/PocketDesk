@@ -43,10 +43,16 @@ jobs:
 
   release:
     needs: [scripts, ios26, ios27, app]
-    # GitHub often has no free Mac with iOS 27. That alone doesn't hold back a release. A failed test does.
-    if: ${{ !cancelled() && needs.scripts.result == 'success' && needs.ios26.result == 'success' && needs.ios27.result != 'failure' && needs.app.result == 'success' }}
+    # GitHub often has no free Mac with iOS 27, which doesn't hold back a release. Tests that ran there and failed do.
+    if: ${{ !cancelled() && needs.scripts.result == 'success' && needs.ios26.result == 'success' && needs.app.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Stop if tests on iOS 27 failed
+        run: |
+          git clone -q --depth 1 -b ci-ios27 "https://github.com/${{ github.repository }}" results 2>/dev/null || exit 0
+          cd results
+          git log -1 --format=%s | grep -q "${{ github.sha }}" || { echo "iOS 27 was not tested this time."; exit 0; }
+          if grep -E "Test Case.*failed|TEST FAILED|error:" summary.txt; then exit 1; fi
       - uses: actions/download-artifact@v5
         with:
           name: ipa

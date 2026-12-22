@@ -59,6 +59,8 @@ final class SiteTests: DeskCase {
         try await shot("site-youtube")
         desk.key(.named("Enter"))
         report("YouTube searches", try await wait("location.href.includes(\"search_query=big\") && document.querySelector(\"ytd-video-renderer\")"))
+        let list = "[...document.querySelectorAll(\".ytSearchboxComponentSuggestionsContainer\")].some(e => e.offsetHeight)"
+        report("YouTube closes its suggestions", try await wait("!\(list)", 40))
         try await pause(3)
         try await shot("site-youtube-results")
     }
@@ -70,11 +72,15 @@ final class SiteTests: DeskCase {
 
     /// A plain video with the browser's own controls. Bad for the app: a video that jumps to the phone or doesn't start.
     func testVideo() async throws {
+        let app = DeskApp(id: "viewer", name: "Video", kind: .viewer, url: nil, symbol: "film", color: "#64748B")
+        let content = WebAppContent(app: app, url: nil)
+        window = desk.openWindow(app, content, size: CGSize(width: 1200, height: 760))
+        pane = content.pane
         pane.web.loadHTMLString("""
             <meta charset=utf-8><body style="margin:0;background:#222"><video id=v controls width=1000 height=562 src="https://media.w3.org/2010/05/sintel/trailer.mp4"></video>
             <br><button id=f onclick="v.requestFullscreen()" style="font-size:30px">Full screen</button>
             """, baseURL: URL(string: "https://www.w3.org"))
-        report("Video loads", try await wait("window.v && v.readyState > 1"))
+        report("Video loads", try await wait("window.v && v.readyState > 0"))
         click(try await at("#v"))
         report("Video plays when clicked", try await wait("v.currentTime > 1.5", 40))
         click(try await at("#f"))

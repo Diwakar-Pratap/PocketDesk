@@ -208,12 +208,12 @@ final class WindowTests: DeskCase {
 
 /// Real WebKit pages, driven only through the desktop pointer and keyboard.
 final class WebInputTests: DeskCase {
-    private func page(_ body: String, viewport: Bool = true) async throws {
+    private func page(_ body: String, viewport: String? = "width=device-width", size: CGSize = CGSize(width: 900, height: 640)) async throws {
         let app = DeskApp(id: "viewer", name: "Test", kind: .viewer, url: nil, symbol: "doc", color: "#64748B")
         let c = WebAppContent(app: app, url: nil)
-        desk.openWindow(app, c, size: CGSize(width: 900, height: 640))
+        desk.openWindow(app, c, size: size)
         pane = c.pane
-        let meta = viewport ? "<meta name='viewport' content='width=device-width'>" : ""
+        let meta = viewport.map { "<meta name='viewport' content='\($0)'>" } ?? ""
         pane.web.loadHTMLString("<!doctype html>\(meta)<style>body{margin:20px;font:16px sans-serif}</style><body>\(body)<script>window.log=[];window.loaded=1</script>",
                                 baseURL: URL(string: "https://pocketdesk.test/"))
         // WebKit alone can take half a minute to start on GitHub's Macs.
@@ -230,7 +230,7 @@ final class WebInputTests: DeskCase {
     }
 
     func testClickOnAPageWithoutAMobileViewport() async throws {
-        try await page("<div style='width:1500px;height:10px'></div><button id=a style='margin-left:300px;margin-top:200px' onclick='log.push(1)'>A</button>", viewport: false)
+        try await page("<div style='width:1500px;height:10px'></div><button id=a style='margin-left:300px;margin-top:200px' onclick='log.push(1)'>A</button>", viewport: nil)
         click(try await at("#a"))
         try await settle("1", "log")
     }
@@ -399,6 +399,15 @@ final class WebInputTests: DeskCase {
         try await settle("INPUT", "document.activeElement.tagName")
         desk.open(id: "calculator")
         XCTAssertFalse(desk.isKeyTarget(pane))
+    }
+
+    func testPagesAreLaidOutAtTheWindowsWidth() async throws {
+        for viewport in [nil, "width=500", "width=1120", "width=device-width,initial-scale=2"] {
+            desk.reset()
+            try await page("<div>text</div>", viewport: viewport, size: CGSize(width: 1300, height: 700))
+            try await check("[innerWidth, document.documentElement.clientWidth, visualViewport.scale].join()",
+                            "\(Int(pane.bounds.width)),\(Int(pane.bounds.width)),1", viewport ?? "no viewport")
+        }
     }
 
     func testTextKeepsTheSizeItWasGiven() async throws {

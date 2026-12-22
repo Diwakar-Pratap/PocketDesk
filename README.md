@@ -22,6 +22,7 @@ Limits that come from iOS:
 - Protected video, such as Netflix, may refuse to play.
 - Some sites only accept real touches or clicks and may ignore parts of PocketDesk's input. Complex editors are the most likely.
 - Choosing a file to upload to a website needs iOS 18.4 or later. You pick the file on the phone.
+- WhatsApp shows a code to scan, but the phone can't scan its own monitor. Choose "Log in with phone number" there instead, note the code, and enter it in WhatsApp on the phone.
 
 ## What you need
 
@@ -54,6 +55,8 @@ Open PocketDesk, then plug in the monitor. Without a monitor you get a small liv
 | Swipe three fingers up / down | All windows / show the desktop |
 | Swipe three fingers left or right | Switches window |
 
+While a monitor is connected, the phone's screen goes black after 30 seconds without a touch, to save its battery. The trackpad still works in the dark, and a touch lights the phone up again. You can turn this off in Settings on the desktop.
+
 Keyboard shortcuts are listed in PocketDesk's Settings. For a Bluetooth or USB mouse, turn on **Settings > Accessibility > Touch > AssistiveTouch**.
 
 ## Privacy
@@ -62,7 +65,7 @@ There is no account, server or tracking. Notes, files and settings stay on the p
 
 ## Build it
 
-Every push to `main` is tested and built by [GitHub Actions](.github/workflows/build.yml), so no Mac is needed. On a Mac with Xcode 27: `brew install xcodegen && xcodegen && open PocketDesk.xcodeproj`.
+Every push to `main` is tested and built by [GitHub Actions](.github/workflows/build.yml), so no Mac is needed. On a Mac with Xcode 26 or later: `brew install xcodegen && xcodegen && open PocketDesk.xcodeproj`.
 
 `python dev/preview.py` shows the built-in apps in a normal browser at `http://localhost:8799`. `/dev/input-test.html` on the same address checks the script that types and clicks inside web pages.
 

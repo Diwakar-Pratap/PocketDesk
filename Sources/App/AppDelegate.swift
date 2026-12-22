@@ -60,6 +60,20 @@ final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneWillResignActive(_ scene: UIScene) { DesktopView.shared.saveSession() }
+
+    // Asks iOS for the half minute it allows, so that a quick trip to another app, say to confirm a sign-in, is less likely to
+    // interrupt a page.
+    private var trip = UIBackgroundTaskIdentifier.invalid
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        endTrip()
+        trip = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endTrip() }
+    }
+    func sceneWillEnterForeground(_ scene: UIScene) { endTrip() }
+    private func endTrip() {
+        guard trip != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(trip)
+        trip = .invalid
+    }
 }
 
 final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {

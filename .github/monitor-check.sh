@@ -27,6 +27,21 @@ SCRIPT
   sleep 8
 }
 
+# Picks another menu entry: choose <menu> [<submenu>] <entry>
+choose() {
+  osascript - "$@" <<'SCRIPT' > /dev/null || echo "Monitor: could not choose $*"
+on run argv
+  tell application "Simulator" to activate
+  tell application "System Events" to tell process "Simulator"
+    set m to menu 1 of menu bar item (item 1 of argv) of menu bar 1
+    if (count of argv) is 3 then set m to menu 1 of menu item (item 2 of argv) of m
+    click menu item (item -1 of argv) of m
+  end tell
+end run
+SCRIPT
+  sleep 3
+}
+
 phone_window() {
   osascript - "$phone" <<'SCRIPT'
 on run {phone}
@@ -72,6 +87,14 @@ press 'keystroke "notes"'
 press 'key code 36' 6
 press 'keystroke "Typed on a keyboard"' 2
 picture typed
+choose I/O Keyboard "Connect Hardware Keyboard" # Takes the keyboard away, so the phone has to show its own.
+finger 357 808 # Keyboard
+phone_picture keyboard
+picture keyboard-monitor
+choose I/O Keyboard "Connect Hardware Keyboard"
+choose Device "Rotate Left"
+phone_picture landscape
+choose Device "Rotate Right"
 monitor Disabled
 phone_picture unplugged
 monitor 3840

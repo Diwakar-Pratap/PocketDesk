@@ -162,6 +162,7 @@ async function inFrame(name, fr) {
   same_.src = '/dev/input-frame.html';
   $('other').src = `${there}/dev/input-frame.html?inner=${encodeURIComponent(location.origin + '/dev/input-frame.html')}`;
   await Promise.all(loaded); await sleep(300);
+  if (location.hash === '#wait') await new Promise((r) => { window.go = r; });
   for (const [name, t] of Object.entries(tests)) {
     scrollTo(0, 0);
     try { await Promise.race([t(), sleep(8000).then(() => { throw new Error('timed out'); })]); } catch (x) { res.push(`FAIL ${name} stopped: ${x.message || x} ${x.stack || ''}`); }

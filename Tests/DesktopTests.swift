@@ -17,7 +17,8 @@ import WebKit
     func pause(_ s: Double) async throws { try await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
 
     func until(_ what: String, _ seconds: Double = 8, _ test: () async throws -> Bool) async throws {
-        let end = Date().addingTimeInterval(seconds)
+        let patience = Double(ProcessInfo.processInfo.environment["PATIENCE"] ?? "") ?? 1
+        let end = Date().addingTimeInterval(seconds * patience)
         while Date() < end {
             if try await test() { return }
             try await pause(0.05)

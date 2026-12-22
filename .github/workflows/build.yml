@@ -50,7 +50,7 @@ jobs:
         run: bash .github/publish-results.sh ci-ios27 "${{ github.token }}"
 
   ios26:
-    runs-on: macos-26
+    runs-on: macos-26-intel # Also free, and far less busy than the Apple silicon ones.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -69,7 +69,7 @@ jobs:
 
   release:
     needs: [scripts, ios27, ios26]
-    # GitHub sometimes has no free Mac for the iOS 26 tests. That alone doesn't hold back a release; a failed test does.
+    # When GitHub has no free Mac for the iOS 26 tests, that alone doesn't hold back a release. A failed test does.
     if: ${{ !cancelled() && needs.scripts.result == 'success' && needs.ios27.result == 'success' && needs.ios26.result != 'failure' }}
     runs-on: ubuntu-latest
     steps:

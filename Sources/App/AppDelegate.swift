@@ -45,7 +45,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     private func show() {
         monitors.last?.host.take()
         #if DEBUG
-        print("Monitor screens: \(monitors.count)")
+        print("Monitors: \(monitors.count)")
         #endif
         NotificationCenter.default.post(name: Displays.changed, object: nil)
     }
@@ -131,10 +131,10 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Follows whatever size the monitor ends up at.
     private func fit() {
         guard let w = window, let screen = w.windowScene?.screen else { return }
-        #if DEBUG
-        let sizes = screen.availableModes.map { "\(Int($0.size.width))x\(Int($0.size.height))" }.joined(separator: " ")
-        let now = "window \(w.frame.size), screen \(screen.bounds.size) at \(screen.scale), mode \(screen.currentMode?.size ?? .zero), "
-            + "preferred \(screen.preferredMode?.size ?? .zero), all \(sizes)"
+        #if DEBUG // The monitor check reads this.
+        let text: (CGSize?) -> String = { "\(Int($0?.width ?? 0)) × \(Int($0?.height ?? 0))" }
+        let now = "\(text(w.frame.size)), screen \(text(screen.bounds.size)) at \(screen.scale), mode \(text(screen.currentMode?.size)), "
+            + "preferred \(text(screen.preferredMode?.size)), all \(screen.availableModes.map { text($0.size) })"
         if now != said { said = now; print("Monitor size: \(now)") }
         #endif
         useBestSize(of: screen)

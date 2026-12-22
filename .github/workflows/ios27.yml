@@ -46,6 +46,7 @@ jobs:
           [ -f older.zip ] || { echo "There is no app built with Xcode 26."; exit 0; }
           ditto -x -k older.zip older
           mkdir -p out
+          set -o pipefail
           bash .github/monitor-check.sh "iPhone 18 Pro" older/PocketDesk.app older 2>&1 | tee -a out/full.log
       - name: Publish results
         if: always()

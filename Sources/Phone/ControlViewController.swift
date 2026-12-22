@@ -119,6 +119,9 @@ final class ControlViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         takeTyping()
+        #if DEBUG // The monitor check waits for this.
+        print("Phone ready")
+        #endif
     }
 
     /// Something else on the phone, such as a file picker, may have had the keyboard last.
@@ -322,9 +325,15 @@ private final class KeyRow: UIView {
         let s = UIStackView()
         s.distribution = .fillEqually
         s.spacing = 5
-        s.frame = bounds.insetBy(dx: 6, dy: 5)
-        s.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        s.translatesAutoresizingMaskIntoConstraints = false
         addSubview(s)
+        // Sideways, the camera would cover the first or last key.
+        NSLayoutConstraint.activate([
+            s.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 6),
+            s.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -6),
+            s.topAnchor.constraint(equalTo: topAnchor, constant: 5),
+            s.heightAnchor.constraint(equalToConstant: 36),
+        ])
         s.addArrangedSubview(key("esc") { [weak self] in self?.onKey(.named("Escape")) })
         s.addArrangedSubview(key("tab") { [weak self] in self?.onKey(.named("Tab")) })
         for (m, t) in [(KeyMods.ctrl, "ctrl"), (.alt, "alt")] {

@@ -32,7 +32,7 @@ for part in "$@"; do
     sites) run -only-testing:PocketDeskTests/SiteTests || true ;;
     monitor)
       if xcodebuild build "${common[@]}" 2>&1 | tee -a out/full.log | grep --line-buffered -E "error:|BUILD"; then
-        bash .github/monitor-check.sh "$phone" 2>&1 | tee -a out/full.log
+        bash .github/monitor-check.sh "$phone" 2>&1 | tee -a out/full.log || result=1
       else result=1; fi ;;
   esac
 done

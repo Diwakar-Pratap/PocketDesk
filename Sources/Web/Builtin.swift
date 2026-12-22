@@ -17,6 +17,7 @@ final class BuiltinContent: UIView, WindowContent, WebPaneOwner {
         pane = WebPane(configuration: WebEngine.configuration(builtin: true))
         super.init(frame: .zero)
         pane.isBuiltin = true
+        pane.isStarting = true
         pane.owner = self
         addSubview(pane)
         if let u = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "apps/\(app.id)") { pane.load(u) }
@@ -126,6 +127,7 @@ final class BuiltinBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "ready":
             DispatchQueue.main.async { owner.becameReady() }
             return Prefs.shared.snapshot()
+        case "started": owner.pane.isStarting = false
         case "title": owner.setTitle(a["text"] as? String ?? "")
         case "dirty": owner.dirty = a["on"] as? Bool ?? false
         case "toast": desk.toast(try str(a, "text"))

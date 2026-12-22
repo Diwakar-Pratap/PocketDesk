@@ -90,6 +90,8 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
     private var errorView: UIView?
     private var failedURL: URL?
     var isBuiltin = false
+    /// While a built-in app starts, typing waits for it.
+    var isStarting = false { didSet { pump() } }
     var wantsKeyboard: Bool { editable }
 
     init(configuration: WKWebViewConfiguration) {
@@ -172,6 +174,7 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
 
     func send(_ event: [String: Any], done: ((Reply) -> Void)? = nil) {
         let t = event["t"] as? String
+        if isStarting, ["move", "leave", "down", "up", "scroll"].contains(t) { return } // Nothing to point at yet.
         if done == nil, let last = queue.last, last.done == nil, last.event["t"] as? String == t {
             // While the page is busy, keep only the newest position and add up scrolling, so input never lags behind.
             if t == "move" { queue[queue.count - 1].event = event; return }
@@ -187,7 +190,7 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
     }
 
     private func pump() {
-        guard !busy, !queue.isEmpty else { return }
+        guard !busy, !isStarting, !queue.isEmpty else { return }
         busy = true
         ticket += 1
         let mine = ticket, item = queue.removeFirst()
@@ -499,6 +502,7 @@ extension WebPane: WKNavigationDelegate, WKDownloadDelegate {
         busy = false
         ticket += 1
         queue = []
+        isStarting = isBuiltin
         web.reload()
     }
 

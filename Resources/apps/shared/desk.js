@@ -17,12 +17,12 @@ window.desk = {
     document.documentElement.dataset.theme = p.dark ? 'dark' : 'light';
     document.documentElement.style.setProperty('--accent', p.accent);
   },
-  /// Runs `start` with the current settings, then tells PocketDesk the app can receive events.
+  /// Runs `start` with the current settings. PocketDesk holds back what is typed until that is done.
   async ready(start) {
     this.on('prefs', (p) => this.theme(p));
     const p = await this.call('ready');
     this.theme(p);
-    await start(p);
+    try { await start(p); } finally { this.call('started'); }
   },
   // Shows why something failed instead of failing silently.
   async attempt(promise) { try { return await promise; } catch (e) { this.toast(String((e && e.message) || e)); return undefined; } },

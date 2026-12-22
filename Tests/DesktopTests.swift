@@ -475,6 +475,17 @@ final class BuiltinAppTests: DeskCase {
         try await until("the result") { try await run(w, "document.querySelector('#val').textContent") == "36" }
     }
 
+    func testTypingStraightAfterOpeningAnAppIsKept() async throws {
+        UserDefaults.standard.removeObject(forKey: "app.notes.notes")
+        desk.toggleStart()
+        type("notes")
+        desk.key(.named("Enter"))
+        type("Typed at once")
+        let w = try XCTUnwrap(desk.active)
+        XCTAssertEqual(w.app.id, "notes")
+        try await until("the text", 15) { (try? await run(w, "document.querySelector('#text').value")) == "Typed at once" }
+    }
+
     func testNotesAreKept() async throws {
         UserDefaults.standard.removeObject(forKey: "app.notes.notes")
         var w = try await open("notes", ready: "!!document.documentElement.dataset.theme")

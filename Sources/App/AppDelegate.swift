@@ -1,0 +1,78 @@
+import UIKit
+import AVFoundation
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        // Without this, videos on the monitor go silent when the phone's silent switch is on.
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let monitor = session.role == .windowExternalDisplayNonInteractive
+        let c = UISceneConfiguration(name: monitor ? "Monitor" : "Phone", sessionRole: session.role)
+        c.delegateClass = monitor ? MonitorSceneDelegate.self : PhoneSceneDelegate.self
+        return c
+    }
+}
+
+/// Which screen currently shows the desktop.
+@MainActor final class Displays {
+    static let shared = Displays()
+    static let changed = Notification.Name("PocketDesk.displaysChanged")
+    private weak var host: DesktopHostView?
+    var connected: Bool { host != nil }
+
+    func attach(_ h: DesktopHostView) {
+        host = h
+        h.take()
+        NotificationCenter.default.post(name: Displays.changed, object: nil)
+    }
+
+    func detach(_ h: DesktopHostView) {
+        guard host === h else { return }
+        host = nil
+        NotificationCenter.default.post(name: Displays.changed, object: nil)
+    }
+}
+
+final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let s = scene as? UIWindowScene else { return }
+        let w = UIWindow(windowScene: s)
+        w.rootViewController = ControlViewController()
+        w.makeKeyAndVisible()
+        window = w
+    }
+
+    func sceneWillResignActive(_ scene: UIScene) { DesktopView.shared.saveSession() }
+}
+
+final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+    private let host = DesktopHostView()
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        guard let s = scene as? UIWindowScene, session.role == .windowExternalDisplayNonInteractive else { return }
+        // TVs often crop the edges, which would hide the taskbar.
+        s.screen.overscanCompensation = .scale
+        let w = UIWindow(windowScene: s)
+        let c = UIViewController()
+        c.view = host
+        host.backgroundColor = .black
+        w.rootViewController = c
+        // Shown without becoming the key window: typing has to stay with the phone.
+        w.isHidden = false
+        window = w
+        Displays.shared.attach(host)
+    }
+
+    func sceneDidDisconnect(_ scene: UIScene) {
+        Displays.shared.detach(host)
+        window = nil
+    }
+}

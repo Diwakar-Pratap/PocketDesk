@@ -1,0 +1,262 @@
+import UIKit
+import GameController
+
+/// Holds the desktop and fits it to whatever space it is given.
+final class DesktopHostView: UIView {
+    /// Nil uses the view's own size, for a real monitor.
+    var logical: CGSize?
+
+    func take() {
+        let d = DesktopView.shared
+        if d.superview !== self { addSubview(d) }
+        setNeedsLayout()
+        layoutIfNeeded()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let d = DesktopView.shared
+        guard d.superview === self, bounds.width > 1, bounds.height > 1 else { return }
+        let size = logical ?? bounds.size
+        // A 4K monitor reports 2160 points; at that size 1x controls would be tiny.
+        d.transform = .identity
+        d.resize(to: size, autoScale: logical == nil ? max(1, size.height / 1080) : 1)
+        let k = min(bounds.width / size.width, bounds.height / size.height)
+        d.transform = CGAffineTransform(scaleX: k, y: k)
+        d.center = CGPoint(x: bounds.midX, y: bounds.midY)
+    }
+}
+
+/// What the phone shows: status, trackpad and keyboard. Without a monitor it also shows a small live desktop.
+final class ControlViewController: UIViewController {
+    private let status = UILabel()
+    private let detail = UILabel()
+    private let dot = UIView()
+    private let preview = DesktopHostView()
+    private let pad = TrackpadView()
+    private let hint = UILabel()
+    private let keys = KeyCaptureView()
+    private let bar = UIStackView()
+    private let accessory = KeyRow()
+    private var keyboardButton: UIButton!
+    private var previewHeight: NSLayoutConstraint!
+    private var previewWide: NSLayoutConstraint!
+    private var displayRegistration: AnyObject?
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var prefersPointerLocked: Bool { true }
+    /// The first swipe from an edge belongs to the trackpad, not to iOS.
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        overrideUserInterfaceStyle = .dark
+        view.backgroundColor = .black
+        PhoneUI.shared.presenter = self
+        build()
+
+        accessory.onKey = { [weak self] in self?.keys.send($0) }
+        accessory.onMod = { [weak self] in self?.keys.sticky.formSymmetricDifference($0) }
+        accessory.onHide = { [weak self] in self?.setKeyboard(false) }
+        keys.stickyChanged = { [weak self] in self?.accessory.show($0) }
+        keys.accessory = accessory
+        view.addSubview(keys)
+
+        let mods: () -> KeyMods = { [weak self] in self.map { $0.keys.sticky.union($0.keys.pointerMods) } ?? [] }
+        pad.mods = mods
+        pad.used = { [weak self] in
+            guard let self else { return }
+            if !self.keys.sticky.isEmpty { self.keys.sticky = [] }
+            // A web page may have taken over typing when it was clicked.
+            if !self.keys.isFirstResponder, self.presentedViewController == nil { self.keys.becomeFirstResponder() }
+            UIView.animate(withDuration: 0.4) { self.hint.alpha = 0 }
+        }
+        HardwareMouse.shared.mods = mods
+        HardwareMouse.shared.onActivity = { [weak self] in self?.pad.ignoreUntil = CACurrentMediaTime() + 0.25 }
+        HardwareMouse.shared.onChange = { [weak self] in self?.refresh() }
+        HardwareMouse.shared.start()
+        DesktopView.shared.onKeyboardWanted = { [weak self] want in
+            // With a real keyboard attached the on-screen one would only cover the trackpad.
+            self?.setKeyboard(want && GCKeyboard.coalesced == nil)
+        }
+        NotificationCenter.default.addObserver(self, selector: #selector(displaysChanged), name: Displays.changed, object: nil)
+        registerMonitor()
+        displaysChanged()
+        DesktopView.shared.restoreSession()
+    }
+
+    /// From iOS 27 the monitor is only handed over to apps that ask for it like this. Earlier versions use Info.plist.
+    private func registerMonitor() {
+        if #available(iOS 27.0, *) {
+            let c = UISceneConfiguration()
+            c.delegateClass = MonitorSceneDelegate.self
+            displayRegistration = registerSceneAccessory(UISceneAccessory.externalNonInteractive(sceneConfiguration: c))
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        keys.becomeFirstResponder()
+    }
+
+    private func build() {
+        status.font = .systemFont(ofSize: 17, weight: .semibold)
+        status.textColor = .white
+        detail.font = .systemFont(ofSize: 13)
+        detail.textColor = UIColor(white: 0.62, alpha: 1)
+        detail.numberOfLines = 2
+        dot.layer.cornerRadius = 4.5
+        hint.text = "Slide to move, tap to click\nTwo fingers scroll, two-finger tap right-clicks\nHold, then slide, to drag\nThree fingers up shows all windows"
+        hint.numberOfLines = 0
+        hint.textAlignment = .center
+        hint.font = .systemFont(ofSize: 14)
+        hint.textColor = UIColor(white: 0.5, alpha: 1)
+        hint.isUserInteractionEnabled = false
+        preview.logical = CGSize(width: 1600, height: 900)
+        preview.layer.cornerRadius = 10
+        preview.clipsToBounds = true
+        preview.isUserInteractionEnabled = false
+
+        bar.distribution = .fillEqually
+        bar.spacing = 8
+        let start = tool("square.grid.2x2.fill", "Start") { DesktopView.shared.toggleStart() }
+        let all = tool("rectangle.3.group", "Windows") { DesktopView.shared.toggleOverview() }
+        let esc = tool("escape", "Escape") { [weak self] in self?.keys.send(.named("Escape")) }
+        let right = tool("cursorarrow.click.2", "Right click") { DesktopView.shared.click(.right) }
+        keyboardButton = tool("keyboard", "Keyboard") { [weak self] in
+            guard let self else { return }
+            self.setKeyboard(!self.keys.showsKeyboard)
+        }
+        for b in [start, all, esc, right, keyboardButton!] { bar.addArrangedSubview(b) }
+
+        for v in [dot, status, detail, preview, pad, hint, bar] as [UIView] {
+            v.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(v)
+        }
+        let g = view.safeAreaLayoutGuide
+        previewHeight = preview.heightAnchor.constraint(equalToConstant: 0)
+        previewWide = preview.heightAnchor.constraint(equalTo: preview.widthAnchor, multiplier: 9.0 / 16)
+        previewWide.priority = .init(900)
+        let barBottom = bar.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -8)
+        barBottom.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            dot.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 18),
+            dot.centerYAnchor.constraint(equalTo: status.centerYAnchor),
+            dot.widthAnchor.constraint(equalToConstant: 9), dot.heightAnchor.constraint(equalToConstant: 9),
+            status.leadingAnchor.constraint(equalTo: dot.trailingAnchor, constant: 10),
+            status.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
+            status.topAnchor.constraint(equalTo: g.topAnchor, constant: 10),
+            detail.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 18),
+            detail.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -16),
+            detail.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 3),
+            preview.topAnchor.constraint(equalTo: detail.bottomAnchor, constant: 10),
+            preview.centerXAnchor.constraint(equalTo: g.centerXAnchor),
+            preview.widthAnchor.constraint(lessThanOrEqualTo: g.widthAnchor, constant: -20),
+            preview.heightAnchor.constraint(lessThanOrEqualTo: g.heightAnchor, multiplier: 0.52),
+            preview.widthAnchor.constraint(equalTo: preview.heightAnchor, multiplier: 16.0 / 9).with(.init(950)),
+            preview.widthAnchor.constraint(equalTo: g.widthAnchor, constant: -20).with(.init(800)),
+            pad.topAnchor.constraint(equalTo: preview.bottomAnchor, constant: 10),
+            pad.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 10),
+            pad.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -10),
+            pad.bottomAnchor.constraint(equalTo: bar.topAnchor, constant: -10),
+            hint.centerXAnchor.constraint(equalTo: pad.centerXAnchor), hint.centerYAnchor.constraint(equalTo: pad.centerYAnchor),
+            hint.widthAnchor.constraint(lessThanOrEqualTo: pad.widthAnchor, constant: -24),
+            bar.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 10),
+            bar.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -10),
+            bar.heightAnchor.constraint(equalToConstant: 48),
+            barBottom,
+            bar.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -8),
+        ])
+    }
+
+    private func tool(_ symbol: String, _ name: String, _ action: @escaping () -> Void) -> UIButton {
+        var c = UIButton.Configuration.filled()
+        c.image = UIImage(systemName: symbol) ?? UIImage(systemName: "circle")
+        c.baseBackgroundColor = UIColor(white: 0.16, alpha: 1)
+        c.baseForegroundColor = .white
+        c.cornerStyle = .large
+        let b = UIButton(configuration: c, primaryAction: UIAction { _ in action() })
+        b.accessibilityLabel = name
+        return b
+    }
+
+    private func setKeyboard(_ on: Bool) {
+        keys.showsKeyboard = on
+        keyboardButton?.configuration?.baseBackgroundColor = on ? Theme.accent : UIColor(white: 0.16, alpha: 1)
+    }
+
+    @objc private func displaysChanged() {
+        let on = Displays.shared.connected
+        UIApplication.shared.isIdleTimerDisabled = on
+        preview.isHidden = on
+        previewHeight.isActive = on
+        if !on { preview.take() }
+        refresh()
+    }
+
+    private func refresh() {
+        let on = Displays.shared.connected
+        let b = DesktopView.shared.bounds.size
+        dot.backgroundColor = on ? .systemGreen : UIColor(white: 0.4, alpha: 1)
+        status.text = on ? "Monitor connected" : "No monitor connected"
+        var gear: [String] = []
+        if HardwareMouse.shared.connected { gear.append("mouse") }
+        if GCKeyboard.coalesced != nil { gear.append("keyboard") }
+        let extra = gear.isEmpty ? "" : " Using your \(gear.joined(separator: " and "))."
+        detail.text = on ? "\(Int(b.width)) × \(Int(b.height)). Keep PocketDesk open on this phone.\(extra)"
+            : "Plug in a USB-C display, or use Screen Mirroring to a TV. You can try the desktop here first.\(extra)"
+    }
+}
+
+private extension NSLayoutConstraint {
+    func with(_ p: UILayoutPriority) -> NSLayoutConstraint { priority = p; return self }
+}
+
+/// Keys the iPhone keyboard doesn't have. Ctrl and Alt stay on for the next key.
+private final class KeyRow: UIView {
+    var onKey: (KeyStroke) -> Void = { _ in }
+    var onMod: (KeyMods) -> Void = { _ in }
+    var onHide: () -> Void = {}
+    private var modButtons: [(KeyMods, UIButton)] = []
+
+    init() {
+        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: 46))
+        autoresizingMask = .flexibleWidth
+        backgroundColor = UIColor(white: 0.11, alpha: 1)
+        let s = UIStackView()
+        s.distribution = .fillEqually
+        s.spacing = 5
+        s.frame = bounds.insetBy(dx: 6, dy: 5)
+        s.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(s)
+        s.addArrangedSubview(key("esc") { [weak self] in self?.onKey(.named("Escape")) })
+        s.addArrangedSubview(key("tab") { [weak self] in self?.onKey(.named("Tab")) })
+        for (m, t) in [(KeyMods.ctrl, "ctrl"), (.alt, "alt")] {
+            let b = key(t) { [weak self] in self?.onMod(m) }
+            modButtons.append((m, b))
+            s.addArrangedSubview(b)
+        }
+        for (t, k) in [("←", "ArrowLeft"), ("↑", "ArrowUp"), ("↓", "ArrowDown"), ("→", "ArrowRight")] {
+            s.addArrangedSubview(key(t) { [weak self] in self?.onKey(.named(k)) })
+        }
+        let hide = key("") { [weak self] in self?.onHide() }
+        hide.configuration?.image = UIImage(systemName: "keyboard.chevron.compact.down")
+        hide.accessibilityLabel = "Hide keyboard"
+        s.addArrangedSubview(hide)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    private func key(_ title: String, _ action: @escaping () -> Void) -> UIButton {
+        var c = UIButton.Configuration.filled()
+        c.attributedTitle = title.isEmpty ? nil : AttributedString(title, attributes: AttributeContainer([.font: UIFont.systemFont(ofSize: 14, weight: .medium)]))
+        c.baseBackgroundColor = UIColor(white: 0.24, alpha: 1)
+        c.baseForegroundColor = .white
+        c.contentInsets = .zero
+        return UIButton(configuration: c, primaryAction: UIAction { _ in action() })
+    }
+
+    func show(_ m: KeyMods) {
+        for (k, b) in modButtons { b.configuration?.baseBackgroundColor = m.contains(k) ? Theme.accent : UIColor(white: 0.24, alpha: 1) }
+    }
+}

@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Files</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+body { flex-direction: column; }
+header { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--side); }
+#path { display: flex; align-items: center; overflow: hidden; }
+#path button { padding: 6px 8px; } #path button:last-child { font-weight: 600; }
+#list { flex: 1; overflow: auto; padding: 8px 12px; }
+.row { display: grid; grid-template-columns: 30px 1fr 110px 170px; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; }
+.row[data-pd-hover], .row:hover { background: var(--hover); }
+.row.on { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+.row svg { width: 22px; height: 22px; display: block; }
+.head { font-size: 12px; } .head:hover, .head[data-pd-hover] { background: none; }
+footer { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); min-height: 50px; }
+</style>
+<header><div id="path" class="grow"></div><button id="mkdir" class="line">New folder</button><button id="photos" class="line">Add photos</button><button id="add" class="main">Add files</button></header>
+<div id="list"></div>
+<footer><span id="info" class="sub grow cut"></span><span id="acts" hidden><button id="open" class="line">Open</button> <button id="rename" class="line">Rename</button> <button id="share" class="line">Share</button> <button id="del" class="line">Delete</button></span></footer>
+<script src="../shared/desk.js"></script>
+<script>
+let path = '', items = [], picked = null;
+const SHAPES = {
+  dir: ['#4aa3ff', 'M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z'],
+  image: ['#36b37e', 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 14h14l-4.5-6-3.5 4.5L8.500 12z'],
+  video: ['#e2574c', 'M3 5h18v14H3zm7 3.500v7l6-3.500z'],
+  audio: ['#b35cf0', 'M9 4l11-2v13.500a3 3 0 1 1-2-2.800V7l-7 1.300v9.200a3 3 0 1 1-2-2.800z'],
+  pdf: ['#e2574c', 'M5 2h9l5 5v15H5zm3 10v2h8v-2zm0 4v2h8v-2z'],
+  file: ['#8b94a3', 'M5 2h9l5 5v15H5zm3 10v2h8v-2zm0 4v2h8v-2z'],
+};
+function icon(i) {
+  const [color, d] = SHAPES[i.dir ? 'dir' : i.kind] || SHAPES.file;
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  s.setAttribute('viewBox', '0 0 24 24'); p.setAttribute('d', d); p.setAttribute('fill', color); p.setAttribute('fill-rule', 'evenodd'); s.append(p);
+  return s;
+}
+const size = (n) => n < 1000 ? n + ' B' : n < 1e6 ? (n / 1e3).toFixed(0) + ' KB' : n < 1e9 ? (n / 1e6).toFixed(1) + ' MB' : (n / 1e9).toFixed(2) + ' GB';
+function pick(i) {
+  picked = i;
+  $('#acts').hidden = !i;
+  $('#info').textContent = i ? i.name : `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+  for (const r of document.querySelectorAll('.row')) r.classList.toggle('on', !!i && r.dataset.path === i.path);
+}
+function open(i) { if (i.dir) go(i.path); else desk.attempt(desk.call('files.open', { path: i.path })); }
+async function go(p) {
+  const list = await desk.attempt(desk.call('files.list', { path: p }));
+  if (!list) { if (p) go(''); return; }
+  const keep = picked && p === path ? picked.path : null;
+  path = p; items = list;
+  const parts = p ? p.split('/') : [];
+  $('#path').replaceChildren(...['Files', ...parts].flatMap((name, n) => {
+    const b = el('button', { textContent: name, className: 'cut' });
+    b.addEventListener('click', () => go(parts.slice(0, n).join('/')));
+    return n ? [el('span', { className: 'sub', textContent: '/' }), b] : [b];
+  }));
+  const rows = list.map((i) => {
+    const r = el('div', { className: 'row' }, icon(i), el('span', { className: 'cut', textContent: i.name }),
+      el('span', { className: 'sub', textContent: i.dir ? '' : size(i.size) }),
+      el('span', { className: 'sub', textContent: new Date(i.modified).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }));
+    r.dataset.path = i.path;
+    r.addEventListener('mousedown', () => pick(i));
+    r.addEventListener('dblclick', () => open(i));
+    return r;
+  });
+  const head = el('div', { className: 'row head sub' }, el('span'), el('span', { textContent: 'Name' }), el('span', { textContent: 'Size' }), el('span', { textContent: 'Changed' }));
+  $('#list').replaceChildren(...(rows.length ? [head, ...rows] : [el('div', { className: 'empty', textContent: 'This folder is empty. Use “Add files” to copy something from your phone, or put files in the PocketDesk folder in Apple’s Files app.' })]));
+  pick(list.find((i) => i.path === keep) || null);
+}
+$('#list').addEventListener('mousedown', (e) => { if (!e.target.closest('.row')) pick(null); });
+$('#open').addEventListener('click', () => open(picked));
+$('#mkdir').addEventListener('click', async () => { const name = await desk.prompt('New folder', 'New folder', 'Create'); if (name) desk.attempt(desk.call('files.mkdir', { path, name })); });
+$('#rename').addEventListener('click', async () => { const i = picked, name = await desk.prompt('Rename', i.name, 'Rename'); if (name && name !== i.name) desk.attempt(desk.call('files.rename', { path: i.path, name })); });
+$('#share').addEventListener('click', () => desk.attempt(desk.call('files.share', { path: picked.path })));
+$('#del').addEventListener('click', async () => { const i = picked; if (await desk.confirm(`Delete “${i.name}”?`, i.dir ? 'The folder and everything in it will be deleted. This can’t be undone.' : 'This can’t be undone.', 'Delete')) desk.attempt(desk.call('files.delete', { path: i.path })); });
+$('#add').addEventListener('click', () => desk.attempt(desk.call('files.import', { path })));
+$('#photos').addEventListener('click', () => desk.attempt(desk.call('files.importPhotos', { path })));
+document.addEventListener('keydown', (e) => {
+  const n = items.findIndex((i) => picked && i.path === picked.path);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const i = items[Math.min(Math.max(n + (e.key === 'ArrowDown' ? 1 : -1), 0), items.length - 1)]; if (i) { pick(i); document.querySelector('.row.on').scrollIntoView({ block: 'nearest' }); } }
+  else if (e.key === 'Enter' && picked) { e.preventDefault(); open(picked); }
+  else if (e.key === 'Backspace' && path) { e.preventDefault(); go(path.split('/').slice(0, -1).join('/')); }
+  else if (e.key === 'Delete' && picked) $('#del').click();
+});
+desk.on('files', () => go(path));
+desk.ready(() => go(''));
+</script></html>

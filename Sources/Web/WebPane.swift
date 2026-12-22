@@ -1,0 +1,573 @@
+import UIKit
+import WebKit
+
+@MainActor enum WebEngine {
+    static let world = WKContentWorld.world(name: "PocketDeskInput")
+    static let bridge = WebBridge()
+
+    private static func script(_ name: String, _ world: WKContentWorld, allFrames: Bool = true) -> WKUserScript {
+        let url = Bundle.main.url(forResource: name, withExtension: "js")!
+        // The app is broken without these, so a missing file should be loud.
+        let source = try! String(contentsOf: url, encoding: .utf8)
+        return WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: !allFrames, in: world)
+    }
+
+    static func configuration(builtin: Bool = false) -> WKWebViewConfiguration {
+        let c = WKWebViewConfiguration()
+        c.allowsInlineMediaPlayback = true
+        c.mediaTypesRequiringUserActionForPlayback = []
+        // Otherwise iOS may pull a video out of its window and play it across the whole monitor.
+        c.allowsAirPlayForMediaPlayback = false
+        c.allowsPictureInPictureMediaPlayback = false
+        c.defaultWebpagePreferences.preferredContentMode = .desktop
+        c.preferences.javaScriptCanOpenWindowsAutomatically = true
+        let major = UIDevice.current.systemVersion.split(separator: ".").first ?? "18"
+        c.applicationNameForUserAgent = "Version/\(major).0 Safari/605.1.15"
+        let u = c.userContentController
+        u.addUserScript(script("page", .page))
+        u.addUserScript(script("input", world))
+        u.add(bridge, contentWorld: world, name: "pdInput")
+        u.add(bridge, contentWorld: .page, name: "pdPage")
+        if builtin { u.addScriptMessageHandler(BuiltinBridge.shared, contentWorld: .page, name: "desk") }
+        return c
+    }
+}
+
+final class DeskWebView: WKWebView {
+    weak var pane: WebPane?
+}
+
+final class WebBridge: NSObject, WKScriptMessageHandler {
+    func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+        guard let pane = (m.webView as? DeskWebView)?.pane, let body = m.body as? [String: Any] else { return }
+        if m.name == "pdInput", let code = body["claim"] as? String { pane.claimed(code, by: m.frameInfo) }
+        if m.name == "pdPage", m.frameInfo.isMainFrame, let on = body["fullscreen"] as? Bool { pane.owner?.pane(pane, fullscreen: on) }
+    }
+}
+
+@MainActor protocol WebPaneOwner: AnyObject {
+    func paneChanged(_ p: WebPane)
+    func pane(_ p: WebPane, open url: URL)
+    func pane(_ p: WebPane, adopt child: WebPane, popup: CGSize?)
+    func paneClosed(_ p: WebPane)
+    func pane(_ p: WebPane, fullscreen on: Bool)
+    func pane(_ p: WebPane, shortcut k: KeyStroke) -> Bool
+}
+
+/// A web page on the desktop. Turns pointer and key events into input for the page, one at a time and in order.
+final class WebPane: UIView, PointerTarget, KeyTarget {
+    typealias Reply = [String: Any]
+    private struct Item { var event: [String: Any]; var done: ((Reply) -> Void)? }
+
+    let web: DeskWebView
+    weak var owner: WebPaneOwner?
+    private(set) var editable = false
+    private(set) var zoom: CGFloat = 1
+    private var queue: [Item] = []
+    private var busy = false
+    private var ticket = 0
+    private var claims: [String: WKFrameInfo] = [:]
+    private var claimOrder: [String] = []
+    private var waiting: [String: (WKFrameInfo?) -> Void] = [:]
+    private var pressFrame: WKFrameInfo?
+    private var hoverFrame: WKFrameInfo?
+    /// Where the last click landed, so a dropdown's answer goes back to the frame that has the dropdown.
+    private var answerFrame: WKFrameInfo?
+    private var observers: [NSKeyValueObservation] = []
+    private var errorView: UIView?
+    private var failedURL: URL?
+    var isBuiltin = false
+    var wantsKeyboard: Bool { editable }
+
+    init(configuration: WKWebViewConfiguration) {
+        web = DeskWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)
+        super.init(frame: web.frame)
+        web.pane = self
+        web.isUserInteractionEnabled = false
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.showsHorizontalScrollIndicator = false
+        web.allowsLinkPreview = false
+        #if DEBUG
+        web.isInspectable = true
+        #endif
+        addSubview(web)
+        let changed: () -> Void = { [weak self] in
+            MainActor.assumeIsolated { if let self { self.owner?.paneChanged(self) } }
+        }
+        observers = [
+            web.observe(\.title) { _, _ in changed() },
+            web.observe(\.url) { _, _ in changed() },
+            web.observe(\.isLoading) { _, _ in changed() },
+            web.observe(\.estimatedProgress) { _, _ in changed() },
+        ]
+        restyle()
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    func restyle() {
+        web.pageZoom = Theme.scale * zoom
+        web.overrideUserInterfaceStyle = Theme.dark ? .dark : .light
+        web.underPageBackgroundColor = Theme.window
+        backgroundColor = Theme.window
+    }
+
+    func setZoom(_ z: CGFloat) {
+        zoom = min(max(z, 0.4), 3)
+        restyle()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        web.frame = bounds
+        errorView?.frame = bounds
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard !isHidden, bounds.contains(point) else { return nil }
+        if let errorView, let v = errorView.hitTest(point, with: event), v is DeskButton { return v }
+        return self
+    }
+
+    func load(_ url: URL) {
+        clearError()
+        if url.isFileURL { web.loadFileURL(url, allowingReadAccessTo: isBuiltin ? url.deletingLastPathComponent().deletingLastPathComponent() : url) }
+        else { web.load(URLRequest(url: url)) }
+    }
+
+    func reload() {
+        if let u = failedURL { load(u) } else { web.reload() }
+    }
+
+    func close() {
+        observers = []
+        web.stopLoading()
+        web.navigationDelegate = nil
+        web.uiDelegate = nil
+        web.loadHTMLString("", baseURL: nil)
+        queue = []
+        waiting.values.forEach { $0(nil) }
+        waiting = [:]
+    }
+
+    // MARK: Sending input
+
+    func send(_ event: [String: Any], done: ((Reply) -> Void)? = nil) {
+        let t = event["t"] as? String
+        if done == nil, let last = queue.last, last.done == nil, last.event["t"] as? String == t {
+            // While the page is busy, keep only the newest position and add up scrolling, so input never lags behind.
+            if t == "move" { queue[queue.count - 1].event = event; return }
+            if t == "scroll" {
+                var e = event
+                for k in ["dx", "dy"] { e[k] = (last.event[k] as? Double ?? 0) + (event[k] as? Double ?? 0) }
+                queue[queue.count - 1].event = e
+                return
+            }
+        }
+        queue.append(Item(event: event, done: done))
+        pump()
+    }
+
+    private func pump() {
+        guard !busy, !queue.isEmpty else { return }
+        busy = true
+        ticket += 1
+        let mine = ticket, item = queue.removeFirst()
+        let finish: (Reply, Bool) -> Void = { [weak self] r, real in
+            guard let self, self.ticket == mine, self.busy else { return }
+            self.busy = false
+            if real { self.handle(r, for: item.event) }
+            item.done?(r)
+            self.pump()
+        }
+        // A page stuck in a long task must not freeze its window for good.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { finish([:], false) }
+        run(item.event, in: nil, depth: 0) { finish($0, true) }
+    }
+
+    private func run(_ event: [String: Any], in frame: WKFrameInfo?, depth: Int, done: @escaping (Reply) -> Void) {
+        guard let data = try? JSONSerialization.data(withJSONObject: event), let json = String(data: data, encoding: .utf8) else { done([:]); return }
+        web.evaluateJavaScript("window.__pd ? window.__pd.run(\(json)) : '{}'", in: frame, in: WebEngine.world) { [weak self] result in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                guard case .success(let value) = result, let s = value as? String,
+                      let r = (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? Reply else { done([:]); return }
+                #if DEBUG
+                if let e = r["error"] { print("PocketDesk input error:", e, event) }
+                #endif
+                guard let code = r["frame"] as? String, depth < 6 else {
+                    self.track(event, frame)
+                    done(r)
+                    return
+                }
+                var next = event
+                if let nx = r["nx"], let ny = r["ny"] { next["nx"] = nx; next["ny"] = ny }
+                self.awaitClaim(code) { info in
+                    guard let info else { done([:]); return }
+                    self.run(next, in: info, depth: depth + 1, done: done)
+                }
+            }
+        }
+    }
+
+    /// Tells a frame when a press or hover that began in it has ended somewhere else.
+    private func track(_ event: [String: Any], _ frame: WKFrameInfo?) {
+        func quiet(_ t: String, _ f: WKFrameInfo) {
+            web.evaluateJavaScript("window.__pd && window.__pd.run({t:'\(t)'})", in: f, in: WebEngine.world, completionHandler: nil)
+        }
+        switch event["t"] as? String {
+        case "down": pressFrame = frame
+        case "up":
+            if frame == nil, let f = pressFrame { quiet("cancel", f) }
+            pressFrame = nil
+            answerFrame = frame
+        case "move":
+            if frame == nil, let f = hoverFrame { quiet("leave", f) }
+            hoverFrame = frame
+        case "leave":
+            if let f = hoverFrame { quiet("leave", f) }
+            hoverFrame = nil
+        default: break
+        }
+    }
+
+    func claimed(_ code: String, by frame: WKFrameInfo) {
+        if let w = waiting.removeValue(forKey: code) { w(frame); return }
+        claims[code] = frame
+        claimOrder.append(code)
+        if claimOrder.count > 16 { claims[claimOrder.removeFirst()] = nil }
+    }
+
+    private func awaitClaim(_ code: String, _ done: @escaping (WKFrameInfo?) -> Void) {
+        if let f = claims.removeValue(forKey: code) { done(f); return }
+        waiting[code] = done
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            self?.waiting.removeValue(forKey: code)?(nil)
+        }
+    }
+
+    private func place(_ e: PointerEvent) -> [String: Any] {
+        let p = e.local(in: self)
+        return ["nx": Double(p.x / max(bounds.width, 1)), "ny": Double(p.y / max(bounds.height, 1)), "m": e.mods.rawValue]
+    }
+
+    func pointer(_ e: PointerEvent) {
+        var m = place(e)
+        switch e.phase {
+        case .move: m["t"] = "move"; send(m)
+        case .exit: send(["t": "leave"])
+        case .down:
+            DesktopView.shared.setKeyTarget(self)
+            m["t"] = "down"; m["b"] = e.button.rawValue; m["n"] = min(e.clicks, 3)
+            send(m)
+        case .up:
+            m["t"] = "up"; m["b"] = e.button.rawValue; m["n"] = min(e.clicks, 3)
+            send(m)
+        case .scroll:
+            if e.mods.command {
+                if abs(e.delta.dy) > 2 { setZoom(zoom * (e.delta.dy > 0 ? 0.97 : 1.03)) }
+                return
+            }
+            m["t"] = "scroll"
+            m["dx"] = Double(e.delta.dx / web.pageZoom)
+            m["dy"] = Double(e.delta.dy / web.pageZoom)
+            send(m)
+        }
+    }
+
+    private var shape = CursorKind.arrow
+    func cursor(at local: CGPoint) -> CursorKind { shape }
+
+    func focusChanged(_ focused: Bool) {
+        if focused { send(["t": "state"]) }
+    }
+
+    func handleKey(_ k: KeyStroke) -> Bool {
+        if owner?.pane(self, shortcut: k) == true { return true }
+        if k.mods.command {
+            switch k.key {
+            case "=", "+": setZoom(zoom * 1.1); return true
+            case "-": setZoom(zoom / 1.1); return true
+            case "0": setZoom(1); return true
+            case "r", "R": reload(); return true
+            default: break
+            }
+        }
+        if k.mods.contains(.alt) {
+            if k.key == "ArrowLeft" { web.goBack(); return true }
+            if k.key == "ArrowRight" { web.goForward(); return true }
+        }
+        var e: [String: Any] = ["t": "key", "key": k.key, "m": k.mods.rawValue]
+        if let t = k.text, !k.mods.command { e["text"] = t }
+        send(e)
+        return true
+    }
+
+    // MARK: Answers from the page
+
+    private func handle(_ r: Reply, for event: [String: Any]) {
+        let desk = DesktopView.shared
+        if let c = (r["cursor"] as? String).flatMap(CursorKind.init(rawValue:)) {
+            shape = c
+            desk.setCursor(c, from: self)
+        }
+        if let e = r["editable"] as? Bool, e != editable || event["t"] as? String == "down" {
+            editable = e
+            if desk.isKeyTarget(self) { desk.refreshKeyboard() }
+        }
+        if let s = r["openNew"] as? String, let u = URL(string: s) { owner?.pane(self, open: u) }
+        if let s = r["copy"] as? String { UIPasteboard.general.string = s }
+        if r["wantPaste"] != nil { pasteText() }
+        if r["unused"] != nil, event["key"] as? String == "Escape", (superviewWindow?.isFullscreen ?? false) { exitFullscreen() }
+        if let list = r["select"] as? [[String: Any]] {
+            let z = web.pageZoom, p = desk.pointerLocation
+            let at = CGPoint(x: p.x + CGFloat(r["dx"] as? Double ?? 0) * z, y: p.y + CGFloat(r["dy"] as? Double ?? 0) * z)
+            desk.showMenu(list.map { o in
+                DeskMenuItem(o["t"] as? String ?? "", enabled: !(o["d"] as? Bool ?? false), checked: o["s"] as? Bool ?? false) { [weak self] in
+                    self?.reply(["t": "pick", "i": o["n"] as? Int ?? 0])
+                }
+            }, at: at, minWidth: CGFloat(r["w"] as? Double ?? 0) * z)
+        }
+        if let kind = r["ask"] as? String {
+            let hint = ["date": "YYYY-MM-DD", "time": "HH:MM", "datetime-local": "YYYY-MM-DDTHH:MM", "month": "YYYY-MM", "week": "YYYY-W01", "color": "#RRGGBB"][kind] ?? ""
+            desk.dialog("Enter a \(kind == "datetime-local" ? "date and time" : kind)", "Format: \(hint)", buttons: ["Cancel", "OK"],
+                        input: r["value"] as? String ?? "", placeholder: hint) { [weak self] i, text in
+                if i == 1 { self?.reply(["t": "pick", "value": text]) }
+            }
+        }
+        if let m = r["menu"] as? [String: Any] { contextMenu(m) }
+    }
+
+    /// Answers go to the frame that asked. Going through the queue would send them to wherever the pointer is now.
+    private func reply(_ event: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: event), let json = String(data: data, encoding: .utf8) else { return }
+        web.evaluateJavaScript("window.__pd && window.__pd.run(\(json))", in: answerFrame, in: WebEngine.world, completionHandler: nil)
+    }
+
+    func pasteText() {
+        guard let s = UIPasteboard.general.string, !s.isEmpty else { return }
+        send(["t": "paste", "text": s])
+    }
+
+    func exitFullscreen() { send(["t": "exitFullscreen"]) }
+
+    private var superviewWindow: WindowView? {
+        var v = superview
+        while let x = v { if let w = x as? WindowView { return w }; v = x.superview }
+        return nil
+    }
+
+    private func contextMenu(_ m: [String: Any]) {
+        let link = m["link"] as? String ?? "", image = m["image"] as? String ?? "", text = m["text"] as? String ?? ""
+        let edit = m["editable"] as? Bool ?? false
+        var items: [DeskMenuItem] = []
+        if let u = URL(string: link), !link.isEmpty {
+            items.append(DeskMenuItem("Open link in new tab", "plus.square.on.square") { [weak self] in self.map { $0.owner?.pane($0, open: u) } })
+            items.append(DeskMenuItem("Copy link", "link") { UIPasteboard.general.string = link })
+        }
+        if let u = URL(string: image), !image.isEmpty {
+            items.append(DeskMenuItem("Save image to Files", "square.and.arrow.down") { [weak self] in self?.download(u) })
+            items.append(DeskMenuItem("Copy image address", "photo") { UIPasteboard.general.string = image })
+        }
+        if !items.isEmpty { items.append(.separator) }
+        if edit { items.append(DeskMenuItem("Cut", "scissors", enabled: !text.isEmpty) { [weak self] in self?.send(["t": "key", "key": "x", "m": KeyMods.ctrl.rawValue]) }) }
+        if edit || !text.isEmpty { items.append(DeskMenuItem("Copy", "doc.on.doc", enabled: !text.isEmpty) { UIPasteboard.general.string = text }) }
+        if edit { items.append(DeskMenuItem("Paste", "clipboard") { [weak self] in self?.pasteText() }) }
+        if !text.isEmpty, !isBuiltin, let u = Prefs.shared.searchURL(String(text.prefix(200))) {
+            items.append(DeskMenuItem("Search the web for this", "magnifyingglass") { [weak self] in self.map { $0.owner?.pane($0, open: u) } })
+        }
+        items.append(DeskMenuItem("Select all", "selection.pin.in.out") { [weak self] in self?.send(["t": "key", "key": "a", "m": KeyMods.ctrl.rawValue]) })
+        if !isBuiltin {
+            items.append(.separator)
+            items.append(DeskMenuItem("Back", "chevron.left", enabled: web.canGoBack) { [weak self] in self?.web.goBack() })
+            items.append(DeskMenuItem("Forward", "chevron.right", enabled: web.canGoForward) { [weak self] in self?.web.goForward() })
+            items.append(DeskMenuItem("Reload", "arrow.clockwise") { [weak self] in self?.reload() })
+        }
+        DesktopView.shared.showMenu(items, at: DesktopView.shared.pointerLocation)
+    }
+
+    private func download(_ url: URL) {
+        web.startDownload(using: URLRequest(url: url)) { [weak self] d in
+            MainActor.assumeIsolated { d.delegate = self }
+        }
+    }
+
+    private var targets: [ObjectIdentifier: URL] = [:]
+
+    // MARK: Errors
+
+    private func clearError() {
+        errorView?.removeFromSuperview()
+        errorView = nil
+        failedURL = nil
+    }
+
+    private func showError(_ message: String, url: URL?) {
+        clearError()
+        failedURL = url
+        let v = UIView(frame: bounds)
+        v.backgroundColor = Theme.window
+        let l = UILabel()
+        l.numberOfLines = 0
+        l.textAlignment = .center
+        l.textColor = Theme.text
+        l.font = Theme.font(15)
+        l.text = "This page didn't open.\n\(message)"
+        l.frame = CGRect(x: bounds.midX - px(240), y: bounds.midY - px(80), width: px(480), height: px(80))
+        l.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin, .flexibleTopMargin, .flexibleBottomMargin]
+        let b = DeskButton(title: "Try again", size: 14) { [weak self] in self?.reload() }
+        b.filled = true
+        b.frame = CGRect(x: bounds.midX - px(60), y: bounds.midY + px(12), width: px(120), height: px(36))
+        b.autoresizingMask = l.autoresizingMask
+        v.addSubview(l)
+        v.addSubview(b)
+        addSubview(v)
+        errorView = v
+    }
+
+    /// Navigations that iOS would hand to an installed app (say, a YouTube link) stay in their window. Switching apps
+    /// would take the desktop off the monitor. The value has no public name; if iOS drops it, links open as usual.
+    private static let stayHere = WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2) ?? .allow
+}
+
+extension WebPane: WKNavigationDelegate, WKDownloadDelegate {
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url, let scheme = url.scheme?.lowercased() else { decisionHandler(.cancel); return }
+        if isBuiltin {
+            // Built-in apps can reach files and settings, so nothing from the web may ever load in their place.
+            let inside = url.isFileURL && url.standardizedFileURL.path.hasPrefix(Bundle.main.bundleURL.standardizedFileURL.path)
+            decisionHandler(inside || url.absoluteString == "about:blank" ? .allow : .cancel)
+            if ["http", "https"].contains(scheme) { DesktopView.shared.openInBrowser(url) }
+            return
+        }
+        if action.shouldPerformDownload { decisionHandler(.download); return }
+        switch scheme {
+        case "http", "https": decisionHandler(WebPane.stayHere)
+        case "about", "blob", "data", "javascript": decisionHandler(.allow)
+        case "file": decisionHandler(web.url?.isFileURL ?? true ? .allow : .cancel)
+        default:
+            decisionHandler(.cancel)
+            if action.targetFrame?.isMainFrame ?? true { DesktopView.shared.toast("That link opens another app on the phone, so it was blocked") }
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        let header = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")?.lowercased() ?? ""
+        decisionHandler(!response.canShowMIMEType || header.hasPrefix("attachment") ? .download : .allow)
+    }
+
+    func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        if failedURL != nil { clearError() }
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        pressFrame = nil
+        hoverFrame = nil
+        answerFrame = nil
+        editable = false
+        owner?.pane(self, fullscreen: false)
+        if DesktopView.shared.isKeyTarget(self) { DesktopView.shared.refreshKeyboard() }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if DesktopView.shared.isKeyTarget(self) { send(["t": "state"]) }
+        owner?.paneChanged(self)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        let e = error as NSError
+        // Cancelled, or turned into a download: not failures.
+        if e.code == NSURLErrorCancelled || (e.domain == "WebKitErrorDomain" && e.code == 102) { return }
+        showError(e.localizedDescription, url: e.userInfo[NSURLErrorFailingURLErrorKey] as? URL ?? web.url)
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        busy = false
+        ticket += 1
+        queue = []
+        web.reload()
+    }
+
+    func webView(_ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
+                 completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        let space = challenge.protectionSpace
+        guard [NSURLAuthenticationMethodHTTPBasic, NSURLAuthenticationMethodHTTPDigest].contains(space.authenticationMethod),
+              challenge.previousFailureCount < 3 else { completionHandler(.performDefaultHandling, nil); return }
+        let desk = DesktopView.shared
+        desk.dialog("Sign in to \(space.host)", "User name", buttons: ["Cancel", "Next"], input: "") { i, user in
+            guard i == 1 else { completionHandler(.cancelAuthenticationChallenge, nil); return }
+            desk.dialog("Sign in to \(space.host)", "Password for \(user)", buttons: ["Cancel", "Sign in"], input: "", secure: true) { i, pass in
+                guard i == 1 else { completionHandler(.cancelAuthenticationChallenge, nil); return }
+                completionHandler(.useCredential, URLCredential(user: user, password: pass, persistence: .forSession))
+            }
+        }
+    }
+
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+                  completionHandler: @escaping (URL?) -> Void) {
+        let dest = try? FileStore.shared.downloadTarget(suggestedFilename)
+        targets[ObjectIdentifier(download)] = dest
+        if let dest { DesktopView.shared.toast("Downloading \(dest.lastPathComponent)") }
+        completionHandler(dest)
+    }
+
+    func downloadDidFinish(_ download: WKDownload) {
+        let url = targets.removeValue(forKey: ObjectIdentifier(download))
+        FileStore.shared.changed()
+        DesktopView.shared.toast("Saved \(url?.lastPathComponent ?? "file") to Files, in Downloads")
+    }
+
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        targets[ObjectIdentifier(download)] = nil
+        DesktopView.shared.toast("Download failed: \(error.localizedDescription)")
+    }
+}
+
+extension WebPane: WKUIDelegate {
+    private var site: String { web.url?.host ?? "This page" }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction,
+                 windowFeatures f: WKWindowFeatures) -> WKWebView? {
+        guard let owner, !isBuiltin else {
+            if let u = action.request.url, ["http", "https"].contains(u.scheme ?? "") { DesktopView.shared.openInBrowser(u) }
+            return nil
+        }
+        let child = WebPane(configuration: configuration)
+        var popup: CGSize?
+        if let w = f.width?.doubleValue, let h = f.height?.doubleValue, w > 50, h > 50 { popup = CGSize(width: w, height: h) }
+        owner.pane(self, adopt: child, popup: popup)
+        return child.web
+    }
+
+    func webViewDidClose(_ webView: WKWebView) { owner?.paneClosed(self) }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        DesktopView.shared.dialog(site, message) { _, _ in completionHandler() }
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        DesktopView.shared.dialog(site, message, buttons: ["Cancel", "OK"]) { i, _ in completionHandler(i == 1) }
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
+        DesktopView.shared.dialog(site, prompt, buttons: ["Cancel", "OK"], input: defaultText ?? "") { i, t in completionHandler(i == 1 ? t : nil) }
+    }
+
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
+                 type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        let what = type == .camera ? "camera" : type == .microphone ? "microphone" : "camera and microphone"
+        DesktopView.shared.dialog("Allow \(origin.host) to use your \(what)?", "It uses the phone's \(what). iOS may also ask on the phone.",
+                                  buttons: ["Don't allow", "Allow"]) { i, _ in decisionHandler(i == 1 ? .grant : .deny) }
+    }
+
+    @available(iOS 18.4, *)
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping ([URL]?) -> Void) {
+        DesktopView.shared.toast("Choose the file on your phone")
+        PhoneUI.shared.pickFiles(multiple: parameters.allowsMultipleSelection) { completionHandler($0.isEmpty ? nil : $0) }
+    }
+}

@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Text Editor</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+body { flex-direction: column; }
+header, footer { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--side); }
+header { border-bottom: 1px solid var(--line); } footer { border-top: 1px solid var(--line); font-size: 12px; padding: 6px 14px; }
+#text { flex: 1; border: 0; border-radius: 0; background: none; resize: none; padding: 16px 20px; font: 14px/1.6 ui-monospace, Menlo, monospace; }
+</style>
+<header><button id="new" class="line">New</button><button id="save" class="main">Save</button><button id="saveAs" class="line">Save as…</button><span id="name" class="grow cut"></span></header>
+<textarea id="text" spellcheck="false" aria-label="File contents" placeholder="Type here, or open a text file from Files."></textarea>
+<footer class="sub"><span id="count" class="grow"></span><span id="state"></span></footer>
+<script src="../shared/desk.js"></script>
+<script>
+let path = null, saved = '';
+const text = $('#text');
+function show() {
+  const dirty = text.value !== saved;
+  $('#name').textContent = path || 'Untitled';
+  $('#state').textContent = dirty ? 'Not saved' : path ? 'Saved' : '';
+  const words = (text.value.match(/\S+/g) || []).length;
+  $('#count').textContent = `${words} ${words === 1 ? 'word' : 'words'}, ${text.value.length} characters`;
+  desk.call('dirty', { on: dirty });
+  desk.call('title', { text: (path || 'Untitled').split('/').pop() + (dirty ? ' •' : '') });
+}
+async function leave() { return text.value === saved || desk.confirm('Discard your changes?', 'This file has changes that aren’t saved.', 'Discard'); }
+async function open(p) {
+  if (p === path || !await leave()) return;
+  const t = await desk.attempt(desk.call('files.read', { path: p }));
+  if (t === undefined) return;
+  // The box turns every line ending into \n; remember its version so an untouched file isn't marked as changed.
+  text.value = t; saved = text.value; path = p; text.setSelectionRange(0, 0); show(); text.focus();
+}
+async function write(p, isNew) {
+  const t = text.value, done = await desk.attempt(desk.call('files.write', { path: p, text: t, isNew }));
+  if (done) { path = done; saved = t; show(); }
+}
+async function saveAs() {
+  let name = await desk.prompt('Save as', path ? path.split('/').pop() : 'Untitled.txt', 'Save');
+  if (!name) return;
+  if (!/\.[^.]+$/.test(name)) name += '.txt';
+  const dir = path && path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+  write(dir + name, true);
+}
+$('#save').addEventListener('click', () => path ? write(path, false) : saveAs());
+$('#saveAs').addEventListener('click', saveAs);
+$('#new').addEventListener('click', async () => { if (await leave()) { text.value = saved = ''; path = null; show(); text.focus(); } });
+text.addEventListener('input', show);
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('#save').click(); } });
+desk.on('open', (d) => open(d.path));
+desk.ready(() => { show(); text.focus(); });
+</script></html>

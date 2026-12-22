@@ -1,0 +1,203 @@
+import XCTest
+@testable import PocketDesk
+
+final class TrackpadGestureTests: XCTestCase {
+    private var g = TrackpadGesture()
+    private var out: [TrackpadGesture.Action] = []
+
+    override func setUp() {
+        g = TrackpadGesture()
+        out = []
+        g.emit = { [unowned self] a in if a != .stopFling { self.out.append(a) } }
+    }
+
+    private func drag(_ id: Int, from: CGPoint, by d: CGVector, steps: Int = 6, at t: TimeInterval) {
+        for i in 1...steps {
+            let k = CGFloat(i) / CGFloat(steps)
+            g.moved([(id, CGPoint(x: from.x + d.dx * k, y: from.y + d.dy * k))], t + Double(i) * 0.016)
+        }
+    }
+
+    func testTapClicks() {
+        g.began(1, .zero, 0); g.ended([1], 0.1)
+        XCTAssertEqual(out, [.click])
+    }
+
+    func testSlidingMovesWithoutClicking() {
+        g.began(1, .zero, 0)
+        drag(1, from: .zero, by: CGVector(dx: 90, dy: 0), at: 0)
+        g.ended([1], 0.2)
+        XCTAssertFalse(out.isEmpty)
+        XCTAssertTrue(out.allSatisfy { if case .move(let x, let y) = $0 { return x > 0 && y == 0 } else { return false } })
+    }
+
+    func testWobblyTapStillClicks() {
+        g.began(1, .zero, 0)
+        g.moved([(1, CGPoint(x: 3, y: 2))], 0.03)
+        g.ended([1], 0.1)
+        XCTAssertEqual(out, [.click])
+    }
+
+    func testTapThenDragHoldsTheButton() {
+        g.began(1, .zero, 0); g.ended([1], 0.1)
+        g.began(2, .zero, 0.2)
+        drag(2, from: .zero, by: CGVector(dx: 60, dy: 0), at: 0.2)
+        g.ended([2], 0.5)
+        XCTAssertEqual(out.first, .click)
+        XCTAssertEqual(out[1], .press)
+        XCTAssertEqual(out.last, .release)
+    }
+
+    func testDoubleTapClicksTwice() {
+        g.began(1, .zero, 0); g.ended([1], 0.08)
+        g.began(2, .zero, 0.18); g.ended([2], 0.26)
+        XCTAssertEqual(out, [.click, .click])
+    }
+
+    func testHoldThenDrag() {
+        g.began(1, .zero, 0)
+        XCTAssertTrue(g.held(0.38))
+        drag(1, from: .zero, by: CGVector(dx: 40, dy: 0), at: 0.4)
+        g.ended([1], 0.7)
+        XCTAssertEqual(out.first, .press)
+        XCTAssertEqual(out.last, .release)
+        XCTAssertFalse(out.contains(.click))
+    }
+
+    func testHoldDoesNothingOnceMoving() {
+        g.began(1, .zero, 0)
+        drag(1, from: .zero, by: CGVector(dx: 40, dy: 0), at: 0)
+        XCTAssertFalse(g.held(0.38))
+    }
+
+    func testTwoFingerTapRightClicks() {
+        g.began(1, .zero, 0); g.began(2, CGPoint(x: 60, y: 0), 0.02)
+        g.ended([1], 0.1); g.ended([2], 0.12)
+        XCTAssertEqual(out, [.rightClick])
+    }
+
+    func testTwoFingersScrollAndNeverMoveThePointer() {
+        g.natural = true
+        g.began(1, .zero, 0); g.began(2, CGPoint(x: 60, y: 0), 0)
+        for i in 1...10 {
+            let y = CGFloat(i * -6)
+            g.moved([(1, CGPoint(x: 0, y: y)), (2, CGPoint(x: 60, y: y))], Double(i) * 0.016)
+        }
+        g.ended([1], 0.165); g.ended([2], 0.17)
+        let scrolls = out.filter { if case .scroll(_, let y) = $0 { return y > 0 } else { return false } }
+        XCTAssertGreaterThan(scrolls.count, 5, "fingers moving up should scroll the page down")
+        XCTAssertFalse(out.contains { if case .move = $0 { return true } else { return false } })
+        XCTAssertTrue(out.contains { if case .fling = $0 { return true } else { return false } })
+    }
+
+    func testLiftingOneOfTwoFingersDoesNotMoveThePointer() {
+        g.began(1, .zero, 0); g.began(2, CGPoint(x: 60, y: 0), 0)
+        g.moved([(1, CGPoint(x: 0, y: 20)), (2, CGPoint(x: 60, y: 20))], 0.02)
+        g.ended([1], 0.05)
+        drag(2, from: CGPoint(x: 60, y: 20), by: CGVector(dx: 0, dy: 60), at: 0.06)
+        XCTAssertFalse(out.contains { if case .move = $0 { return true } else { return false } })
+    }
+
+    func testThreeFingerSwipeFiresOnce() {
+        for i in 1...3 { g.began(i, CGPoint(x: i * 40, y: 200), 0) }
+        for s in 1...12 { g.moved((1...3).map { (id: $0, point: CGPoint(x: $0 * 40, y: 200 - s * 10)) }, Double(s) * 0.016) }
+        g.ended([1, 2, 3], 0.3)
+        XCTAssertEqual(out, [.swipe(.up)])
+    }
+
+    func testCancelReleasesAHeldButton() {
+        g.began(1, .zero, 0)
+        _ = g.held(0.4)
+        g.cancel()
+        XCTAssertEqual(out, [.press, .release])
+    }
+
+    func testSlowMovementIsFinerThanFast() {
+        XCTAssertLessThan(TrackpadGesture.gain(20), 1)
+        XCTAssertGreaterThan(TrackpadGesture.gain(1500), 2.5)
+    }
+}
+
+final class AddressTests: XCTestCase {
+    func testWhatIsTypedInTheAddressBar() {
+        Prefs.shared.searchEngine = "google"
+        let p = Prefs.shared
+        XCTAssertEqual(p.resolve("example.com")?.absoluteString, "https://example.com")
+        XCTAssertEqual(p.resolve("sub.example.co.in/a?b=1")?.absoluteString, "https://sub.example.co.in/a?b=1")
+        XCTAssertEqual(p.resolve("192.168.1.5:8770")?.absoluteString, "http://192.168.1.5:8770")
+        XCTAssertEqual(p.resolve("localhost:3000/x")?.absoluteString, "http://localhost:3000/x")
+        XCTAssertEqual(p.resolve("https://a.b/c")?.absoluteString, "https://a.b/c")
+        XCTAssertEqual(p.resolve("best c++ & rust?")?.absoluteString, "https://www.google.com/search?q=best%20c%2B%2B%20%26%20rust%3F")
+        XCTAssertEqual(p.resolve("weather")?.host, "www.google.com")
+        XCTAssertEqual(p.resolve("3.14")?.host, "www.google.com")
+        XCTAssertNil(p.resolve("   "))
+    }
+
+    func testOnlyWebAddressesBecomeApps() {
+        for bad in ["javascript:alert(1)", "file:///etc/passwd", "javascript://x/%0aalert(1)", ""] {
+            XCTAssertNil(AppCatalog.shared.add(name: "x", url: bad), bad)
+        }
+        let app = AppCatalog.shared.add(name: " ", url: "example.org/path")
+        XCTAssertEqual(app?.name, "example.org")
+        XCTAssertEqual(app?.url, "https://example.org/path")
+        app.map { AppCatalog.shared.remove($0.id) }
+        XCTAssertFalse(AppCatalog.shared.custom.contains { $0.id == app?.id })
+    }
+
+    func testSettingsRejectBadValues() {
+        XCTAssertFalse(Prefs.shared.set("accent", "url(x)"))
+        XCTAssertFalse(Prefs.shared.set("pinned", ["x"]))
+        XCTAssertFalse(Prefs.shared.set("searchEngine", "nope"))
+        XCTAssertTrue(Prefs.shared.set("uiScale", 99))
+        XCTAssertEqual(Prefs.shared.uiScale, 2.5)
+        Prefs.shared.uiScale = 1
+    }
+}
+
+final class FileStoreTests: XCTestCase {
+    private var store: FileStore!
+    private var dir: URL!
+
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        store = FileStore(root: dir.appendingPathComponent("root"))
+        try Data("secret".utf8).write(to: dir.appendingPathComponent("outside.txt"))
+    }
+    override func tearDown() { try? FileManager.default.removeItem(at: dir) }
+
+    func testCannotLeaveTheFolder() throws {
+        for p in ["../outside.txt", "a/../../outside.txt", "/../outside.txt", "../root-other/x"] {
+            XCTAssertThrowsError(try store.readText(p), p)
+            XCTAssertThrowsError(try store.writeText(p, "x", isNew: false), p)
+        }
+        try FileManager.default.createSymbolicLink(at: store.root.appendingPathComponent("link"), withDestinationURL: dir)
+        XCTAssertThrowsError(try store.readText("link/outside.txt"))
+        XCTAssertThrowsError(try store.writeText("link/new.txt", "x", isNew: true))
+        XCTAssertThrowsError(try store.delete(""))
+        XCTAssertThrowsError(try store.rename("link", to: "../x"))
+    }
+
+    func testNewFilesNeverReplaceExistingOnes() throws {
+        XCTAssertEqual(try store.writeText("a.txt", "one", isNew: true), "a.txt")
+        XCTAssertEqual(try store.writeText("a.txt", "two", isNew: true), "a 2.txt")
+        XCTAssertEqual(try store.readText("a.txt"), "one")
+        XCTAssertEqual(try store.writeText("a.txt", "three", isNew: false), "a.txt")
+        XCTAssertEqual(try store.readText("a.txt"), "three")
+    }
+
+    func testFoldersFirstThenByName() throws {
+        for n in ["b10.txt", "b2.txt", "A.txt"] { _ = try store.writeText(n, "", isNew: true) }
+        try store.makeFolder("zoo", in: "")
+        XCTAssertEqual(try store.list("").compactMap { $0["name"] as? String }, ["zoo", "A.txt", "b2.txt", "b10.txt"])
+        try store.rename("zoo", to: "ark")
+        _ = try store.writeText("ark/in.txt", "x", isNew: true)
+        XCTAssertEqual(try store.list("ark").first?["path"] as? String, "ark/in.txt")
+        try store.delete("ark")
+        XCTAssertEqual(try store.list("").count, 3)
+    }
+
+    func testBinaryFilesAreNotOpenedAsText() throws {
+        try Data([0xFF, 0xFE, 0x00, 0xD8]).write(to: store.root.appendingPathComponent("x.txt"))
+        XCTAssertThrowsError(try store.readText("x.txt"))
+    }
+}

@@ -1,0 +1,77 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the Xcode project
+        run: |
+          node Tests/calc.test.js
+          brew install --quiet xcodegen
+          xcodegen
+      - name: Test on an iPhone simulator
+        env:
+          TEST_RUNNER_SHOTS_DIR: ${{ github.workspace }}/out/shots
+        run: |
+          mkdir -p out
+          swift --version 2>&1 | head -1
+          set -o pipefail
+          xcodebuild test -project PocketDesk.xcodeproj -scheme PocketDesk -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+            -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/full.log | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error"
+      - name: Publish results
+        if: always()
+        run: |
+          grep -E "error:|Test Case.*(passed|failed)|Executed|SUCCEEDED|FAILED|PocketDesk input error|Fatal|crash" out/full.log | sort -u -s -k1,1000 > out/summary.txt || true
+          tail -150 out/full.log > out/tail.txt || true
+          rm -f out/full.log
+          cd out && git init -q -b ci-test && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-test
+
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for iPhone, unsigned
+        run: |
+          brew install --quiet xcodegen
+          xcodegen
+          mkdir -p out
+          set -o pipefail
+          xcodebuild build -project PocketDesk.xcodeproj -scheme PocketDesk -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee out/full.log | grep -E "error:|BUILD"
+          mkdir Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/PocketDesk.app Payload/
+          zip -qry PocketDesk.ipa Payload
+          ls -l PocketDesk.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: PocketDesk.ipa
+
+  release:
+    needs: [test, ipa]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ipa
+      - name: Publish the app file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" PocketDesk.ipa --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest \
+            --title "PocketDesk build ${{ github.run_number }}" --notes "Unsigned app file. Install it with Sideloadly; see the README."

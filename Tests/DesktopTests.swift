@@ -1,0 +1,463 @@
+import XCTest
+import WebKit
+@testable import PocketDesk
+
+/// Drives the real desktop inside the running app, through the same calls the trackpad and keyboard make.
+@MainActor class DeskCase: XCTestCase {
+    let desk = DesktopView.shared
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        desk.reset()
+        Prefs.shared.dark = true
+        try await pause(0.05)
+    }
+    override func tearDown() async throws { desk.reset() }
+
+    func pause(_ s: Double) async throws { try await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
+
+    func until(_ what: String, _ seconds: Double = 8, _ test: () async throws -> Bool) async throws {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end {
+            if try await test() { return }
+            try await pause(0.05)
+        }
+        XCTFail("Timed out waiting for: \(what)")
+    }
+
+    func click(_ p: CGPoint, _ b: PointerButton = .left, times: Int = 1, mods: KeyMods = []) {
+        desk.movePointer(to: p, mods: mods)
+        for _ in 0..<times { desk.click(b, mods: mods) }
+    }
+
+    func drag(_ a: CGPoint, _ b: CGPoint, steps: Int = 8) async throws {
+        desk.movePointer(to: a)
+        desk.button(.left, down: true)
+        for i in 1...steps {
+            let k = CGFloat(i) / CGFloat(steps)
+            desk.movePointer(to: CGPoint(x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k))
+            try await pause(0.02)
+        }
+        desk.button(.left, down: false)
+    }
+
+    func type(_ s: String) { for c in s { desk.key(.typed(String(c))) } }
+
+    func shot(_ name: String) async throws {
+        try await pause(0.6)
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = 1
+        let img = UIGraphicsImageRenderer(size: desk.bounds.size, format: f).image { _ in
+            desk.drawHierarchy(in: desk.bounds, afterScreenUpdates: true)
+        }
+        let a = XCTAttachment(image: img)
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+        if let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] {
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            try img.pngData()?.write(to: URL(fileURLWithPath: dir).appendingPathComponent(name + ".png"))
+        }
+    }
+}
+
+final class WindowTests: DeskCase {
+    func testOpenMoveSnapAndClose() async throws {
+        let w = try XCTUnwrap(desk.open(id: "calculator"))
+        try await pause(0.3)
+        let start = w.frame
+        try await drag(CGPoint(x: start.midX, y: start.minY + 18), CGPoint(x: start.midX + 150, y: start.minY + 78))
+        XCTAssertEqual(w.frame.minX, start.minX + 150, accuracy: 1)
+        XCTAssertEqual(w.frame.minY, start.minY + 60, accuracy: 1)
+
+        try await drag(CGPoint(x: w.frame.midX, y: w.frame.minY + 18), CGPoint(x: 0, y: 400))
+        try await pause(0.3)
+        XCTAssertEqual(w.state, .left)
+        XCTAssertEqual(w.frame, CGRect(x: 0, y: 0, width: 800, height: desk.workArea.height))
+
+        try await drag(CGPoint(x: 400, y: 18), CGPoint(x: 700, y: 300))
+        XCTAssertEqual(w.state, .normal)
+        XCTAssertEqual(w.frame.size, start.size)
+        XCTAssertTrue(w.frame.contains(desk.pointerLocation), "the window should still be under the pointer")
+
+        desk.click(times2: true)
+        try await pause(0.3)
+        XCTAssertEqual(w.state, .max)
+        desk.key(.named("F4", .alt))
+        try await pause(0.3)
+        XCTAssertTrue(desk.windows.isEmpty)
+    }
+
+    func testResizeFromCornerKeepsTheOppositeCorner() async throws {
+        let w = try XCTUnwrap(desk.open(id: "notes"))
+        try await pause(0.3)
+        let f = w.frame
+        try await drag(CGPoint(x: f.minX + 2, y: f.minY + 2), CGPoint(x: f.minX + 62, y: f.minY + 42))
+        XCTAssertEqual(w.frame.maxX, f.maxX, accuracy: 1)
+        XCTAssertEqual(w.frame.maxY, f.maxY, accuracy: 1)
+        XCTAssertEqual(w.frame.width, f.width - 60, accuracy: 1)
+        try await drag(CGPoint(x: w.frame.maxX - 2, y: w.frame.maxY - 2), CGPoint(x: w.frame.minX, y: w.frame.minY))
+        XCTAssertGreaterThanOrEqual(w.frame.width, 300)
+        XCTAssertGreaterThanOrEqual(w.frame.height, 220)
+    }
+
+    func testWindowOrderAndAltTab() async throws {
+        let a = try XCTUnwrap(desk.open(id: "calculator")), b = try XCTUnwrap(desk.open(id: "notes")), c = try XCTUnwrap(desk.open(id: "files"))
+        XCTAssertTrue(desk.active === c)
+        desk.key(.named("Tab", .alt)); XCTAssertTrue(desk.active === b)
+        desk.key(.named("Tab", .alt)); XCTAssertTrue(desk.active === a)
+        desk.key(.named("Tab", .alt)); XCTAssertTrue(desk.active === c)
+        XCTAssertTrue(desk.open(id: "notes") === b, "opening an app that is running should bring it back")
+        XCTAssertEqual(desk.windows.count, 3)
+        desk.minimize(b)
+        XCTAssertTrue(b.isHidden)
+        XCTAssertFalse(desk.active === b)
+        desk.showDesktop()
+        XCTAssertNil(desk.active)
+        desk.showDesktop()
+        XCTAssertNotNil(desk.active)
+    }
+
+    func testStartMenuSearchOpensAnApp() async throws {
+        desk.key(.named("Escape", .ctrl))
+        XCTAssertNotNil(desk.startMenu)
+        try await pause(0.3)
+        try await shot("start-menu")
+        type("calc")
+        desk.key(.named("Enter"))
+        XCTAssertNil(desk.startMenu)
+        XCTAssertEqual(desk.active?.app.id, "calculator")
+    }
+
+    func testChangingMonitorsKeepsWindowsReachable() async throws {
+        let w = try XCTUnwrap(desk.open(id: "notes"))
+        w.normalFrame.origin = CGPoint(x: 1450, y: 780)
+        w.applyState()
+        let host = try XCTUnwrap(desk.superview as? DesktopHostView)
+        defer { host.logical = CGSize(width: 1600, height: 900); host.setNeedsLayout(); host.layoutIfNeeded() }
+        for size in [CGSize(width: 1280, height: 720), CGSize(width: 3440, height: 1440), CGSize(width: 1024, height: 768)] {
+            host.logical = size
+            host.setNeedsLayout()
+            host.layoutIfNeeded()
+            XCTAssertEqual(desk.bounds.size, size)
+            let seen = w.frame.intersection(desk.workArea)
+            XCTAssertGreaterThan(seen.width, 60)
+            XCTAssertGreaterThan(seen.height, 20)
+            XCTAssertTrue(desk.bounds.contains(desk.pointerLocation))
+        }
+    }
+
+    func testDialogGetsTheKeyboardAndGivesItBack() async throws {
+        desk.open(id: "browser")
+        try await pause(0.2)
+        type("abc")
+        var answer: (Int, String)?
+        desk.dialog("Name", buttons: ["Cancel", "OK"], input: "old") { answer = ($0, $1) }
+        type("new")
+        desk.key(.named("Enter"))
+        XCTAssertEqual(answer?.0, 1)
+        XCTAssertEqual(answer?.1, "new")
+        desk.dialog("Sure?", buttons: ["No", "Yes"]) { i, _ in answer = (i, "") }
+        desk.key(.named("Escape"))
+        XCTAssertEqual(answer?.0, 0)
+    }
+}
+
+/// Real WebKit pages, driven only through the desktop pointer and keyboard.
+final class WebInputTests: DeskCase {
+    private var pane: WebPane!
+
+    private func page(_ body: String, viewport: Bool = true) async throws {
+        let app = DeskApp(id: "viewer", name: "Test", kind: .viewer, url: nil, symbol: "doc", color: "#64748B")
+        let c = WebAppContent(app: app, url: nil)
+        desk.openWindow(app, c, size: CGSize(width: 900, height: 640))
+        pane = c.pane
+        let meta = viewport ? "<meta name='viewport' content='width=device-width'>" : ""
+        pane.web.loadHTMLString("<!doctype html>\(meta)<style>body{margin:20px;font:16px sans-serif}</style><body>\(body)<script>window.log=[];window.loaded=1</script>",
+                                baseURL: URL(string: "https://pocketdesk.test/"))
+        try await until("the page to load") { try await js("window.loaded === 1") as? Bool == true }
+        try await pause(0.35)
+    }
+
+    private func js(_ s: String) async throws -> Any? {
+        try await withCheckedThrowingContinuation { (k: CheckedContinuation<Any?, Error>) in
+            pane.web.evaluateJavaScript(s, in: nil, in: .page) { r in
+                switch r {
+                case .success(let v): k.resume(returning: v)
+                case .failure(let e): k.resume(throwing: e)
+                }
+            }
+        }
+    }
+
+    private func value(_ s: String) async throws -> String { try await js("String(\(s))") as? String ?? "nil" }
+
+    private func at(_ selector: String, _ fx: Double = 0.5, _ fy: Double = 0.5) async throws -> CGPoint {
+        let s = try await value("(()=>{const r=document.querySelector('\(selector)').getBoundingClientRect(),v=visualViewport;return [(r.left+r.width*\(fx)-v.offsetLeft)/v.width,(r.top+r.height*\(fy)-v.offsetTop)/v.height].join()})()")
+        let n = s.split(separator: ",").compactMap { Double($0) }
+        XCTAssertEqual(n.count, 2, s)
+        return pane.convert(CGPoint(x: n[0] * pane.bounds.width, y: n[1] * pane.bounds.height), to: desk)
+    }
+
+    private func settle(_ want: String, _ expr: String) async throws {
+        try await until("\(expr) to be \(want)", 5) { try await value(expr) == want }
+    }
+
+    func testClickReachesTheRightElement() async throws {
+        try await page("<button id=a onclick='log.push(\"a\")'>A</button> <button id=b onclick='log.push(\"b\"+event.detail)'>B</button><input type=checkbox id=c>")
+        click(try await at("#b"))
+        try await settle("b1", "log")
+        click(try await at("#c"))
+        try await settle("true", "document.querySelector('#c').checked")
+    }
+
+    func testClickOnAPageWithoutAMobileViewport() async throws {
+        try await page("<div style='width:1500px;height:10px'></div><button id=a style='margin-left:300px;margin-top:200px' onclick='log.push(1)'>A</button>", viewport: false)
+        click(try await at("#a"))
+        try await settle("1", "log")
+    }
+
+    func testMouseEventsArriveInOrder() async throws {
+        try await page("<div id=a style='width:200px;height:100px;background:#ccc'></div>")
+        _ = try await js("for (const t of ['pointerdown','mousedown','pointerup','mouseup','click','mouseenter']) document.querySelector('#a').addEventListener(t, e => log.push(e.type)); 1")
+        click(try await at("#a"))
+        try await settle("mouseenter,pointerdown,mousedown,pointerup,mouseup,click", "log")
+    }
+
+    func testTypingEditingAndSubmitting() async throws {
+        try await page("<form onsubmit='log.push(\"sent:\"+q.value);return false'><input id=q size=40></form>")
+        _ = try await js("q.addEventListener('focus',()=>log.push('focus')); 1")
+        click(try await at("#q"))
+        try await settle("focus", "log")
+        try await until("the keyboard to be wanted") { pane.wantsKeyboard }
+        type("hello wrld")
+        try await settle("hello wrld", "q.value")
+        for _ in 0..<3 { desk.key(.named("ArrowLeft")) }
+        type("o")
+        try await settle("hello world", "q.value")
+        desk.key(.named("End")); desk.key(.named("Backspace"))
+        try await settle("hello worl", "q.value")
+        desk.key(.named("Enter"))
+        try await settle("focus,sent:hello worl", "log")
+        desk.key(.named("a", .ctrl)); type("x")
+        try await settle("x", "q.value")
+    }
+
+    func testFastTypingKeepsItsOrder() async throws {
+        try await page("<textarea id=q rows=6 cols=60></textarea>")
+        click(try await at("#q"))
+        let s = "The quick brown fox jumps over 13 lazy dogs; again & again."
+        type(s)
+        desk.key(.named("Enter"))
+        type("two")
+        try await settle(s + "\ntwo", "q.value")
+    }
+
+    func testClickingInsideTextPlacesTheCaret() async throws {
+        try await page("<input id=q style='font:20px monospace;padding:4px;width:400px;border:1px solid' value='abcdefghij'>")
+        let mid = try await js("(()=>{const c=document.createElement('canvas').getContext('2d');c.font=getComputedStyle(q).font;return (5+c.measureText('abcd').width)/q.getBoundingClientRect().width})()") as? Double
+        click(try await at("#q", try XCTUnwrap(mid)))
+        try await settle("4", "q.selectionStart")
+        type("-")
+        try await settle("abcd-efghij", "q.value")
+    }
+
+    func testDragSelectsText() async throws {
+        try await page("<p id=p style='width:500px'>Some text that can be selected by dragging across it.</p>")
+        let a = try await at("#p", 0.005), b = try await at("#p", 0.6)
+        try await drag(a, b)
+        try await until("a selection") { try await value("String(getSelection()).length > 10") == "true" }
+        let s = try await value("String(getSelection())")
+        XCTAssertTrue(s.hasPrefix("Some text"), s)
+    }
+
+    func testDoubleClickSelectsAWord() async throws {
+        try await page("<p id=p style='display:inline-block'>Hello</p>")
+        click(try await at("#p"), times: 2)
+        try await settle("Hello", "getSelection()")
+    }
+
+    func testRichTextEditor() async throws {
+        try await page("<div id=e contenteditable style='height:120px;border:1px solid'></div>")
+        click(try await at("#e", 0.1, 0.2))
+        type("one"); desk.key(.named("Enter")); type("two"); desk.key(.named("Backspace"))
+        try await settle("one\ntw", "e.innerText.trim().replace(/\\n+/g,'\\n')")
+    }
+
+    func testFrameFromAnotherSite() async throws {
+        try await page("<div style='height:40px'></div><iframe id=f sandbox='allow-scripts' style='width:500px;height:220px;border:3px solid' srcdoc=\"<body style='margin:0'><button id=b style='position:absolute;left:100px;top:50px;width:120px;height:40px' onclick='parent.postMessage(&quot;clicked&quot;,&quot;*&quot;)'>B</button><input id=i style='position:absolute;left:100px;top:120px;width:200px;height:30px' oninput='parent.postMessage(&quot;typed:&quot;+this.value,&quot;*&quot;)'></body>\"></iframe>")
+        _ = try await js("addEventListener('message', e => { if (typeof e.data === 'string') log.push(e.data) }); 1")
+        try await pause(0.4)
+        click(try await at("#f", 163.0 / 506, 73.0 / 226))
+        try await settle("clicked", "log")
+        click(try await at("#f", 203.0 / 506, 138.0 / 226))
+        try await until("the keyboard to be wanted") { pane.wantsKeyboard }
+        type("abc")
+        try await settle("typed:abc", "log.at(-1)")
+    }
+
+    func testAPageCannotFakeClicksInAFrame() async throws {
+        try await page("<iframe id=f sandbox='allow-scripts' srcdoc=\"<button onclick='parent.postMessage(1,&quot;*&quot;)'>pay</button>\"></iframe>")
+        _ = try await js("addEventListener('message', () => log.push('hit')); document.querySelector('#f').contentWindow.postMessage({ __pd: 'guess', t: 'down', nx: 0.1, ny: 0.1 }, '*'); 1")
+        try await pause(0.5)
+        XCTAssertEqual(try await value("log.length"), "0")
+        XCTAssertEqual(try await value("typeof window.__pd"), "undefined", "pages must not see the input script")
+        XCTAssertEqual(try await value("!!(window.webkit.messageHandlers.desk || window.webkit.messageHandlers.pdInput)"), "false")
+    }
+
+    func testDropdown() async throws {
+        try await page("<select id=s onchange='log.push(this.value)'><option>red<option>green<option>blue</select>")
+        click(try await at("#s"))
+        try await pause(0.4)
+        try await shot("dropdown")
+        for _ in 0..<3 { desk.key(.named("ArrowDown")) }
+        desk.key(.named("Enter"))
+        try await settle("blue", "log")
+    }
+
+    func testSliderDrag() async throws {
+        try await page("<input type=range id=r min=0 max=100 value=0 style='width:400px' onchange='log.push(1)'>")
+        try await drag(try await at("#r", 0.03), try await at("#r", 0.75))
+        try await until("the slider to move") { Double(try await value("r.value")) ?? 0 > 65 }
+        try await settle("1", "log.length")
+    }
+
+    func testScrollingThePageAndAnInnerList() async throws {
+        try await page("<div id=l style='height:150px;overflow:auto;border:1px solid'><div style='height:900px'>list</div></div><div style='height:3000px'>page</div>")
+        desk.movePointer(to: try await at("#l"))
+        for _ in 0..<5 { desk.scroll(CGVector(dx: 0, dy: 40)); try await pause(0.03) }
+        try await until("the list to scroll") { Double(try await value("l.scrollTop")) ?? 0 > 150 }
+        XCTAssertEqual(try await value("scrollY"), "0")
+        desk.movePointer(to: pane.convert(CGPoint(x: 300, y: 500), to: desk))
+        for _ in 0..<5 { desk.scroll(CGVector(dx: 0, dy: 60)); try await pause(0.03) }
+        try await until("the page to scroll") { Double(try await value("scrollY")) ?? 0 > 200 }
+    }
+
+    func testCopyAndRightClickMenu() async throws {
+        try await page("<p id=p style='display:inline-block'>Copythis</p>")
+        click(try await at("#p"), times: 2)
+        try await settle("Copythis", "getSelection()")
+        UIPasteboard.general.string = ""
+        desk.key(.named("c", .ctrl))
+        try await until("the clipboard") { UIPasteboard.general.string == "Copythis" }
+    }
+
+    func testHoverStyles() async throws {
+        try await page("<style>#m{display:none} #n:hover #m{display:block}</style><div id=n style='width:200px;padding:20px;background:#eee'>Menu<div id=m>Item</div></div>")
+        desk.movePointer(to: try await at("#n"))
+        try await until("the hover menu") {
+            desk.movePointer(by: CGVector(dx: 1, dy: 0))
+            return try await value("getComputedStyle(m).display") == "block"
+        }
+    }
+
+    func testFullscreenFillsTheMonitorAndEscapeLeaves() async throws {
+        try await page("<div id=v style='width:300px;height:200px;background:#369'><button id=b onclick='v.requestFullscreen()'>Full</button></div>")
+        let w = try XCTUnwrap(desk.active)
+        click(try await at("#b"))
+        try await until("full screen") { w.isFullscreen }
+        XCTAssertEqual(w.frame, desk.bounds)
+        try await until("the element to fill the page") { try await value("Math.abs(v.getBoundingClientRect().width - innerWidth) < 2") == "true" }
+        desk.key(.named("Escape"))
+        try await until("leaving full screen") { !w.isFullscreen }
+        try await settle("null", "document.fullscreenElement")
+    }
+
+    func testAlertAndLinkInNewTab() async throws {
+        try await page("<button id=a onclick='log.push(confirm(\"ok?\"))'>A</button> <a id=l target=_blank href='https://pocketdesk.test/2'>link</a>")
+        click(try await at("#a"))
+        try await pause(0.5)
+        desk.key(.named("Enter"))
+        try await settle("true", "log")
+        click(try await at("#l"))
+        try await until("a browser window") { desk.windows.contains { $0.app.id == "browser" } }
+    }
+}
+
+final class BuiltinAppTests: DeskCase {
+    private func run(_ w: WindowView, _ s: String) async throws -> String {
+        let p = (w.content as! BuiltinContent).pane
+        return try await withCheckedThrowingContinuation { k in
+            p.web.evaluateJavaScript("String(\(s))", in: nil, in: .page) { r in
+                switch r {
+                case .success(let v): k.resume(returning: v as? String ?? "")
+                case .failure(let e): k.resume(throwing: e)
+                }
+            }
+        }
+    }
+
+    private func open(_ id: String, ready: String) async throws -> WindowView {
+        let w = try XCTUnwrap(desk.open(id: id))
+        try await until("\(id) to start", 15) { (try? await run(w, ready)) == "true" }
+        return w
+    }
+
+    func testCalculatorByKeyboard() async throws {
+        let w = try await open("calculator", ready: "!!document.documentElement.dataset.theme")
+        type("12*3")
+        desk.key(.named("Enter"))
+        try await until("the result") { try await run(w, "document.querySelector('#val').textContent") == "36" }
+    }
+
+    func testNotesAreKept() async throws {
+        UserDefaults.standard.removeObject(forKey: "app.notes.notes")
+        var w = try await open("notes", ready: "!!document.documentElement.dataset.theme")
+        type("Shopping list")
+        try await until("the note") { try await run(w, "document.querySelector('.note b')?.textContent") == "Shopping list" }
+        try await pause(0.6)
+        desk.close(w)
+        try await pause(0.3)
+        w = try await open("notes", ready: "document.querySelectorAll('.note').length === 1")
+        let kept = try await run(w, "document.querySelector('#text').value")
+        XCTAssertEqual(kept, "Shopping list")
+    }
+
+    func testFilesOpensTextInTheEditor() async throws {
+        let store = FileStore.shared
+        for i in try store.list("") { try? store.delete(i["path"] as! String) }
+        _ = try store.writeText("hello.txt", "from a file", isNew: true)
+        try store.makeFolder("Holiday photos", in: "")
+        let w = try await open("files", ready: "document.querySelectorAll('.row').length === 3")
+        try await shot("files")
+        desk.key(.named("ArrowDown")); desk.key(.named("ArrowDown")); desk.key(.named("Enter"))
+        try await until("the editor", 15) {
+            guard let e = desk.windows.first(where: { $0.app.id == "editor" }) else { return false }
+            return (try? await run(e, "document.querySelector('#text').value")) == "from a file"
+        }
+        _ = w
+    }
+
+    func testSettingsChangeTheDesktop() async throws {
+        let w = try await open("settings", ready: "!!document.querySelector('.sw')")
+        try await shot("settings")
+        _ = try await run(w, "document.querySelector('[aria-label=\"Dark theme\"]').click()")
+        try await until("the light theme") { !Prefs.shared.dark }
+        try await until("the app to follow") { try await run(w, "document.documentElement.dataset.theme") == "light" }
+        try await shot("settings-light")
+    }
+
+    func testBuiltinAppsRefuseToLoadWebsites() async throws {
+        let w = try await open("notes", ready: "!!document.documentElement.dataset.theme")
+        _ = try await run(w, "(location.href = 'https://pocketdesk.test/', 1)")
+        try await pause(0.8)
+        XCTAssertEqual((w.content as! BuiltinContent).pane.web.url?.isFileURL, true)
+    }
+
+    func testDesktopPicture() async throws {
+        let c = try XCTUnwrap(desk.open(id: "calculator")), n = try XCTUnwrap(desk.open(id: "notes")), b = try XCTUnwrap(desk.open(id: "browser"))
+        b.normalFrame = CGRect(x: 130, y: 50, width: 860, height: 560); b.applyState()
+        n.normalFrame = CGRect(x: 700, y: 210, width: 820, height: 560); n.applyState()
+        c.normalFrame = CGRect(x: 250, y: 330, width: 330, height: 480); c.applyState()
+        desk.activate(n)
+        try await pause(2.5)
+        try await shot("desktop")
+        desk.toggleOverview()
+        try await shot("overview")
+        desk.toggleOverview()
+    }
+}
+
+private extension DesktopView {
+    func click(times2: Bool) { click(); click() }
+}

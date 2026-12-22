@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Notes</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+aside { width: 260px; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+header { display: flex; gap: 8px; padding: 12px; }
+#list { overflow: auto; padding: 0 8px 12px; flex: 1; }
+.note { padding: 9px 11px; border-radius: 8px; margin-bottom: 2px; }
+.note[data-pd-hover], .note:hover { background: var(--hover); }
+.note.on { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.note b { display: block; font-weight: 600; }
+.note span { font-size: 12px; }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#bar { display: flex; align-items: center; padding: 10px 16px; gap: 8px; border-bottom: 1px solid var(--line); }
+#text { flex: 1; border: 0; background: none; border-radius: 0; resize: none; padding: 18px 24px; font-size: 15.5px; line-height: 1.6; }
+</style>
+<aside><header><input id="find" class="grow" type="search" placeholder="Search notes" aria-label="Search notes"><button id="new" class="main" aria-label="New note">New</button></header><div id="list"></div></aside>
+<main><div id="bar"><span id="when" class="sub grow"></span><button id="toFile" class="line">Save as file</button><button id="del" class="line">Delete</button></div>
+<textarea id="text" placeholder="Start typing" aria-label="Note" spellcheck="false"></textarea></main>
+<script src="../shared/desk.js"></script>
+<script>
+let notes = [], current = null, timer = 0;
+const title = (n) => n.text.trim().split('\n')[0].slice(0, 80) || 'New note';
+const persist = () => { clearTimeout(timer); timer = setTimeout(() => desk.attempt(desk.save('notes', notes)), 250); };
+function draw() {
+  const q = $('#find').value.trim().toLowerCase();
+  const shown = notes.filter((n) => n.text.toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
+  $('#list').replaceChildren(...shown.map((n) => {
+    const d = el('div', { className: 'note' + (n === current ? ' on' : '') }, el('b', { className: 'cut', textContent: title(n) }),
+      el('span', { className: 'sub', textContent: new Date(n.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) }));
+    d.addEventListener('click', () => open(n));
+    return d;
+  }));
+  if (!shown.length) $('#list').append(el('div', { className: 'empty', textContent: q ? 'No notes match.' : 'No notes yet.' }));
+}
+function open(n) {
+  current = n;
+  $('#text').value = n ? n.text : '';
+  $('#when').textContent = n ? 'Edited ' + new Date(n.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  $('#del').disabled = $('#toFile').disabled = !n;
+  desk.call('title', { text: n ? title(n) : '' });
+  draw();
+  $('#text').focus();
+}
+function add(text = '') { const n = { id: Date.now().toString(36), text, at: Date.now() }; notes.push(n); open(n); }
+$('#new').addEventListener('click', () => { if (current && !current.text.trim()) open(current); else add(); });
+$('#find').addEventListener('input', draw);
+$('#text').addEventListener('input', () => {
+  if (!current) { current = { id: Date.now().toString(36), text: '', at: 0 }; notes.push(current); $('#del').disabled = $('#toFile').disabled = false; }
+  current.text = $('#text').value; current.at = Date.now();
+  desk.call('title', { text: title(current) });
+  draw(); persist();
+});
+$('#del').addEventListener('click', async () => {
+  if (!current || (current.text.trim() && !await desk.confirm('Delete this note?', title(current), 'Delete'))) return;
+  notes = notes.filter((n) => n !== current); persist(); open([...notes].sort((a, b) => b.at - a.at)[0] || null);
+});
+$('#toFile').addEventListener('click', async () => {
+  const path = title(current).replace(/[\/\\:\0]/g, ' ').trim().slice(0, 60) + '.txt';
+  const saved = await desk.attempt(desk.call('files.write', { path, text: current.text, isNew: true }));
+  if (saved) desk.toast('Saved to Files as ' + saved);
+});
+desk.ready(async () => { notes = await desk.load('notes', []); open([...notes].sort((a, b) => b.at - a.at)[0] || null); });
+</script></html>

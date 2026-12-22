@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Calculator</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+body { flex-direction: column; padding: 14px; gap: 12px; }
+#out { text-align: right; padding: 8px 8px 0; flex: 0 0 96px; display: flex; flex-direction: column; justify-content: flex-end; }
+#sum { min-height: 21px; } #val { font-size: 38px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; overflow: hidden; }
+#keys { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+#keys button { font-size: 19px; background: var(--card); border-radius: 10px; }
+#keys button[data-pd-hover], #keys button:hover { filter: brightness(1.18); }
+#keys .op { color: var(--accent); font-weight: 600; } #keys .eq { background: var(--accent); color: #fff; }
+</style>
+<div id="out"><div id="sum" class="sub cut"></div><div id="val">0</div></div><div id="keys"></div>
+<script src="../shared/desk.js"></script>
+<script src="calc.js"></script>
+<script>
+const calc = new Calc();
+const show = () => { $('#sum').textContent = calc.text; $('#val').textContent = calc.shown; $('#val').style.fontSize = Math.min(38, 38 * 13 / Math.max(13, calc.shown.length)) + 'px'; };
+for (const k of ['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '⌫', '=']) {
+  const b = el('button', { textContent: k, className: k === '=' ? 'eq' : '÷×−+'.includes(k) ? 'op' : '', tabIndex: -1 });
+  b.addEventListener('click', () => { calc.press(k); show(); });
+  $('#keys').append(b);
+}
+const MAP = { '/': '÷', '*': '×', '-': '−', Enter: '=', Backspace: '⌫', Escape: 'C', Delete: 'C', ',': '.' };
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'c') { e.preventDefault(); desk.call('copy', { text: calc.shown }); desk.toast('Copied ' + calc.shown); } return; }
+  const k = MAP[e.key] || e.key;
+  if (/^[0-9.%+=÷×−⌫C]$/.test(k)) { e.preventDefault(); calc.press(k); show(); }
+});
+desk.ready(show);
+</script></html>

@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>input.js checks</title>
+<style>body{margin:20px;font:16px sans-serif} #m{display:none} #n:hover #m{display:block}</style>
+<button id="b">Button</button> <input id="q" style="font:20px monospace;width:300px;padding:4px" value="abcdefghij"> <input id="em" type="email">
+<textarea id="t" rows="4" cols="40"></textarea>
+<select id="s"><option>red<option>green<option>blue</select> <input id="r" type="range" value="0" style="width:300px"> <input type="checkbox" id="c">
+<div id="e" contenteditable style="border:1px solid;min-height:60px;width:400px"></div>
+<p id="p" style="display:inline-block">Hello brave new world</p>
+<div id="n" style="width:200px;padding:10px;background:#eee">Menu<div id="m">Item</div></div>
+<div id="l" style="height:100px;width:300px;overflow:auto;border:1px solid"><div style="height:900px">list</div></div>
+<form id="f"><input id="fi" name="x"></form>
+<pre id="out"></pre>
+<script src="/page.js"></script><script src="/input.js"></script>
+<script>
+const run = (e) => JSON.parse(__pd.run(e)), log = [];
+const pos = (el, fx = .5, fy = .5) => { const r = el.getBoundingClientRect(), v = visualViewport; return { nx: (r.left + r.width * fx) / v.width, ny: (r.top + r.height * fy) / v.height }; };
+const click = (el, o = {}, fx, fy) => { const p = pos(el, fx, fy); run({ t: 'move', ...p }); run({ t: 'down', ...p, ...o }); return run({ t: 'up', ...p, ...o }); };
+const key = (k, m = 0) => run({ t: 'key', key: k, m, ...(k.length === 1 && !(m & 10) ? { text: k } : {}) });
+const type = (s) => [...s].forEach((c) => key(c));
+const res = [], ok = (name, got, want) => res.push(`${JSON.stringify(got) === JSON.stringify(want) ? 'ok  ' : 'FAIL'} ${name}${JSON.stringify(got) === JSON.stringify(want) ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`);
+const sleep = (n) => new Promise((r) => setTimeout(r, n));
+(async () => {
+  for (const x of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) b.addEventListener(x, (e) => log.push(e.type));
+  click(b); ok('event order', log, ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']);
+  click(c); ok('checkbox', c.checked, true);
+  const g = document.createElement('canvas').getContext('2d'); g.font = getComputedStyle(q).font;
+  click(q, {}, (4 + 2 + g.measureText('abcd').width) / q.getBoundingClientRect().width); ok('caret in input', q.selectionStart, 4);
+  type('-'); ok('insert at caret', q.value, 'abcd-efghij');
+  key('End'); key('Backspace'); ok('end, backspace', q.value, 'abcd-efghi');
+  key('a', 2); type('x'); ok('select all, replace', q.value, 'x');
+  click(em); type('a@b.co'); key('Backspace'); ok('email field', em.value, 'a@b.c');
+  click(t); type('one two'); key('Enter'); type('three'); ok('textarea', t.value, 'one two\nthree');
+  key('ArrowUp'); type('!'); ok('arrow up', t.value, 'one t!wo\nthree');
+  key('Backspace', 2); ok('delete word', t.value, 'one wo\nthree');
+  ok('select asks', click(s).select?.length, 3); s.addEventListener('change', () => log.push('chg')); run({ t: 'pick', i: 2 }); ok('select picks', [s.value, log.at(-1)], ['blue', 'chg']);
+  const a = pos(r, .04), z = pos(r, .75); run({ t: 'down', ...a }); run({ t: 'move', ...z }); run({ t: 'up', ...z }); ok('slider', +r.value > 65 && +r.value < 85, true);
+  click(e); type('one'); key('Enter'); type('two'); ok('rich text', e.innerText.replace(/\n+/g, '\n').trim(), 'one\ntwo');
+  click(p, { n: 2 }, .05); ok('double click word', String(getSelection()), 'Hello');
+  ok('copy', key('c', 2).copy, 'Hello');
+  const d1 = pos(p, .001), d2 = pos(p, .6); run({ t: 'down', ...d1 }); run({ t: 'move', ...d2 }); run({ t: 'up', ...d2 }); ok('drag select', String(getSelection()).startsWith('Hello bra'), true);
+  run({ t: 'scroll', ...pos(l), dx: 0, dy: 120 }); ok('list scroll', l.scrollTop, 120);
+  click(b); let sent = 0; f.addEventListener('submit', (e) => { e.preventDefault(); sent++; }); click(fi); type('a'); key('Enter'); ok('enter submits', sent, 1);
+  run({ t: 'move', ...pos(n, .5, .3) }); await sleep(500); ok('hover style', getComputedStyle(m).display, 'block');
+  ok('desktop hints', [navigator.maxTouchPoints, matchMedia('(hover: hover)').matches, matchMedia('(pointer: coarse)').matches], [0, true, false]);
+  out.textContent = res.join('\n'); document.title = res.some((x) => x.startsWith('FAIL')) ? 'FAIL' : 'PASS';
+})().catch((x) => { out.textContent = res.join('\n') + '\nTHREW ' + x.stack; document.title = 'FAIL'; });
+</script>

@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Settings</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+body { display: block; overflow: auto; padding: 26px 34px 40px; }
+section { max-width: 700px; margin: 0 auto 26px; } h2 { font-size: 15px; margin: 0 0 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 11px; }
+.set { display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-height: 54px; } .set + .set { border-top: 1px solid var(--line); }
+.set small { display: block; color: var(--sub); font-size: 12.5px; }
+.sw { width: 44px; height: 26px; border-radius: 13px; background: #8a909c66; padding: 0; position: relative; flex: none; border: 0; }
+.sw::after { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .12s; }
+.sw[aria-checked="true"] { background: var(--accent); } .sw[aria-checked="true"]::after { left: 21px; }
+.seg { display: flex; gap: 3px; background: var(--side); padding: 3px; border-radius: 9px; } .seg button { padding: 4px 11px; border: 0; } .seg .on { background: var(--accent); color: #fff; }
+.pics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; padding: 14px 16px; }
+.pics button { height: 58px; padding: 0; border: 2px solid transparent; } .pics .on { border-color: var(--text); }
+.dots { display: flex; gap: 8px; } .dots button { width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 2px solid transparent; } .dots .on { border-color: var(--text); }
+kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; background: var(--side); }
+</style>
+<div id="page"></div>
+<script src="../shared/desk.js"></script>
+<script>
+let p = {};
+const set = async (key, value) => { p[key] = value; draw(); await desk.attempt(desk.call('prefs.set', { key, value })); };
+const row = (name, note, ...c) => el('div', { className: 'set' }, el('div', { className: 'grow' }, name, note ? el('small', { textContent: note }) : null), ...c);
+const sw = (key, name, note) => { const b = el('button', { className: 'sw' }); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', p[key]); b.setAttribute('aria-label', name); b.addEventListener('click', () => set(key, !p[key])); return row(name, note, b); };
+const seg = (key, name, note, opts) => { const g = el('div', { className: 'seg' }); for (const [v, t] of opts) { const b = el('button', { textContent: t, className: p[key] === v ? 'on' : '' }); b.addEventListener('click', () => set(key, v)); g.append(b); } return row(name, note, g); };
+const section = (name, ...rows) => el('section', {}, el('h2', { textContent: name }), el('div', { className: 'card' }, ...rows));
+const act = (text, fn, cls = 'line') => { const b = el('button', { textContent: text, className: cls }); b.addEventListener('click', fn); return b; };
+let papers = [], apps = [], info = {};
+function draw() {
+  const pics = el('div', { className: 'pics' });
+  papers.forEach((c, i) => { const b = el('button', { className: p.wallpaper === i ? 'on' : '' }); b.style.background = `linear-gradient(160deg, ${c[0]}, ${c[1]} 62%, ${c[2]})`; b.setAttribute('aria-label', `Wallpaper ${i + 1}`); b.addEventListener('click', () => set('wallpaper', i)); pics.append(b); });
+  const dots = el('div', { className: 'dots' });
+  for (const c of ['#4C8DFF', '#20A67A', '#E0683C', '#D6457A', '#9B6BF2', '#C99A1E']) { const b = el('button', { className: p.accent.toUpperCase() === c ? 'on' : '' }); b.style.background = c; b.setAttribute('aria-label', 'Accent ' + c); b.addEventListener('click', () => set('accent', c)); dots.append(b); }
+  const key = (k, t) => row(t, '', el('kbd', { textContent: k }));
+  $('#page').replaceChildren(
+    section('Display', seg('uiScale', 'Size', `Desktop is ${info.screen || ''}`, [[0.85, 'Small'], [1, 'Normal'], [1.25, 'Large'], [1.5, 'Larger'], [2, 'Huge']]),
+      sw('dark', 'Dark theme', 'Also tells websites to use their dark version'), row('Accent colour', '', dots), pics, sw('clock24', '24-hour clock', '')),
+    section('Trackpad', seg('pointerSpeed', 'Pointer speed', '', [[0.6, 'Slow'], [1, 'Normal'], [1.5, 'Fast'], [2.2, 'Faster']]),
+      sw('naturalScroll', 'Natural scrolling', 'Content follows your fingers'), sw('haptics', 'Vibrate on click', 'On the phone')),
+    section('Web', seg('searchEngine', 'Search with', '', [['google', 'Google'], ['duckduckgo', 'DuckDuckGo'], ['bing', 'Bing']]),
+      sw('restoreSession', 'Reopen windows on start', 'Brings back the windows and sites from last time'),
+      row('Clear website data', 'Signs you out of every site', act('Clear…', async () => { if (await desk.confirm('Clear website data?', 'You will be signed out of every website in PocketDesk.', 'Clear')) desk.call('clearWeb'); }))),
+    section('Your web apps', ...(apps.length ? apps.map((a) => row(a.name, a.url, act('Remove', async () => { if (await desk.confirm(`Remove ${a.name}?`, 'Its icon goes away. The website itself isn’t affected.', 'Remove')) desk.call('apps.remove', { id: a.id }); }))) : [row('None yet', 'Add any website and it gets its own icon and window')]),
+      row('', '', act('Add a web app', async () => { const url = await desk.prompt('Website address', '', 'Add'); if (url) desk.attempt(desk.call('apps.add', { url })); }, 'main'))),
+    section('Keyboard shortcuts', key('Alt Tab', 'Switch window'), key('Ctrl Esc', 'Start menu'), key('Ctrl Alt ← →', 'Snap to half the screen'), key('Ctrl Alt ↑ ↓', 'Maximise, restore'), key('Alt F4', 'Close window'), key('Ctrl T, Ctrl W', 'New tab, close tab'), key('Ctrl + −', 'Zoom the page')),
+    section('About', row('PocketDesk ' + (info.version || ''), `iOS ${info.ios || ''}. ${info.monitor ? 'Monitor connected.' : 'No monitor connected.'}`)));
+}
+desk.on('prefs', (n) => { p = n; draw(); });
+desk.on('apps', async () => { apps = await desk.call('apps.list'); draw(); });
+desk.ready(async (n) => { p = n; [papers, apps, info] = await Promise.all([desk.call('wallpapers'), desk.call('apps.list'), desk.call('info')]); draw(); });
+</script></html>

@@ -33,8 +33,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         monitors.append((h, screen))
         show()
         // iOS 27 wants apps to ask for the monitor, but still hands it to those built with an older Xcode without being asked.
-        // Should both happen, one monitor has two screens, and the one that was asked for goes.
-        if twice { stopAsking() }
+        // Should both happen, one monitor has two screens, and the one that was asked for goes. That waits until it has connected.
+        if twice { DispatchQueue.main.async { self.stopAsking() } }
     }
 
     func detach(_ h: DesktopHostView) {

@@ -210,7 +210,7 @@ final class WindowTests: DeskCase {
         XCTAssertTrue(desk.superview === first)
         XCTAssertEqual(stopped, 0)
         displays.attach(second, .main)
-        XCTAssertEqual(stopped, 1)
+        try await until("the app to stop asking") { stopped == 1 }
         displays.detach(second)
         XCTAssertTrue(desk.superview === first, "The desktop has to move to the screen that stays")
         XCTAssertTrue(displays.connected)

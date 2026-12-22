@@ -24,38 +24,29 @@ on run {wanted}
   end tell
 end run
 SCRIPT
-  sleep 6
+  sleep 8
 }
 
-# The middle of something on the phone's screen, by its accessibility name.
-where() {
-  osascript - "$phone" "$1" <<'SCRIPT'
-on run {phone, wanted}
+phone_window() {
+  osascript - "$phone" <<'SCRIPT'
+on run {phone}
   tell application "System Events" to tell process "Simulator"
-    repeat with w in windows
-      if name of w contains phone and name of w does not contain "xternal" then
-        perform action "AXRaise" of w
-        repeat with e in (entire contents of w)
-          try
-            if description of e is wanted then
-              set {x, y} to position of e
-              set {a, b} to size of e
-              return ((x + a / 2) as integer as text) & " " & ((y + b / 2) as integer as text)
-            end if
-          end try
-        end repeat
-      end if
-    end repeat
+    set w to first window whose name contains phone and name does not contain "xternal"
+    perform action "AXRaise" of w
+    return (position of w) & (size of w)
   end tell
-  return ""
 end run
 SCRIPT
 }
 
-finger() { # finger <what is touched> [<dx> <dy>]
-  local p; p=$(where "$1")
-  echo "Monitor: the phone's \"$1\" is at ${p:-an unknown place}"
-  [ -n "$p" ] && "$TMPDIR/mouse" touch $p $2 $3
+# Touches the phone: finger <x> <y> [<dx> <dy>], in points on its 402 × 874 screen.
+# The phone's window has a title bar on top and an equally wide frame on its other three sides.
+finger() {
+  local x y w h side
+  IFS=', ' read -r x y w h < <(phone_window)
+  echo "Monitor: touching the phone at $*; its window is at $x,$y and $w × $h"
+  side=$(( (w - 402) / 2 ))
+  "$TMPDIR/mouse" $(( x + side + $1 )) $(( y + h - side - 874 + $2 )) $3 $4
   sleep 2
 }
 press() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-1}"; }
@@ -67,23 +58,25 @@ xcrun simctl bootstatus "$ID" -b > /dev/null
 open -a Simulator --args -CurrentDeviceUDID "$ID"
 sleep 12
 monitor 1920
-xcrun simctl install "$ID" "$APP" && xcrun simctl launch "$ID" app.pocketdesk.PocketDesk
-sleep 8
-osascript -e 'tell application "System Events" to tell process "Simulator" to get {name, position, size} of windows'
+xcrun simctl install "$ID" "$APP"
+xcrun simctl launch --console-pty "$ID" app.pocketdesk.PocketDesk > out/app.log 2>&1 < /dev/null &
+sleep 10
 picture monitor
+finger 200 560 -70 60 # Slides across the trackpad, which also lights the phone up.
 phone_picture phone
-finger Start
+screencapture -x out/shots/check-mac.png
+picture slide
+finger 45 808 # Start
 picture start
 press 'keystroke "notes"'
-press 'key code 36' 5
+press 'key code 36' 6
 press 'keystroke "Typed on a keyboard"' 2
 picture typed
-finger Trackpad -70 60
-picture slide
-finger Trackpad
-picture tap
 monitor Disabled
 phone_picture unplugged
 monitor 3840
 picture 4k
+finger 200 560 60 40
+picture 4k-slide
+grep -E "^Monitor size|error" out/app.log | cut -c1-300 | head -30
 exit 0

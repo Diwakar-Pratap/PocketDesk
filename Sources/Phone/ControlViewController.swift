@@ -46,6 +46,7 @@ final class ControlViewController: UIViewController {
     private var lastTouch: TimeInterval = 0
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    override var prefersStatusBarHidden: Bool { shade.isDark }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var prefersPointerLocked: Bool { true }
     /// The first swipe from an edge belongs to the trackpad, not to iOS.
@@ -70,12 +71,14 @@ final class ControlViewController: UIViewController {
         pad.used = { [weak self] in
             guard let self else { return }
             if !self.keys.sticky.isEmpty { self.keys.sticky = [] }
-            // A web page may have taken over typing when it was clicked.
-            if !self.keys.isFirstResponder, self.presentedViewController == nil { self.keys.becomeFirstResponder() }
+            self.takeTyping()
             UIView.animate(withDuration: 0.4) { self.hint.alpha = 0 }
         }
         HardwareMouse.shared.mods = mods
-        HardwareMouse.shared.onPress = { [weak self] in self?.pad.drop() }
+        HardwareMouse.shared.onPress = { [weak self] in
+            self?.pad.drop()
+            self?.takeTyping()
+        }
         HardwareMouse.shared.onChange = { [weak self] in self?.refresh() }
         HardwareMouse.shared.start()
         DesktopView.shared.onKeyboardWanted = { [weak self] want in
@@ -103,7 +106,12 @@ final class ControlViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        keys.becomeFirstResponder()
+        takeTyping()
+    }
+
+    /// Something else on the phone, such as a file picker, may have had the keyboard last.
+    private func takeTyping() {
+        if !keys.isFirstResponder, presentedViewController == nil { keys.becomeFirstResponder() }
     }
 
     private func build() {
@@ -201,7 +209,9 @@ final class ControlViewController: UIViewController {
     private func updateShade() {
         let dark = Displays.shared.connected && Prefs.shared.dimPhone && CACurrentMediaTime() - lastTouch > 30
             && !keys.showsKeyboard && presentedViewController == nil
-        if shade.isDark != dark { shade.isDark = dark }
+        guard shade.isDark != dark else { return }
+        shade.isDark = dark
+        setNeedsStatusBarAppearanceUpdate()
     }
 
     private func setKeyboard(_ on: Bool) {

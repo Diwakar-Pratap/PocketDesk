@@ -38,6 +38,9 @@ import WebKit
 
 final class DeskWebView: WKWebView {
     weak var pane: WebPane?
+    // Typing always arrives through the phone. If a page took it over, taking it back would also clear the page's own focus.
+    override var canBecomeFirstResponder: Bool { false }
+    @discardableResult override func becomeFirstResponder() -> Bool { false }
 }
 
 final class WebBridge: NSObject, WKScriptMessageHandler {

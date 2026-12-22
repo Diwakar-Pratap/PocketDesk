@@ -79,6 +79,27 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
         w.isHidden = false
         window = w
         Displays.shared.attach(host)
+        NotificationCenter.default.addObserver(self, selector: #selector(modeChanged), name: UIScreen.modeDidChangeNotification, object: nil)
+    }
+
+    func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: UICoordinateSpace,
+                     interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation, traitCollection previousTraitCollection: UITraitCollection) {
+        fit("scene")
+    }
+
+    @objc private func modeChanged() { fit("mode") }
+
+    /// A monitor can start at a small size and switch to its real one a moment later. iOS leaves the window at the first size.
+    private func fit(_ why: String) {
+        guard let w = window, let s = w.windowScene else { return }
+        let full = s.screen.bounds
+        #if DEBUG
+        print("Monitor size (\(why)): window \(w.frame.size), scene \(s.coordinateSpace.bounds.size), screen \(full.size)")
+        #endif
+        guard w.frame != full else { return }
+        w.frame = full
+        w.layoutIfNeeded()
+        NotificationCenter.default.post(name: Displays.changed, object: nil)
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

@@ -224,7 +224,7 @@ final class WindowView: UIView, PointerTarget {
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard !isHidden, self.point(inside: point, with: event) else { return nil }
+        guard !isHidden, isUserInteractionEnabled, self.point(inside: point, with: event) else { return nil }
         if !edges(at: point).isEmpty { return self }
         return super.hitTest(point, with: event) ?? self
     }

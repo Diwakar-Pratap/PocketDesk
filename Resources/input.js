@@ -116,6 +116,13 @@
     mark('hover', now);
   }
 
+  // iPhones enlarge the text of wide columns so it can be read on a small screen, which spoils layouts made for a big one.
+  // Sites that decide this for themselves still win.
+  const plain = new CSSStyleSheet();
+  plain.replaceSync(':where(html){-webkit-text-size-adjust:100%}');
+  const adopt = (root, own, sheet) => { if (!own.includes(sheet)) root.adoptedStyleSheets = [...own, sheet]; };
+  adopt(document, document.adoptedStyleSheets || [], plain);
+
   // ---- :hover, :active and :focus
   // Only a real pointer and a focused view turn these on, so matching rules are copied to use attributes instead.
   // The copies live in a sheet of their own: adding rules to a site's sheets would break sites that count them.
@@ -187,7 +194,8 @@
         r.sheet = r.sheet || new CSSStyleSheet();
         r.sheet.replaceSync([...r.parts.values()].map((p) => p.css).join('\n'));
       }
-      if (r.sheet && !own.includes(r.sheet)) root.adoptedStyleSheets = [...own, r.sheet];
+      if (r.sheet) adopt(root, own, r.sheet);
+      if (root === document) adopt(root, root.adoptedStyleSheets, plain);
     }
   }
   const swap = (s) => s.replace(new RegExp(STATES.source, 'g'), '[data-pd-$1]');

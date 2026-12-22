@@ -1,8 +1,8 @@
-// Works the Mac's mouse, which is a finger for the simulated phone: mouse tap <x> <y>, mouse slide <x> <y> <dx> <dy>
+// Works the Mac's mouse, which is a finger for the simulated phone: mouse <x> <y> taps, mouse <x> <y> <dx> <dy> slides.
 import CoreGraphics
 import Foundation
 
-let n = CommandLine.arguments.dropFirst(2).compactMap(Double.init)
+let n = CommandLine.arguments.dropFirst().compactMap(Double.init)
 func post(_ type: CGEventType, _ x: Double, _ y: Double, wait: Double = 0.016) {
     CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)?.post(tap: .cghidEventTap)
     Thread.sleep(forTimeInterval: wait)

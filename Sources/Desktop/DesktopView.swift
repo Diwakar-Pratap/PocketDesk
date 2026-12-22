@@ -22,6 +22,7 @@ final class DesktopView: UIView {
     private var hovered: PointerTarget?
     private var captured: PointerTarget?
     private var pressedButton: PointerButton?
+    private var recheckQueued = false
     private var lastDown: (time: TimeInterval, at: CGPoint, button: PointerButton, count: Int) = (0, .zero, .left, 0)
     private weak var keyTarget: KeyTarget?
     private(set) var startMenu: StartMenu?
@@ -166,6 +167,17 @@ final class DesktopView: UIView {
     }
 
     func setCursor(_ kind: CursorKind, from t: PointerTarget) { if hovered === t { cursorView.kind = kind } }
+
+    /// What lies under the pointer can change while it rests, for example when a window closes.
+    private func recheckPointer() {
+        guard !recheckQueued else { return }
+        recheckQueued = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.recheckQueued = false
+            if self.captured == nil { self.movePointer(to: self.pointerLocation) }
+        }
+    }
 
     func button(_ b: PointerButton, down: Bool, mods: KeyMods = []) {
         if down {
@@ -353,6 +365,7 @@ final class DesktopView: UIView {
         windows.removeAll { $0 === w }
         if hovered?.isDescendant(of: w) == true { hovered = nil }
         if captured?.isDescendant(of: w) == true { captured = nil }
+        w.isUserInteractionEnabled = false
         UIView.animate(withDuration: 0.12, animations: {
             w.alpha = 0
             w.transform = CGAffineTransform(scaleX: 0.97, y: 0.97)
@@ -402,6 +415,7 @@ final class DesktopView: UIView {
     func stateChanged() {
         taskbar.isHidden = active?.isFullscreen == true && active?.isMinimized == false
         taskbar.rebuild()
+        recheckPointer()
         saveTimer?.invalidate()
         saveTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.saveSession() }
@@ -430,6 +444,7 @@ final class DesktopView: UIView {
         UIView.animate(withDuration: 0.16) { m.alpha = 1; m.transform = .identity }
         m.search.focus()
         taskbar.rebuild()
+        recheckPointer()
     }
 
     func closeStart() {
@@ -440,6 +455,7 @@ final class DesktopView: UIView {
         active?.content.takeFocus()
         if active == nil { setKeyTarget(nil) }
         taskbar.rebuild()
+        recheckPointer()
     }
 
     func toggleOverview() {
@@ -447,6 +463,8 @@ final class DesktopView: UIView {
             overview = nil
             hovered = nil
             o.removeFromSuperview()
+            windowLayer.alpha = 1
+            recheckPointer()
             return
         }
         closeStart()
@@ -454,7 +472,9 @@ final class DesktopView: UIView {
         insertSubview(o, belowSubview: overlay)
         overview = o
         o.alpha = 0
-        UIView.animate(withDuration: 0.15) { o.alpha = 1 }
+        // The real windows step aside, or they would show between their own pictures.
+        UIView.animate(withDuration: 0.15) { o.alpha = 1; self.windowLayer.alpha = 0 }
+        recheckPointer()
     }
 
     func showMenu(_ items: [DeskMenuItem], at p: CGPoint, minWidth: CGFloat = 0) {

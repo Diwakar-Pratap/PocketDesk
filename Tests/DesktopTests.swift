@@ -16,8 +16,9 @@ import WebKit
 
     func pause(_ s: Double) async throws { try await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
 
+    private let patience = Double(ProcessInfo.processInfo.environment["PATIENCE"] ?? "") ?? 1
+
     func until(_ what: String, _ seconds: Double = 8, _ test: () async throws -> Bool) async throws {
-        let patience = Double(ProcessInfo.processInfo.environment["PATIENCE"] ?? "") ?? 1
         let end = Date().addingTimeInterval(seconds * patience)
         while Date() < end {
             if try await test() { return }
@@ -73,8 +74,16 @@ import WebKit
         return pane.convert(CGPoint(x: n[0] * pane.bounds.width, y: n[1] * pane.bounds.height), to: desk)
     }
 
-    func settle(_ want: String, _ expr: String) async throws {
-        try await until("\(expr) to be \(want)", 5) { try await value(expr) == want }
+    func settle(_ want: String, _ expr: String, line: UInt = #line) async throws {
+        let end = Date().addingTimeInterval(5 * patience)
+        var got = ""
+        while Date() < end {
+            got = try await value(expr)
+            if got == want { return }
+            try await pause(0.05)
+        }
+        let focus = try await value("document.activeElement && document.activeElement.localName + '#' + document.activeElement.id")
+        XCTFail("\(expr) should become \"\(want)\" but stays \"\(got)\". Focus is on \(focus).", line: line)
     }
 
     func shot(_ name: String) async throws {
@@ -207,7 +216,8 @@ final class WebInputTests: DeskCase {
         let meta = viewport ? "<meta name='viewport' content='width=device-width'>" : ""
         pane.web.loadHTMLString("<!doctype html>\(meta)<style>body{margin:20px;font:16px sans-serif}</style><body>\(body)<script>window.log=[];window.loaded=1</script>",
                                 baseURL: URL(string: "https://pocketdesk.test/"))
-        try await until("the page to load") { try await js("window.loaded === 1") as? Bool == true }
+        // WebKit alone can take half a minute to start on GitHub's Macs.
+        try await until("the page to load", 25) { try await js("window.loaded === 1") as? Bool == true }
         try await pause(0.35)
     }
 
@@ -384,9 +394,18 @@ final class WebInputTests: DeskCase {
         click(try await at("#q"))
         try await settle("rgb(1, 2, 3)", "getComputedStyle(q).color")
         try await pause(0.5)
-        XCTAssertTrue(keys.isFirstResponder)
+        func holder(_ v: UIView) -> UIView? { v.isFirstResponder ? v : v.subviews.lazy.compactMap(holder).first }
+        XCTAssertTrue(keys.isFirstResponder, "typing went to \(desk.window.flatMap(holder).map { String(describing: Swift.type(of: $0)) } ?? "nothing")")
+        try await settle("INPUT", "document.activeElement.tagName")
         desk.open(id: "calculator")
         XCTAssertFalse(desk.isKeyTarget(pane))
+    }
+
+    func testTextKeepsTheSizeItWasGiven() async throws {
+        let text = String(repeating: "Phones enlarge text in wide columns. ", count: 12)
+        try await page("<p id=a style='width:840px'>\(text)</p><p id=b style='width:840px;-webkit-text-size-adjust:none'>\(text)</p>")
+        let height = try await value("b.offsetHeight")
+        try await check("a.offsetHeight", height)
     }
 
     func testFullscreenFillsTheMonitorAndEscapeLeaves() async throws {

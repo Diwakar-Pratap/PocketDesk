@@ -9,7 +9,8 @@
   const PD = 77777;
   const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pdInput;
   // frame: the frame a press began in, which gets everything until release. sub: the frame the last click went to.
-  const S = { hover: null, down: null, frame: null, sub: null, picking: null, capture: null, drag: null, buttons: 0, x: 0, y: 0, keyboard: false, quiet: false };
+  // lift: a draggable thing that was pressed. carry: the same, once it is being dragged.
+  const S = { lift: null, carry: null, hover: null, down: null, frame: null, sub: null, picking: null, capture: null, drag: null, buttons: 0, x: 0, y: 0, keyboard: false, quiet: false };
   const TEXT = new Set(['text', 'search', 'url', 'tel', 'email', 'password', 'number', '']);
   const PICK = new Set(['date', 'time', 'datetime-local', 'month', 'week', 'color']);
   const PRESS = new Set(['button', 'submit', 'reset', 'image', 'file']);
@@ -372,6 +373,40 @@
     return a === b ? [i, Math.min(i + 1, s.length)] : [a, b];
   }
 
+  // ---- dragging things a page has marked as draggable, which iOS only starts from a real touch
+  function tellDrag(el, type, x, y, e) {
+    return el.dispatchEvent(new DragEvent(type, { ...init(x, y, e, { buttons: type === 'drop' || type === 'dragend' ? 0 : 1 }), dataTransfer: S.carry.data }));
+  }
+  function lift(x, y, e) {
+    const { el, x: x0, y: y0 } = S.lift;
+    S.lift = null;
+    S.carry = { el, data: new DataTransfer(), over: null, accepted: false };
+    if (!tellDrag(el, 'dragstart', x0, y0, e)) { S.carry = null; return false; }
+    fireP(el, 'pointercancel', init(x, y, e, {}));
+    mark('active', []);
+    return true;
+  }
+  function carry(x, y, e) {
+    const c = S.carry, old = c.over, el = at(x, y);
+    tellDrag(c.el, 'drag', x, y, e);
+    if (el !== old) {
+      c.over = el;
+      if (el) tellDrag(el, 'dragenter', x, y, e);
+      if (old && old.isConnected) tellDrag(old, 'dragleave', x, y, e);
+    }
+    // A page accepts a drop by refusing the browser's own reaction to it.
+    c.accepted = !!el && !tellDrag(el, 'dragover', x, y, e);
+    return { cursor: 'move' };
+  }
+  function drop(x, y, e) {
+    const c = S.carry;
+    if (c.over && c.over.isConnected) tellDrag(c.over, c.accepted ? 'drop' : 'dragleave', x, y, e);
+    if (!c.accepted) c.data.dropEffect = 'none';
+    tellDrag(c.el, 'dragend', x, y, e);
+    S.carry = S.down = S.capture = null;
+    return { cursor: cursorFor(at(x, y)) };
+  }
+
   // ---- pointer
   function move(e) {
     const [x, y] = point(e);
@@ -380,6 +415,7 @@
       S.frame = null;
     }
     S.x = x; S.y = y;
+    if (S.carry || (S.lift && Math.hypot(x - S.lift.x, y - S.lift.y) > 5 && lift(x, y, e))) return carry(x, y, e);
     let el = at(x, y);
     if (S.buttons) {
       // While a button is down the page keeps getting the movement, even past its edge or over a frame.
@@ -407,7 +443,7 @@
   function down(e) {
     const [x, y] = point(e), el = at(x, y), b = e.b || 0;
     S.x = x; S.y = y;
-    S.frame = S.down = S.capture = S.drag = null;
+    S.frame = S.down = S.capture = S.drag = S.lift = S.carry = null;
     S.buttons = 0;
     S.keyboard = S.quiet = false;
     if (!el) return {};
@@ -447,7 +483,9 @@
       if (ed && getSelection().isCollapsed) caretTo(x, y);
       return { editable: editable(active()) };
     }
-    if (isField(el) && canSelect(el)) {
+    const grab = isField(el) ? null : closest(el, (n) => n.getAttribute('draggable') === 'true');
+    if (grab) S.lift = { el: grab, x, y };
+    else if (isField(el) && canSelect(el)) {
       const n = indexAt(el, x, y), k = e.n || 1;
       if (k >= 3) select(el, 0, el.value.length);
       else if (k === 2) select(el, ...wordAt(el.value, n));
@@ -483,6 +521,8 @@
     }
     const was = S.down, drag = S.drag, cap = S.capture && S.capture.isConnected ? S.capture : null, under = at(x, y);
     S.buttons = 0;
+    S.lift = null;
+    if (S.carry) return drop(x, y, e);
     S.down = S.drag = S.capture = null;
     mark('active', []);
     if (!was) return {};

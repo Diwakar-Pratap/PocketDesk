@@ -13,7 +13,8 @@
 <form id="f"><input id="fi" name="x"></form>
 <button id="kb">Key</button> <a id="ka" href="#there">Key link</a> <input type="checkbox" id="kc"> <input type="range" id="kr" value="50"> <details id="kd"><summary id="ks">More</summary>text</details>
 <button id="po" popovertarget="pp">Menu</button><div id="pp" popover>pop-up</div> <dialog id="dl"><button id="db">in dialog</button></dialog>
-<iframe id="same"></iframe><iframe id="other" allow="fullscreen"></iframe>
+<span id="card" draggable="true" style="padding:4px 12px;background:#cde">card</span> <span id="zone" style="padding:4px 40px;background:#dec">zone</span>
+<br><iframe id="same"></iframe><iframe id="other" allow="fullscreen"></iframe>
 <pre id="out">running</pre>
 <script src="/dev/native.js"></script><script src="/page.js"></script><script src="/input.js"></script>
 <script>
@@ -102,6 +103,18 @@ const tests = {
     ok('copy', (await key('c', 2)).copy, 'Hello');
     await drag(pos($('p'), .001), pos($('p'), .6)); ok('drag select', String(getSelection()).startsWith('Hello bra'), true);
     await click(b); ok('a click elsewhere clears it', String(getSelection()), '');
+  },
+  async dragging() {
+    const l = [], note = (x) => { if (l.at(-1) !== x) l.push(x); };
+    for (const n of ['dragstart', 'drag', 'dragend', 'click', 'pointercancel']) card.addEventListener(n, (x) => note(n));
+    for (const n of ['dragenter', 'dragover', 'dragleave', 'drop']) zone.addEventListener(n, (x) => note(n));
+    card.addEventListener('dragstart', (x) => { x.dataTransfer.effectAllowed = 'move'; x.dataTransfer.setData('text/plain', 'card 1'); });
+    const accept = (x) => x.preventDefault(); let got = '';
+    zone.addEventListener('drop', (x) => { x.preventDefault(); got = x.dataTransfer.getData('text/plain'); });
+    await drag(pos(card), pos(zone)); ok('drag without a taker', [...l.splice(0), got], ['dragstart', 'pointercancel', 'drag', 'dragenter', 'dragover', 'dragleave', 'dragend', '']);
+    zone.addEventListener('dragover', accept);
+    await drag(pos(card), pos(zone)); ok('drag and drop', [...l.splice(0), got], ['dragstart', 'pointercancel', 'drag', 'dragenter', 'dragover', 'drop', 'dragend', 'card 1']);
+    await click(card); ok('a draggable thing can still be clicked', l.splice(0), ['click']);
   },
   async moving() {
     await send({ t: 'scroll', ...pos(l), dx: 0, dy: 120 }); ok('list scroll', [l.scrollTop, scrollY], [120, 0]);

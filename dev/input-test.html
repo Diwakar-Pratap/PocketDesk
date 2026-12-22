@@ -32,6 +32,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ok = (name, got, want) => res.push(same(got, want) ? `ok   ${name}` : `FAIL ${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
 const watch = (el, types, note = (e) => e.type) => { const l = []; for (const t of types.split(' ')) el.addEventListener(t, (e) => l.push(note(e))); return l; };
 
+const chrome_ = /Chrome/.test(navigator.userAgent); // Sends no beforeinput for made-up typing. WebKit, which matters here, does.
+
 const tests = {
   async mouse() {
     const l = watch(b, 'pointerdown mousedown pointerup mouseup click dblclick');
@@ -65,8 +67,8 @@ const tests = {
     await key('End'); await key('Backspace'); ok('end, backspace', q.value, 'abcd-efghi');
     await key('a', 2); await type('x'); ok('select all, replace', q.value, 'x');
     await key('z', 2); ok('undo', q.value === 'x', false);
-    const l = watch(q, 'keydown keypress beforeinput input keyup', (e) => e.type + (e.type === 'keydown' ? e.keyCode + e.code : ''));
-    await type('a'); ok('key events', l, ['keydown65KeyA', 'keypress', ...(/Chrome/.test(navigator.userAgent) ? [] : ['beforeinput']), 'input', 'keyup']);
+    const l = watch(q, 'keydown keypress textInput beforeinput input keyup', (e) => e.type + (e.type === 'keydown' ? e.keyCode + e.code : ''));
+    await type('a'); ok('key events', l, ['keydown65KeyA', 'keypress', 'textInput', ...(chrome_ ? [] : ['beforeinput']), 'input', 'keyup']);
     await click(em); await type('a@b.co'); await key('Backspace'); ok('email field', em.value, 'a@b.c');
     await click(t); await type('one two'); await key('Enter'); await type('three'); ok('textarea', t.value, 'one two\nthree');
     await key('ArrowUp'); await type('!'); ok('arrow up', t.value, 'one t!wo\nthree');
@@ -75,6 +77,31 @@ const tests = {
     await click(e); await type('one'); await key('Enter'); await type('two'); ok('rich text', e.innerText.replace(/\n+/g, '\n').trim(), 'one\ntwo');
     let sent = 0; f.addEventListener('submit', (x) => { x.preventDefault(); sent++; }); await click(fi); await type('a'); await key('Enter'); ok('enter submits', sent, 1);
     await key('Tab', 1); ok('shift-tab goes back', document.activeElement === ln, true);
+  },
+  // Some editors change the text themselves, in one event or the other. Each letter has to reach them exactly once.
+  async editors() {
+    for (const type_ of chrome_ ? ['textInput'] : ['textInput', 'beforeinput']) for (const el of [e, t, q]) {
+      if ('value' in el) el.value = ''; else el.innerHTML = '';
+      let own = '';
+      const take = (x) => { x.preventDefault(); own += x.data; };
+      el.addEventListener(type_, take); await click(el); await type('ab c'); el.removeEventListener(type_, take);
+      ok(`an editor that uses ${type_} in ${el.localName}`, [own, el.value ?? el.innerText.trim()], ['ab c', '']);
+    }
+  },
+  // Pages believe they are on a Mac.
+  async shortcuts() {
+    q.value = 'one two three'; q.focus(); q.setSelectionRange(13, 13);
+    const l = watch(q, 'keydown', (x) => [x.shiftKey && 'shift', x.ctrlKey && 'ctrl', x.altKey && 'alt', x.metaKey && 'cmd', x.key].filter(Boolean).join('+'));
+    await key('b', 2); await key('b', 8); ok('Ctrl and Cmd are the same', l.splice(0), ['cmd+b', 'cmd+b']);
+    await key('ArrowLeft', 2); ok('Ctrl+Left goes back a word', [l.splice(0), q.selectionStart], [['alt+ArrowLeft'], 8]);
+    await key('ArrowLeft', 3); ok('Ctrl+Shift+Left selects one', [l.splice(0), q.value.slice(q.selectionStart, q.selectionEnd)], [['shift+alt+ArrowLeft'], 'two ']);
+    await key('Home', 2); ok('Ctrl+Home goes to the start', [l.splice(0), q.selectionStart, q.selectionEnd], [['cmd+ArrowUp'], 0, 0]);
+    await key('Delete', 2); ok('Ctrl+Delete removes a word', [l.splice(0), q.value], [['alt+Delete'], ' two three']);
+    const x = document.body.appendChild(document.createElement('div')); x.className = 'xterm'; x.innerHTML = '<textarea></textarea>'; x.firstChild.focus();
+    const lx = watch(x, 'keydown', (y) => `${y.ctrlKey} ${y.metaKey} ${y.key}`); await key('c', 2); ok('a terminal gets Ctrl itself', lx, ['true false c']); x.remove();
+    document.body.style.paddingBottom = '3000px'; document.activeElement.blur();
+    await key('End', 2); ok('Ctrl+End scrolls to the end', scrollY > 1000, true); await key('Home', 2); ok('Ctrl+Home scrolls back', scrollY, 0);
+    document.body.style.paddingBottom = '';
   },
   // WebKit also reacts to some made-up key events by itself, so each of these could happen twice.
   async once() {
@@ -118,6 +145,11 @@ const tests = {
   },
   async moving() {
     await send({ t: 'scroll', ...pos(l), dx: 0, dy: 120 }); ok('list scroll', [l.scrollTop, scrollY], [120, 0]);
+    for (const type_ of ['wheel', 'mousewheel']) {
+      let by = 0; const take = (x) => { x.preventDefault(); by += x.deltaY; };
+      k.addEventListener(type_, take); await send({ t: 'scroll', ...pos(k), dx: 0, dy: 60 }); k.removeEventListener(type_, take);
+      ok(`a page that uses ${type_} itself`, [by, scrollY], [60, 0]);
+    }
     await send({ t: 'move', ...pos(n, .5, .3) }); await sleep(50); ok('hover style', getComputedStyle(m).display, 'block');
     await send({ t: 'move', ...pos(b) }); ok('hover ends', getComputedStyle(m).display, 'none');
     await send({ t: 'down', ...pos(a1) }); ok('pressed style in a media rule', getComputedStyle(a1).color, 'rgb(4, 5, 6)'); await send({ t: 'up', ...pos(a1) }); ok('pressed style ends', a1.hasAttribute('data-pd-active'), false);

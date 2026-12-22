@@ -74,9 +74,18 @@
     return { frame: code, nx: next.nx, ny: next.ny };
   }
 
+  // Sites take this for a Mac, where shortcuts use Cmd and Alt goes by words. Ctrl is turned into those, so PC habits work too.
+  // A terminal is the exception: there Ctrl has a meaning of its own.
+  function asMac(e, el) {
+    const m = e.m || 0;
+    if (!(m & 2) || (m & 8) || closest(el, (n) => n.classList.contains('xterm'))) return { ...e, m };
+    if (/^(ArrowLeft|ArrowRight|Backspace|Delete)$/.test(e.key)) return { ...e, m: (m & ~2) | 4 };
+    return { ...e, key: { Home: 'ArrowUp', End: 'ArrowDown' }[e.key] || e.key, m: (m & ~2) | 8 };
+  }
+
   // ---- mouse events
   function init(x, y, e, extra) {
-    const m = e.m || 0;
+    const m = asMac(e).m;
     return {
       bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, screenX: x, screenY: y,
       shiftKey: !!(m & 1), ctrlKey: !!(m & 2), altKey: !!(m & 4), metaKey: !!(m & 8), button: 0, buttons: S.buttons, detail: 0, ...extra,
@@ -615,8 +624,9 @@
   function scroll(e) {
     const [x, y] = point(e), el = at(x, y);
     if (isFrame(el)) return relay(el, e, x, y);
-    const w = new WheelEvent('wheel', { ...init(x, y, e, {}), deltaX: e.dx, deltaY: e.dy, deltaMode: 0 });
-    if (el && !el.dispatchEvent(w)) return {};
+    // Safari offers a real scroll under its old name too. Google Maps, for one, listens only for that.
+    const w = { ...init(x, y, e, {}), deltaX: e.dx, deltaY: e.dy, wheelDeltaX: -3 * e.dx, wheelDeltaY: -3 * e.dy, deltaMode: 0 };
+    if (el && !['wheel', 'mousewheel'].every((type) => el.dispatchEvent(new WheelEvent(type, w)))) return {};
     let dx = e.dx, dy = e.dy;
     for (let n = el; n && (dx || dy); n = up(n)) {
       if (n === document.body || n === document.documentElement) break;
@@ -645,6 +655,18 @@
   function insert(text) {
     const el = active();
     if (!editable(el)) return false;
+    if (window.TextEvent) {
+      // Real typing sends this event first. Some editors do their work in it and break if the text just changes.
+      // If the page lets it pass, WebKit puts the text in by itself.
+      const t = document.createEvent('TextEvent');
+      t.initTextEvent('textInput', true, true, window, text);
+      let done = false;
+      const saw = () => { done = true; };
+      for (const n of ['beforeinput', 'input']) window.addEventListener(n, saw, true);
+      const go = el.dispatchEvent(t);
+      for (const n of ['beforeinput', 'input']) window.removeEventListener(n, saw, true);
+      if (!go || done) return true;
+    }
     if (document.execCommand('insertText', false, text)) return true;
     if (!isField(el)) return false;
     // Email and number fields refuse the command above.
@@ -666,7 +688,7 @@
     document.execCommand(forward ? 'forwardDelete' : 'delete');
   }
   function arrow(k, m) {
-    const el = active(), ext = !!(m & 1), word = !!(m & 4) || !!(m & 2), far = !!(m & 8);
+    const el = active(), ext = !!(m & 1), word = !!(m & 4), far = !!(m & 8);
     if (isField(el) && canSelect(el)) {
       const v = el.value, back = el.selectionDirection === 'backward', a = back ? el.selectionEnd : el.selectionStart;
       let p = back ? el.selectionStart : el.selectionEnd;
@@ -721,6 +743,7 @@
     if (isFrame(el)) return relay(el, e);
     if (!el) return {};
     S.keyboard = true;
+    e = asMac(e, el);
     const i = keyInit(e), k = e.key, cmd = i.ctrlKey || i.metaKey;
     const go = el.dispatchEvent(new KeyboardEvent('keydown', i));
     let out = {};
@@ -741,6 +764,7 @@
       else if (c === 'u' && el.isContentEditable) document.execCommand('underline');
       else if (k === 'Backspace' || k === 'Delete') erase(k === 'Delete', true);
       else if (k === 'Enter' && isField(el)) submit(el);
+      else if (/^Arrow(Up|Down)$/.test(k) && !editable(el)) page(k === 'ArrowUp' ? 'Home' : 'End');
       else if (/^(Arrow|Home|End)/.test(k)) arrow(k, e.m);
       else out.unused = true;
     } else if (go) {

@@ -67,6 +67,8 @@ finger() {
   "$TMPDIR/mouse" $(( x + side + $1 )) $(( y + h - side - tall + $2 )) $3 $4
   sleep 2
 }
+# After half a minute without a touch the phone is dark, and the next touch would only light it up.
+light() { finger 200 560 4 4; }
 press() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-1}"; }
 picture() { xcrun simctl io "$ID" screenshot --display=external "out/shots/$name-$1.png" 2>/dev/null || echo "Monitor: no external screen for $1"; }
 phone_picture() { xcrun simctl io "$ID" screenshot "out/shots/$name-$1.png" 2>/dev/null; }
@@ -86,34 +88,40 @@ wide=$(( $(sips -g pixelWidth "out/shots/$name-phone.png" | awk '/pixelWidth/ {p
 tall=$(( $(sips -g pixelHeight "out/shots/$name-phone.png" | awk '/pixelHeight/ {print $2}') / 3 ))
 echo "Monitor: the phone's screen is $wide × $tall"
 low=$(( tall - 66 )) # The row of buttons
-finger 200 560 -70 60 # Slides across the trackpad, which also lights the phone up.
+finger 200 560 -70 60 # Slides across the trackpad.
 phone_picture phone
-screencapture -x "out/shots/$name-mac.png"
 picture slide
-finger 200 560 4 4 # After half a minute without a touch the phone is dark, and the next touch would only light it up.
+light
 finger 45 $low # Start
 picture start
-screencapture -x "out/shots/$name-mac-start.png"
+screencapture -x "out/shots/$name-mac.png"
 press 'keystroke "notes"'
-press 'key code 36' 6
-press 'keystroke "Typed on a keyboard"' 2
+press 'key code 36' 40 # The web engine's very first start takes half a minute on these Macs.
+press 'keystroke "Typed on a keyboard"' 3
 picture typed
-choose I/O Keyboard "Connect Hardware Keyboard" # Takes the keyboard away, so the phone has to show its own.
-finger $(( wide - 45 )) $low # Keyboard
-phone_picture keyboard
-picture keyboard-monitor
-choose I/O Keyboard "Connect Hardware Keyboard"
+light
 choose Device "Rotate Left"
 phone_picture landscape
 choose Device "Rotate Right"
+choose I/O Keyboard "Connect Hardware Keyboard" # Takes the keyboard away, so the phone has to show its own.
+light
+finger $(( wide - 45 )) $low # Keyboard
+phone_picture keyboard
+choose Device "Rotate Left"
+phone_picture landscape-keyboard
+choose Device "Rotate Right"
+choose I/O Keyboard "Connect Hardware Keyboard"
 monitor Disabled
 phone_picture unplugged
 monitor 3840
 picture 4k
-finger 200 560 60 40
+light
 finger 45 $low
 picture 4k-start
 phone_picture 4k-phone
+for size in "1920.0, 1080.0" "3840.0, 2160.0"; do
+  grep -q "^Monitor size: window ($size)" "$log" && echo "Monitor: the desktop filled $size" || echo "Monitor: WRONG, the desktop never filled $size"
+done
 grep -E "^Monitor|error" "$log" | cut -c1-300 | head -40
 monitor Disabled
 xcrun simctl terminate "$ID" app.pocketdesk.PocketDesk 2>/dev/null

@@ -42,6 +42,9 @@ final class ControlViewController: UIViewController {
     private var previewHeight: NSLayoutConstraint!
     private var previewWide: NSLayoutConstraint!
     private var displayRegistration: AnyObject?
+    /// The constraints for each of the two layouts. See arrange().
+    private var roomy: [NSLayoutConstraint] = [], tight: [NSLayoutConstraint] = []
+    private var isTight = false
     private let shade = Shade()
     private var lastTouch: TimeInterval = 0
 
@@ -49,6 +52,10 @@ final class ControlViewController: UIViewController {
     override var prefersStatusBarHidden: Bool { shade.isDark }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var prefersPointerLocked: Bool { true }
+    /// Sideways, the small desktop shown without a monitor would leave no room for the trackpad.
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        UIDevice.current.userInterfaceIdiom == .pad ? .all : Displays.shared.connected ? .allButUpsideDown : .portrait
+    }
     /// The first swipe from an edge belongs to the trackpad, not to iOS.
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 
@@ -179,10 +186,8 @@ final class ControlViewController: UIViewController {
             preview.heightAnchor.constraint(lessThanOrEqualTo: g.heightAnchor, multiplier: 0.52),
             preview.widthAnchor.constraint(equalTo: preview.heightAnchor, multiplier: 16.0 / 9).with(.init(950)),
             preview.widthAnchor.constraint(equalTo: g.widthAnchor, constant: -20).with(.init(800)),
-            pad.topAnchor.constraint(equalTo: preview.bottomAnchor, constant: 10),
             pad.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 10),
             pad.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -10),
-            pad.bottomAnchor.constraint(equalTo: bar.topAnchor, constant: -10),
             hint.centerXAnchor.constraint(equalTo: pad.centerXAnchor), hint.centerYAnchor.constraint(equalTo: pad.centerYAnchor),
             hint.widthAnchor.constraint(lessThanOrEqualTo: pad.widthAnchor, constant: -24),
             bar.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 10),
@@ -191,6 +196,30 @@ final class ControlViewController: UIViewController {
             barBottom,
             bar.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -8),
         ])
+        roomy = [pad.topAnchor.constraint(equalTo: preview.bottomAnchor, constant: 10), pad.bottomAnchor.constraint(equalTo: bar.topAnchor, constant: -10)]
+        tight = [pad.topAnchor.constraint(equalTo: g.topAnchor, constant: 10),
+                 pad.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -8)]
+        NSLayoutConstraint.activate(roomy)
+    }
+
+    /// Sideways with the keyboard up, there is only room for the trackpad.
+    private func arrange(height: CGFloat) {
+        let want = keys.showsKeyboard && height < 500
+        guard want != isTight else { return }
+        isTight = want
+        NSLayoutConstraint.deactivate(want ? roomy : tight)
+        NSLayoutConstraint.activate(want ? tight : roomy)
+        for v in [dot, status, detail, bar] as [UIView] { v.isHidden = want }
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate { _ in self.arrange(height: size.height) }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        hint.isHidden = pad.bounds.height < 90
     }
 
     private func tool(_ symbol: String, _ name: String, _ action: @escaping () -> Void) -> UIButton {
@@ -221,6 +250,7 @@ final class ControlViewController: UIViewController {
 
     private func setKeyboard(_ on: Bool) {
         keys.showsKeyboard = on
+        arrange(height: view.bounds.height)
         updateShade()
         keyboardButton?.configuration?.baseBackgroundColor = on ? Theme.accent : UIColor(white: 0.16, alpha: 1)
     }
@@ -231,6 +261,7 @@ final class ControlViewController: UIViewController {
         preview.isHidden = on
         previewHeight.isActive = on
         if !on { preview.take() }
+        setNeedsUpdateOfSupportedInterfaceOrientations()
         wake()
         refresh()
     }

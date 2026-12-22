@@ -93,7 +93,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     private let host = DesktopHostView()
     private var timer: Timer?
-    private var asked: UIScreenMode?
+    private var asked = CGSize.zero, tries = 0
     #if DEBUG
     private var said = ""
     #endif
@@ -102,7 +102,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let s = scene as? UIWindowScene else { return }
         // TVs often crop the edges, which would hide the taskbar.
         s.screen.overscanCompensation = .scale
-        useOwnSize(of: s.screen)
+        useBestSize(of: s.screen)
         let w = UIWindow(windowScene: s)
         let c = UIViewController()
         c.view = host
@@ -117,10 +117,14 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.fit() } }
     }
 
-    /// iOS starts a monitor at a common size, not at its best one.
-    private func useOwnSize(of screen: UIScreen) {
-        guard let best = screen.preferredMode, best != asked, best.size != screen.currentMode?.size else { return }
-        asked = best
+    /// iOS starts a monitor at a common size, not at its best one, and may even call a small fallback size its preferred one.
+    private func useBestSize(of screen: UIScreen) {
+        var mode = screen.preferredMode
+        if (mode?.size.height ?? 0) < 720 { mode = screen.availableModes.max { $0.size.height < $1.size.height } }
+        guard let best = mode, best.size != screen.currentMode?.size else { return }
+        if asked != best.size { asked = best.size; tries = 0 }
+        guard tries < 3 else { return }
+        tries += 1
         screen.currentMode = best
     }
 
@@ -133,7 +137,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
             + "preferred \(screen.preferredMode?.size ?? .zero), all \(sizes)"
         if now != said { said = now; print("Monitor size: \(now)") }
         #endif
-        useOwnSize(of: screen)
+        useBestSize(of: screen)
         let full = screen.bounds
         guard w.frame != full else { return }
         w.frame = full

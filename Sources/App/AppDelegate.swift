@@ -22,18 +22,31 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 @MainActor final class Displays {
     static let shared = Displays()
     static let changed = Notification.Name("PocketDesk.displaysChanged")
-    private weak var host: DesktopHostView?
-    var connected: Bool { host != nil }
+    /// Connected monitors. The last one shows the desktop.
+    private var monitors: [(host: DesktopHostView, screen: UIScreen)] = []
+    var connected: Bool { !monitors.isEmpty }
+    /// Withdraws the app's own request for a monitor.
+    var stopAsking: () -> Void = {}
 
-    func attach(_ h: DesktopHostView) {
-        host = h
-        h.take()
-        NotificationCenter.default.post(name: Displays.changed, object: nil)
+    func attach(_ h: DesktopHostView, _ screen: UIScreen) {
+        let twice = monitors.contains { $0.screen === screen }
+        monitors.append((h, screen))
+        show()
+        // iOS 27 wants apps to ask for the monitor, but still hands it to those built with an older Xcode without being asked.
+        // Should both happen, one monitor has two screens, and the one that was asked for goes.
+        if twice { stopAsking() }
     }
 
     func detach(_ h: DesktopHostView) {
-        guard host === h else { return }
-        host = nil
+        monitors.removeAll { $0.host === h }
+        show()
+    }
+
+    private func show() {
+        monitors.last?.host.take()
+        #if DEBUG
+        print("Monitor screens: \(monitors.count)")
+        #endif
         NotificationCenter.default.post(name: Displays.changed, object: nil)
     }
 }
@@ -89,6 +102,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let s = scene as? UIWindowScene else { return }
         // TVs often crop the edges, which would hide the taskbar.
         s.screen.overscanCompensation = .scale
+        useOwnSize(of: s.screen)
         let w = UIWindow(windowScene: s)
         let c = UIViewController()
         c.view = host
@@ -97,13 +111,20 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Shown without becoming the key window: typing has to stay with the phone.
         w.isHidden = false
         window = w
-        Displays.shared.attach(host)
+        Displays.shared.attach(host, s.screen)
         fit()
         // iOS doesn't reliably say when a monitor changes its size, so this looks.
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.fit() } }
     }
 
-    /// A monitor can start at a small size. This asks for the monitor's own size, and follows whatever it ends up at.
+    /// iOS starts a monitor at a common size, not at its best one.
+    private func useOwnSize(of screen: UIScreen) {
+        guard let best = screen.preferredMode, best != asked, best.size != screen.currentMode?.size else { return }
+        asked = best
+        screen.currentMode = best
+    }
+
+    /// Follows whatever size the monitor ends up at.
     private func fit() {
         guard let w = window, let screen = w.windowScene?.screen else { return }
         #if DEBUG
@@ -112,10 +133,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
             + "preferred \(screen.preferredMode?.size ?? .zero), all \(sizes)"
         if now != said { said = now; print("Monitor size: \(now)") }
         #endif
-        if let best = screen.preferredMode, best != asked, best.size != screen.currentMode?.size {
-            asked = best
-            screen.currentMode = best
-        }
+        useOwnSize(of: screen)
         let full = screen.bounds
         guard w.frame != full else { return }
         w.frame = full

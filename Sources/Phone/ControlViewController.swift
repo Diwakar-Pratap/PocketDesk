@@ -92,7 +92,7 @@ final class ControlViewController: UIViewController {
         DesktopView.shared.restoreSession()
     }
 
-    /// From iOS 27 the monitor is only handed over to apps that ask for it like this. Earlier versions use Info.plist.
+    /// From iOS 27 an app has to ask for the monitor like this. Earlier versions use Info.plist.
     /// Both calls are public. They are made by name so that Xcode 26, which doesn't know them, can build the app too.
     private func registerMonitor() {
         let make = NSSelectorFromString("externalNonInteractiveSceneAccessoryWithConfiguration:")
@@ -102,6 +102,11 @@ final class ControlViewController: UIViewController {
         c.delegateClass = MonitorSceneDelegate.self
         guard let accessory = type.perform(make, with: c)?.takeUnretainedValue() else { return }
         displayRegistration = perform(register, with: accessory)?.takeUnretainedValue()
+        Displays.shared.stopAsking = { [weak self] in
+            guard let self, let r = self.displayRegistration else { return }
+            self.displayRegistration = nil
+            _ = self.perform(NSSelectorFromString("unregisterSceneAccessory:"), with: r)
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {

@@ -9,6 +9,24 @@ permissions:
   contents: write
 
 jobs:
+  # iOS 27 treats apps built with Xcode 26, like the released one, differently from those built with Xcode 27. So both are tried.
+  older:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash .github/setup.sh
+      - name: Build for a simulated iPhone
+        run: |
+          set -o pipefail
+          xcodebuild build -project PocketDesk.xcodeproj -scheme PocketDesk -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= 2>&1 | grep --line-buffered -E "error:|BUILD"
+          ditto -c -k --keepParent DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app older.zip
+      - uses: actions/upload-artifact@v5
+        with:
+          name: older
+          path: older.zip
+
   ios27:
     runs-on: xcode-27
     timeout-minutes: 45
@@ -17,6 +35,18 @@ jobs:
       - run: bash .github/setup.sh
       - name: Try it on a simulated iPhone
         run: bash .github/test.sh "iPhone 18 Pro" monitor tests web sites
+      - uses: actions/download-artifact@v5
+        if: always()
+        continue-on-error: true
+        with:
+          name: older
+      - name: Try the app built with Xcode 26
+        if: always()
+        run: |
+          [ -f older.zip ] || { echo "There is no app built with Xcode 26."; exit 0; }
+          ditto -x -k older.zip older
+          mkdir -p out
+          bash .github/monitor-check.sh "iPhone 18 Pro" older/PocketDesk.app older 2>&1 | tee -a out/full.log
       - name: Publish results
         if: always()
         run: bash .github/publish-results.sh ci-ios27 "${{ github.token }}"

@@ -199,6 +199,26 @@ final class WindowTests: DeskCase {
         }
     }
 
+    /// iOS 27 can hand over one monitor twice: on its own, and because the app asked.
+    func testAMonitorOfferedTwiceShowsOneDesktop() async throws {
+        let displays = Displays.shared, asking = displays.stopAsking
+        let first = DesktopHostView(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080)), second = DesktopHostView(frame: first.frame)
+        var stopped = 0
+        displays.stopAsking = { stopped += 1 }
+        defer { displays.stopAsking = asking }
+        displays.attach(first, .main)
+        XCTAssertTrue(desk.superview === first)
+        XCTAssertEqual(stopped, 0)
+        displays.attach(second, .main)
+        XCTAssertEqual(stopped, 1)
+        displays.detach(second)
+        XCTAssertTrue(desk.superview === first, "The desktop has to move to the screen that stays")
+        XCTAssertTrue(displays.connected)
+        displays.detach(first)
+        XCTAssertFalse(displays.connected)
+        try await until("the desktop on the phone") { desk.bounds.size == CGSize(width: 1600, height: 900) }
+    }
+
     func testDialogGetsTheKeyboardAndGivesItBack() async throws {
         desk.open(id: "browser")
         try await pause(0.2)

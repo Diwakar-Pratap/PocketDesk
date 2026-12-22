@@ -10,9 +10,18 @@ import WebKit
         continueAfterFailure = false
         desk.reset()
         Prefs.shared.dark = true
+        if !DeskCase.warm {
+            DeskCase.warm = true
+            pane = (desk.open(id: "notes")?.content as? BuiltinContent)?.pane
+            try await until("the web engine", 60) { (try? await value("document.readyState")) == "complete" }
+            desk.reset()
+        }
         try await pause(0.05)
     }
     override func tearDown() async throws { desk.reset() }
+
+    /// Starting the web engine for the first time can take a slow Mac over a minute, which says nothing about the app.
+    private static var warm = false
 
     func pause(_ s: Double) async throws { try await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
 

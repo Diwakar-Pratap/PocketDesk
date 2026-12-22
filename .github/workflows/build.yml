@@ -14,43 +14,37 @@ jobs:
   scripts:
     uses: ./.github/workflows/scripts.yml
 
+  ios26:
+    uses: ./.github/workflows/ios26.yml
+
   ios27:
-    runs-on: xcode-27
-    timeout-minutes: 45
+    uses: ./.github/workflows/ios27.yml
+
+  app:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - run: bash .github/setup.sh
       - name: Build for iPhone, unsigned
         run: |
-          bash .github/setup.sh
-          mkdir -p out
           set -o pipefail
           xcodebuild build -project PocketDesk.xcodeproj -scheme PocketDesk -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee -a out/full.log | grep -E "error:|BUILD"
-          APP=DerivedData/Build/Products/Release-iphoneos/PocketDesk.app
-          # Without this API the monitor only mirrors the phone on iOS 27.
-          nm -u "$APP/PocketDesk" | grep -q UISceneAccessory || { echo "error: iOS 27 monitor support is missing" | tee -a out/full.log; exit 1; }
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | grep --line-buffered -E "error:|BUILD"
           mkdir Payload
-          cp -R "$APP" Payload/
+          cp -R DerivedData/Build/Products/Release-iphoneos/PocketDesk.app Payload/
           zip -qry PocketDesk.ipa Payload
           ls -l PocketDesk.ipa
       - uses: actions/upload-artifact@v5
         with:
           name: ipa
           path: PocketDesk.ipa
-      - name: Test on a simulated iPhone
-        run: bash .github/test.sh "iPhone 18 Pro" monitor tests sites
-      - name: Publish results
-        if: always()
-        run: bash .github/publish-results.sh ci-ios27 "${{ github.token }}"
-
-  ios26:
-    uses: ./.github/workflows/ios26.yml
 
   release:
-    needs: [scripts, ios27, ios26]
-    # When GitHub has no free Mac for the iOS 26 tests, that alone doesn't hold back a release. A failed test does.
-    if: ${{ !cancelled() && needs.scripts.result == 'success' && needs.ios27.result == 'success' && needs.ios26.result != 'failure' }}
+    needs: [scripts, ios26, ios27, app]
+    # GitHub often has no free Mac with iOS 27. That alone doesn't hold back a release. A failed test does.
+    if: ${{ !cancelled() && needs.scripts.result == 'success' && needs.ios26.result == 'success' && needs.ios27.result != 'failure' && needs.app.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5

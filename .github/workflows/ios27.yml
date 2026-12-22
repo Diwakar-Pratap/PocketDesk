@@ -1,0 +1,22 @@
+# Tests on a simulated iPhone with iOS 27. GitHub has few Macs for this and gives up after 15 minutes without a free one.
+# Part of every build. Push a branch named try/ios27 to run it alone.
+name: iOS 27
+on:
+  workflow_call:
+  push:
+    branches: ['try/ios27']
+permissions:
+  contents: write
+
+jobs:
+  ios27:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash .github/setup.sh
+      - name: Try it on a simulated iPhone
+        run: bash .github/test.sh "iPhone 18 Pro" monitor tests sites
+      - name: Publish results
+        if: always()
+        run: bash .github/publish-results.sh ci-ios27 "${{ github.token }}"

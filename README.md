@@ -1,3 +1,75 @@
 # PocketDesk
 
-A desktop for your iPhone when it is plugged into a monitor. (Work in progress.)
+Plug an iPhone into a monitor and get a desktop: windows, a taskbar, a Start menu and a mouse pointer. The phone becomes the trackpad and keyboard. It is the same idea as Samsung DeX, as far as iOS allows.
+
+![The PocketDesk desktop](docs/desktop.png)
+
+## What it can and can't do
+
+**It can't run your other iPhone apps in windows.** Apple doesn't let one app show another, so no app can. PocketDesk uses websites and its own built-in apps instead.
+
+What you get on the monitor:
+
+- Windows you can move, resize, minimise and snap to the sides or corners, plus an all-windows view and Alt+Tab
+- A browser with tabs that loads desktop versions of sites
+- Web apps in their own windows: YouTube, Gmail, Google Docs, WhatsApp, Microsoft 365 and more. Any website can be added.
+- Files, Notes, Text Editor, Calculator and Settings
+- Your phone as trackpad and keyboard, or a Bluetooth or USB keyboard and mouse
+
+Limits that come from iOS:
+
+- PocketDesk must stay open on the phone. If you switch apps or lock the phone, the monitor goes back to mirroring it.
+- Protected video, such as Netflix, may refuse to play.
+- Some sites only accept real touches or clicks and may ignore parts of PocketDesk's input. Complex editors are the most likely.
+- Choosing a file to upload to a website needs iOS 18.4 or later. You pick the file on the phone.
+
+## What you need
+
+- iOS 17 or later
+- An iPhone that sends video over USB-C: iPhone 15 or later, except the 16e, 17e and Air. Those can use Screen Mirroring to an Apple TV or AirPlay TV.
+- A USB-C monitor, or a USB-C to HDMI or DisplayPort adapter or hub. A hub with power keeps the phone charged.
+
+## Install it from Windows
+
+You need [Sideloadly](https://sideloadly.io) and the versions of iTunes and iCloud from Apple's website, not the Microsoft Store. Sideloadly's page links to them.
+
+1. Download `PocketDesk.ipa` from this repository's **Releases** page.
+2. Connect the iPhone to the PC with a cable and tap **Trust** on the phone.
+3. Open Sideloadly, drop in the `.ipa`, enter your Apple Account and press **Start**.
+4. On the iPhone, go to **Settings > General > VPN & Device Management**, tap your account and tap **Trust**.
+5. Turn on **Settings > Privacy & Security > Developer Mode** if iOS asks for it. The phone restarts.
+
+With a free Apple Account the app stops opening after 7 days until it is installed again. Sideloadly can renew it automatically. A paid developer account makes that a year.
+
+## Use it
+
+Open PocketDesk, then plug in the monitor. Without a monitor you get a small live desktop on the phone to try it.
+
+| On the phone | Does |
+| --- | --- |
+| Slide one finger | Moves the pointer |
+| Tap / two-finger tap | Click / right-click |
+| Hold, then slide | Drags |
+| Slide two fingers | Scrolls |
+| Swipe three fingers up / down | All windows / show the desktop |
+| Swipe three fingers left or right | Switches window |
+
+Keyboard shortcuts are listed in PocketDesk's Settings. For a Bluetooth or USB mouse, turn on **Settings > Accessibility > Touch > AssistiveTouch**.
+
+## Privacy
+
+There is no account, server or tracking. Notes, files and settings stay on the phone. Websites work as they would in any browser.
+
+## Build it
+
+Every push to `main` is tested and built by [GitHub Actions](.github/workflows/build.yml), so no Mac is needed. On a Mac with Xcode 27: `brew install xcodegen && xcodegen && open PocketDesk.xcodeproj`.
+
+`python dev/preview.py` shows the built-in apps in a normal browser, and checks the page-input script at `/input-test`.
+
+| Folder | Contents |
+| --- | --- |
+| `Sources/Desktop` | Desktop, windows, taskbar, pointer |
+| `Sources/Web` | Browser, web apps, and the link to the built-in apps |
+| `Sources/Phone` | Trackpad, keyboard, mouse, file pickers |
+| `Resources/input.js` | Recreates mouse and keyboard input inside web pages |
+| `Resources/apps` | The built-in apps |

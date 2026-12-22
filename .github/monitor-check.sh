@@ -20,7 +20,7 @@ expect() {
     if grep -qF "$1" "$log"; then echo "Monitor: $2"; return; fi
     sleep 1
   done
-  echo "Monitor: WRONG, not true: $2"; result=1
+  echo "Monitor: WRONG, not true: $2"; grep "^Monitor" "$log" | cut -c1-300 | tail -6; result=1
 }
 
 start_app() {
@@ -32,7 +32,10 @@ start_app() {
 
 # Connects a monitor, or takes it away: monitor <width>x<height>, monitor off
 monitor() {
-  if [ "$1" = off ]; then xcrun simctl io "$ID" screenConfig --display=external power off; sleep 3; return; fi
+  # A simulated screen starts out powered, and iOS only notices a change.
+  xcrun simctl io "$ID" screenConfig --display=external power off
+  sleep 3
+  [ "$1" = off ] && return
   : > "$log"
   xcrun simctl io "$ID" screenConfig --display=external geometry "$1"
   xcrun simctl io "$ID" screenConfig --display=external power on
@@ -132,4 +135,6 @@ phone_picture 4k-phone
 grep -E "^Monitor|error" "$log" | cut -c1-300 | head -40
 monitor off
 xcrun simctl terminate "$ID" app.pocketdesk.PocketDesk 2>/dev/null
+sleep 2
+phone_picture home # Shows the app's icon.
 exit $result

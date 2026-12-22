@@ -32,6 +32,7 @@ jobs:
           xcodebuild build -project PocketDesk.xcodeproj -scheme PocketDesk -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | grep --line-buffered -E "error:|BUILD"
+          plutil -extract CFBundleIcons raw DerivedData/Build/Products/Release-iphoneos/PocketDesk.app/Info.plist
           mkdir Payload
           cp -R DerivedData/Build/Products/Release-iphoneos/PocketDesk.app Payload/
           zip -qry PocketDesk.ipa Payload

@@ -38,13 +38,11 @@ class DeskButton: UIView, PointerTarget {
     }
 
     func paint() {
-        let on = filled || isOn
         backgroundColor = filled ? (pressing ? Theme.accent.mixed(.black, 0.2) : hovering ? Theme.accent.mixed(.white, 0.12) : Theme.accent)
             : pressing ? Theme.press : hovering ? (hoverColor ?? Theme.hover) : isOn ? Theme.hover : .clear
         let fg: UIColor = filled || (hovering && hoverColor != nil) ? .white : Theme.text
         label.textColor = fg
         icon.tintColor = fg
-        _ = on
     }
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
@@ -100,7 +98,7 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
     var onSubmit: ((String) -> Void)?
     var onCancel: (() -> Void)?
     var onOtherKey: ((KeyStroke) -> Bool)?
-    private(set) var focused = false
+    private(set) var hasKeys = false
 
     private let clip = UIView()
     private let label = UILabel()
@@ -140,7 +138,7 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
     func focus() { DesktopView.shared.setKeyTarget(self) }
 
     func focusChanged(_ on: Bool) {
-        focused = on
+        hasKeys = on
         if on, selectAllOnFocus { selectAll() }
         if !on { anchor = caret }
         caretView.layer.removeAllAnimations()
@@ -161,7 +159,7 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
 
     private func refresh() {
         backgroundColor = Theme.field
-        layer.borderColor = (focused ? Theme.accent : Theme.line).cgColor
+        layer.borderColor = (hasKeys ? Theme.accent : Theme.line).cgColor
         let empty = text.isEmpty
         label.text = empty ? placeholder : shown
         label.textColor = empty ? Theme.subtext : Theme.text
@@ -174,18 +172,18 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
         super.layoutSubviews()
         clip.frame = bounds.insetBy(dx: px(10), dy: 0)
         let x = width(caret), w = clip.bounds.width, total = width(text.count)
-        if !focused { scrollX = 0 } else {
+        if !hasKeys { scrollX = 0 } else {
             if x - scrollX > w - 2 { scrollX = x - w + 2 }
             if x < scrollX { scrollX = x }
             scrollX = max(0, min(scrollX, max(0, total + 2 - w)))
         }
         let lw = max(ceil(label.sizeThatFits(CGSize(width: 1e5, height: 100)).width), 1)
-        label.lineBreakMode = focused ? .byClipping : .byTruncatingTail
-        label.frame = CGRect(x: -scrollX, y: 0, width: focused ? lw : min(lw, w), height: bounds.height)
+        label.lineBreakMode = hasKeys ? .byClipping : .byTruncatingTail
+        label.frame = CGRect(x: -scrollX, y: 0, width: hasKeys ? lw : min(lw, w), height: bounds.height)
         let h = px(18)
         caretView.frame = CGRect(x: x - scrollX, y: (bounds.height - h) / 2, width: max(1.5, px(1.5)), height: h)
-        caretView.isHidden = !focused || !selection.isEmpty
-        highlight.isHidden = !focused || selection.isEmpty
+        caretView.isHidden = !hasKeys || !selection.isEmpty
+        highlight.isHidden = !hasKeys || selection.isEmpty
         let a = width(selection.lowerBound)
         highlight.frame = CGRect(x: a - scrollX, y: (bounds.height - h) / 2, width: width(selection.upperBound) - a, height: h)
     }
@@ -204,14 +202,14 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
         let p = e.local(in: self)
         switch e.phase {
         case .down where e.button == .left:
-            let was = focused
+            let was = hasKeys
             focus()
             if !was && selectAllOnFocus { return }
             if e.clicks >= 2 { selectAll(); return }
             caret = index(at: p.x)
             if !e.mods.contains(.shift) { anchor = caret }
             refresh()
-        case .move where e.pressed && focused:
+        case .move where e.pressed && hasKeys:
             caret = index(at: p.x)
             refresh()
         case .up where e.button == .right:

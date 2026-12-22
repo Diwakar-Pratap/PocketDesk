@@ -85,7 +85,6 @@ final class BrowserContent: UIView, WindowContent, WebPaneOwner {
     private var back: DeskButton!
     private var forward: DeskButton!
     private var reload: DeskButton!
-    private var plus: DeskButton!
     private var more: DeskButton!
 
     var titleAccessory: UIView? { strip }
@@ -166,7 +165,7 @@ final class BrowserContent: UIView, WindowContent, WebPaneOwner {
         forward.isEnabled = tab?.pane.web.canGoForward ?? false
         reload.setSymbol(tab?.pane.web.isLoading == true ? "xmark" : "arrow.clockwise", 14)
         reload.setNeedsLayout()
-        if !address.focused { showAddress() }
+        if !address.hasKeys { showAddress() }
         newTab.isHidden = tab?.blank != true
         layoutProgress()
         host?.titleChanged()
@@ -234,7 +233,7 @@ final class BrowserContent: UIView, WindowContent, WebPaneOwner {
 
     func takeFocus() {
         guard let t = tab, host != nil, DesktopView.shared.active === host else { return }
-        if t.blank { address.focus() } else if !address.focused { DesktopView.shared.setKeyTarget(t.pane) }
+        if t.blank { address.focus() } else if !address.hasKeys { DesktopView.shared.setKeyTarget(t.pane) }
     }
 
     func handleKey(_ k: KeyStroke) -> Bool { shortcut(k) || (tab?.pane.handleKey(k) ?? false) }

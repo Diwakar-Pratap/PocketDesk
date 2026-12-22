@@ -11,39 +11,39 @@ concurrency:
 
 jobs:
   test:
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: "26", runner: macos-26, phone: iPhone 17 Pro }
+          - { ios: "27", runner: xcode-27, phone: iPhone 18 Pro }
+    name: test-ios${{ matrix.ios }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Generate the Xcode project
         run: |
           node Tests/calc.test.js
           brew install --quiet xcodegen
           xcodegen
-      - name: Test on an iPhone simulator
+      - name: Test on a simulated iPhone
         env:
           TEST_RUNNER_SHOTS_DIR: ${{ github.workspace }}/out/shots
         run: |
           mkdir -p out
-          swift --version 2>&1 | head -1
           set -o pipefail
-          xcodebuild test -project PocketDesk.xcodeproj -scheme PocketDesk -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+          xcodebuild test -project PocketDesk.xcodeproj -scheme PocketDesk -destination 'platform=iOS Simulator,name=${{ matrix.phone }}' \
             -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/full.log | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error"
       - name: Publish results
         if: always()
-        run: |
-          grep -E "error:|Test Case.*(passed|failed)|Executed|SUCCEEDED|FAILED|PocketDesk input error|Fatal|crash" out/full.log | sort -u -s -k1,1000 > out/summary.txt || true
-          tail -150 out/full.log > out/tail.txt || true
-          rm -f out/full.log
-          cd out && git init -q -b ci-test && git add -A
-          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results for ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-test
+        run: bash .github/publish-results.sh ci-test-ios${{ matrix.ios }} "${{ github.token }}"
 
   ipa:
     runs-on: xcode-27
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build for iPhone, unsigned
         run: |
           brew install --quiet xcodegen
@@ -53,11 +53,17 @@ jobs:
           xcodebuild build -project PocketDesk.xcodeproj -scheme PocketDesk -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee out/full.log | grep -E "error:|BUILD"
+          APP=DerivedData/Build/Products/Release-iphoneos/PocketDesk.app
+          # Without this API the monitor only mirrors the phone on iOS 27, which no simulator test would notice.
+          nm -u "$APP/PocketDesk" | grep -q UISceneAccessory || { echo "error: iOS 27 monitor support is missing" | tee -a out/full.log; exit 1; }
           mkdir Payload
-          cp -R DerivedData/Build/Products/Release-iphoneos/PocketDesk.app Payload/
+          cp -R "$APP" Payload/
           zip -qry PocketDesk.ipa Payload
           ls -l PocketDesk.ipa
-      - uses: actions/upload-artifact@v4
+      - name: Publish results
+        if: failure()
+        run: bash .github/publish-results.sh ci-ipa "${{ github.token }}"
+      - uses: actions/upload-artifact@v5
         with:
           name: ipa
           path: PocketDesk.ipa
@@ -66,7 +72,7 @@ jobs:
     needs: [test, ipa]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: ipa
       - name: Publish the app file

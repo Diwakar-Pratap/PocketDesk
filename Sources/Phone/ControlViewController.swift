@@ -88,11 +88,13 @@ final class ControlViewController: UIViewController {
 
     /// From iOS 27 the monitor is only handed over to apps that ask for it like this. Earlier versions use Info.plist.
     private func registerMonitor() {
+        #if !SDK26 // Set in project.yml: Xcode 26 doesn't know this API, so builds made with it can't reach the monitor on iOS 27.
         if #available(iOS 27.0, *) {
             let c = UISceneConfiguration()
             c.delegateClass = MonitorSceneDelegate.self
             displayRegistration = registerSceneAccessory(UISceneAccessory.externalNonInteractive(sceneConfiguration: c))
         }
+        #endif
     }
 
     override func viewDidAppear(_ animated: Bool) {

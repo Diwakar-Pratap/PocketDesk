@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: bash .github/setup.sh
       - name: Try it on a simulated iPhone
+        timeout-minutes: 30
         run: bash .github/test.sh "iPhone 18 Pro" monitor tests web sites
       - uses: actions/download-artifact@v5
         if: always()
@@ -42,6 +43,7 @@ jobs:
           name: older
       - name: Try the app built with Xcode 26
         if: always()
+        timeout-minutes: 12
         run: |
           [ -f older.zip ] || { echo "There is no app built with Xcode 26."; exit 0; }
           ditto -x -k older.zip older

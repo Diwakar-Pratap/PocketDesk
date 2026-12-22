@@ -1,0 +1,26 @@
+# Tests on simulated iPhones with iOS 26. Uses Intel Macs, which are also free and far less busy than the Apple silicon ones.
+# Part of every build; push a branch named try/... to run it alone.
+name: iOS 26
+on:
+  workflow_call:
+  push:
+    branches: ['try/**']
+permissions:
+  contents: write
+
+jobs:
+  ios26:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, sites, monitor]
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash .github/setup.sh
+      - name: Try it on a simulated iPhone
+        run: bash .github/test.sh "iPhone 17 Pro" ${{ matrix.part }}
+      - name: Publish results
+        if: always()
+        run: bash .github/publish-results.sh "ci-ios26-${{ matrix.part }}" "${{ github.token }}"

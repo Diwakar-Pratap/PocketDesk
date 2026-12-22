@@ -64,7 +64,7 @@ There is no account, server or tracking. Notes, files and settings stay on the p
 
 Every push to `main` is tested and built by [GitHub Actions](.github/workflows/build.yml), so no Mac is needed. On a Mac with Xcode 27: `brew install xcodegen && xcodegen && open PocketDesk.xcodeproj`.
 
-`python dev/preview.py` shows the built-in apps in a normal browser, and checks the page-input script at `/input-test`.
+`python dev/preview.py` shows the built-in apps in a normal browser at `http://localhost:8799`. `/dev/input-test.html` on the same address checks the script that types and clicks inside web pages.
 
 | Folder | Contents |
 | --- | --- |
@@ -72,4 +72,5 @@ Every push to `main` is tested and built by [GitHub Actions](.github/workflows/b
 | `Sources/Web` | Browser, web apps, and the link to the built-in apps |
 | `Sources/Phone` | Trackpad, keyboard, mouse, file pickers |
 | `Resources/input.js` | Recreates mouse and keyboard input inside web pages |
+| `Resources/page.js` | Stands in for browser features that need a real touch, such as full screen |
 | `Resources/apps` | The built-in apps |

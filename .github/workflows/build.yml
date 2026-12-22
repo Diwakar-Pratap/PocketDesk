@@ -21,8 +21,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Build for iPhone, unsigned
         run: |
-          brew install --quiet xcodegen
-          xcodegen
+          bash .github/setup.sh
           mkdir -p out
           set -o pipefail
           xcodebuild build -project PocketDesk.xcodeproj -scheme PocketDesk -configuration Release -sdk iphoneos \
@@ -40,32 +39,13 @@ jobs:
           name: ipa
           path: PocketDesk.ipa
       - name: Test on a simulated iPhone
-        run: bash .github/test.sh "iPhone 18 Pro"
-      - name: Connect a simulated monitor
-        if: always()
-        timeout-minutes: 6
-        run: bash .github/monitor-check.sh "iPhone 18 Pro" 2>&1 | tee -a out/full.log
+        run: bash .github/test.sh "iPhone 18 Pro" monitor tests sites
       - name: Publish results
         if: always()
         run: bash .github/publish-results.sh ci-ios27 "${{ github.token }}"
 
   ios26:
-    runs-on: macos-26-intel # Also free, and far less busy than the Apple silicon ones.
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-      - name: Test on a simulated iPhone
-        run: |
-          brew install --quiet xcodegen
-          xcodegen
-          bash .github/test.sh "iPhone 17 Pro"
-      - name: Connect a simulated monitor
-        if: always()
-        timeout-minutes: 6
-        run: bash .github/monitor-check.sh "iPhone 17 Pro" 2>&1 | tee -a out/full.log
-      - name: Publish results
-        if: always()
-        run: bash .github/publish-results.sh ci-ios26 "${{ github.token }}"
+    uses: ./.github/workflows/ios26.yml
 
   release:
     needs: [scripts, ios27, ios26]

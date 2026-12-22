@@ -1,8 +1,27 @@
 #!/bin/bash
-# Runs every test on a simulated iPhone: test.sh <phone name>
+# Tests the app on a simulated iPhone: test.sh <phone name> <part>...
+# Parts: tests (everything with a right answer), sites (tries real websites and never fails), monitor (plugs in a simulated monitor).
 set -o pipefail
+phone=$1; shift
 mkdir -p out/shots
-# GitHub's Macs can be slow, so the tests wait up to three times as long for things to happen.
-TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test -project PocketDesk.xcodeproj -scheme PocketDesk -destination "platform=iOS Simulator,name=$1" \
-  -derivedDataPath DerivedData -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 180 CODE_SIGNING_ALLOWED=NO 2>&1 | tee -a out/full.log |
-  grep -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:"
+common=(-project PocketDesk.xcodeproj -scheme PocketDesk -destination "platform=iOS Simulator,name=$phone" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO)
+result=0
+
+run() {
+  # GitHub's Macs can be slow, so the tests wait up to three times as long for things to happen.
+  TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test "${common[@]}" "$@" \
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 60 -maximum-test-execution-time-allowance 180 2>&1 | tee -a out/full.log |
+    grep -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:"
+}
+
+for part in "$@"; do
+  case $part in
+    tests) run -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
+    sites) run -only-testing:PocketDeskTests/SiteTests || true ;;
+    monitor)
+      if xcodebuild build "${common[@]}" 2>&1 | tee -a out/full.log | grep -E "error:|BUILD"; then
+        bash .github/monitor-check.sh "$phone" 2>&1 | tee -a out/full.log
+      else result=1; fi ;;
+  esac
+done
+exit $result

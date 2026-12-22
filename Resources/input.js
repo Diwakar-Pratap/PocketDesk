@@ -500,7 +500,12 @@
     if (b === 2) return context(common, x, y, i);
     const link = closest(common, (n) => n.localName === 'a' && n.href);
     if (b === 1) {
-      const ok = fireM(common, 'auxclick', i);
+      // The app opens the tab, so WebKit must not follow the link as well. Runs after the page's own listeners.
+      let ok = true;
+      const last = (ev) => { ok = !ev.defaultPrevented; ev.preventDefault(); };
+      window.addEventListener('auxclick', last);
+      fireM(common, 'auxclick', i);
+      window.removeEventListener('auxclick', last);
       return ok && link && /^https?:/.test(link.href) ? { openNew: link.href } : {};
     }
     const box = closest(common, (n) => n.localName === 'select');

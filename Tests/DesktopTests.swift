@@ -192,6 +192,11 @@ final class WebInputTests: DeskCase {
 
     private func value(_ s: String) async throws -> String { try await js("String(\(s))") as? String ?? "nil" }
 
+    private func check(_ expr: String, _ want: String, _ why: String = "", line: UInt = #line) async throws {
+        let got = try await value(expr)
+        XCTAssertEqual(got, want, why, line: line)
+    }
+
     private func at(_ selector: String, _ fx: Double = 0.5, _ fy: Double = 0.5) async throws -> CGPoint {
         let s = try await value("(()=>{const r=document.querySelector('\(selector)').getBoundingClientRect(),v=visualViewport;return [(r.left+r.width*\(fx)-v.offsetLeft)/v.width,(r.top+r.height*\(fy)-v.offsetTop)/v.height].join()})()")
         let n = s.split(separator: ",").compactMap { Double($0) }
@@ -300,9 +305,9 @@ final class WebInputTests: DeskCase {
         try await page("<iframe id=f sandbox='allow-scripts' srcdoc=\"<button onclick='parent.postMessage(1,&quot;*&quot;)'>pay</button>\"></iframe>")
         _ = try await js("addEventListener('message', () => log.push('hit')); document.querySelector('#f').contentWindow.postMessage({ __pd: 'guess', t: 'down', nx: 0.1, ny: 0.1 }, '*'); 1")
         try await pause(0.5)
-        XCTAssertEqual(try await value("log.length"), "0")
-        XCTAssertEqual(try await value("typeof window.__pd"), "undefined", "pages must not see the input script")
-        XCTAssertEqual(try await value("!!(window.webkit.messageHandlers.desk || window.webkit.messageHandlers.pdInput)"), "false")
+        try await check("log.length", "0")
+        try await check("typeof window.__pd", "undefined", "pages must not see the input script")
+        try await check("!!(window.webkit.messageHandlers.desk || window.webkit.messageHandlers.pdInput)", "false")
     }
 
     func testDropdown() async throws {
@@ -327,7 +332,7 @@ final class WebInputTests: DeskCase {
         desk.movePointer(to: try await at("#l"))
         for _ in 0..<5 { desk.scroll(CGVector(dx: 0, dy: 40)); try await pause(0.03) }
         try await until("the list to scroll") { Double(try await value("l.scrollTop")) ?? 0 > 150 }
-        XCTAssertEqual(try await value("scrollY"), "0")
+        try await check("scrollY", "0")
         desk.movePointer(to: pane.convert(CGPoint(x: 300, y: 500), to: desk))
         for _ in 0..<5 { desk.scroll(CGVector(dx: 0, dy: 60)); try await pause(0.03) }
         try await until("the page to scroll") { Double(try await value("scrollY")) ?? 0 > 200 }

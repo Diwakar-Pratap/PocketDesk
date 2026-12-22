@@ -1,7 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>input.js checks</title>
 <style>body{margin:20px;font:16px sans-serif} #m{display:none} #n:hover #m{display:block} #q:focus{outline:3px solid rgb(9,8,7)}
 @media (min-width: 1px){ #a1:active{color:rgb(4,5,6)} } iframe{width:340px;height:250px;border:3px solid;margin:0 8px 0 0}</style>
-<pre id="out">running</pre>
 <button id="b">Button</button> <button id="a1">Hold</button> <input id="q" style="font:20px monospace;width:300px;padding:4px" value="abcdefghij"> <input id="em" type="email">
 <textarea id="t" rows="4" cols="40"></textarea>
 <select id="s"><option>red<option>green<option>blue</select> <input id="r" type="range" value="0" style="width:300px"> <input type="checkbox" id="c">
@@ -12,7 +11,10 @@
 <div id="l" style="height:100px;width:300px;overflow:auto;border:1px solid"><div style="height:900px">list</div></div>
 <div id="k" style="width:300px;height:20px;background:#ccc"></div> <a id="ln" href="https://example.org/x">link</a>
 <form id="f"><input id="fi" name="x"></form>
+<button id="kb">Key</button> <a id="ka" href="#there">Key link</a> <input type="checkbox" id="kc"> <input type="range" id="kr" value="50"> <details id="kd"><summary id="ks">More</summary>text</details>
+<button id="po" popovertarget="pp">Menu</button><div id="pp" popover>pop-up</div> <dialog id="dl"><button id="db">in dialog</button></dialog>
 <iframe id="same"></iframe><iframe id="other" allow="fullscreen"></iframe>
+<pre id="out">running</pre>
 <script src="/dev/native.js"></script><script src="/page.js"></script><script src="/input.js"></script>
 <script>
 const log = [], res = [], $ = (i) => document.getElementById(i);
@@ -72,6 +74,23 @@ const tests = {
     await click(e); await type('one'); await key('Enter'); await type('two'); ok('rich text', e.innerText.replace(/\n+/g, '\n').trim(), 'one\ntwo');
     let sent = 0; f.addEventListener('submit', (x) => { x.preventDefault(); sent++; }); await click(fi); await type('a'); await key('Enter'); ok('enter submits', sent, 1);
     await key('Tab', 1); ok('shift-tab goes back', document.activeElement === ln, true);
+  },
+  // WebKit also reacts to some made-up key events by itself, so each of these could happen twice.
+  async once() {
+    const count = (el, type) => { const l = watch(el, type); return () => l.splice(0).length; };
+    const button = count(kb, 'click'), link = count(ka, 'click'), box = count(kc, 'change'), slider = count(kr, 'input'), more = () => kd.open, list = count(s, 'change');
+    kb.focus(); await key('Enter'); ok('Enter presses a button once', button(), 1); await key(' '); ok('Space presses a button once', button(), 1);
+    ka.focus(); await key('Enter'); ok('Enter follows a link once', link(), 1);
+    kc.focus(); await key(' '); ok('Space ticks a box once', [box(), kc.checked], [1, true]);
+    kr.focus(); await key('ArrowRight'); ok('an arrow moves a slider one step', [slider(), kr.value], [1, '51']);
+    ks.focus(); await key('Enter'); ok('Enter opens details', more(), true); await key(' '); ok('Space closes them', more(), false);
+    s.selectedIndex = 0; s.focus(); await key('ArrowDown'); ok('an arrow moves a list one step', [list(), s.selectedIndex], [1, 1]);
+    const shown = () => pp.matches(':popover-open');
+    await click(po); ok('a button opens a pop-up', shown(), true); await click(po); ok('and closes it', shown(), false);
+    await click(po); await click(b); ok('a click outside closes a pop-up', shown(), false);
+    await click(po); await key('Escape'); ok('Escape closes a pop-up', shown(), false);
+    dl.showModal(); const r1 = await key('Escape'); ok('Escape closes a dialog', [dl.open, r1.unused], [false, undefined]);
+    ok('Escape is free otherwise', (await key('Escape')).unused, true);
   },
   async choosing() {
     const l = watch(s, 'input change');

@@ -12,6 +12,7 @@
   const S = { hover: null, down: null, frame: null, sub: null, picking: null, capture: null, drag: null, buttons: 0, x: 0, y: 0, keyboard: false, quiet: false };
   const TEXT = new Set(['text', 'search', 'url', 'tel', 'email', 'password', 'number', '']);
   const PICK = new Set(['date', 'time', 'datetime-local', 'month', 'week', 'color']);
+  const PRESS = new Set(['button', 'submit', 'reset', 'image', 'file']);
   const secret = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(36)).join('');
   const ID = secret(); // Lets the app tell frames apart.
 
@@ -508,6 +509,8 @@
       window.removeEventListener('auxclick', last);
       return ok && link && /^https?:/.test(link.href) ? { openNew: link.href } : {};
     }
+    // A click outside a pop-up closes it, except on the button that opened it, which does that itself.
+    for (const p of popovers().reverse()) if (!path.includes(p) && !path.some((n) => n.popoverTargetElement === p)) p.hidePopover();
     const box = closest(common, (n) => n.localName === 'select');
     if (box && !box.disabled) return choose(box);
     if (common.localName === 'input' && PICK.has(common.type) && !common.disabled && !common.readOnly) {
@@ -656,6 +659,15 @@
     if (b) { if (!b.disabled) b.click(); } else if ([...f.elements].filter(isField).length === 1) f.requestSubmit();
   }
 
+  // Browsers close these by themselves, but only for real input.
+  const popovers = () => [...document.querySelectorAll('[popover]')].filter((n) => n.popover === 'auto' && n.matches(':popover-open'));
+  function dismiss() {
+    const p = popovers().pop(), d = [...document.querySelectorAll('dialog[open]')].filter((n) => n.matches(':modal')).pop();
+    if (p) p.hidePopover();
+    else if (d && d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close();
+    return !!(p || d);
+  }
+
   function key(e) {
     const el = active() || document.body;
     if (isFrame(el)) return relay(el, e);
@@ -684,14 +696,15 @@
       else if (/^(Arrow|Home|End)/.test(k)) arrow(k, e.m);
       else out.unused = true;
     } else if (go) {
-      const typed = e.text || (k === 'Enter' ? '\r' : '');
-      const press = !typed || el.dispatchEvent(new KeyboardEvent('keypress', { ...i, charCode: typed.charCodeAt(0), keyCode: typed.charCodeAt(0), which: typed.charCodeAt(0) }));
+      const typed = e.text || (k === 'Enter' ? '\r' : ''), n = typed.charCodeAt(0);
+      // Without a charCode for Enter, WebKit doesn't also submit the form or press the button by itself.
+      const press = !typed || el.dispatchEvent(new KeyboardEvent('keypress', { ...i, charCode: k === 'Enter' ? 0 : n, keyCode: n, which: n }));
       if (!press) { /* the page handled it */ }
       else if (k === 'Enter') {
         if (el.localName === 'textarea') insert('\n');
         else if (el.isContentEditable) document.execCommand(i.shiftKey ? 'insertLineBreak' : 'insertParagraph');
-        else if (el.localName === 'input' && !['button', 'submit', 'reset', 'checkbox', 'radio', 'file'].includes(el.type)) { el.dispatchEvent(new Event('change', { bubbles: true })); submit(el); }
-        else if (el.click && el !== document.body) el.click();
+        else if (el.matches('a[href],area[href],button,summary') || (el.localName === 'input' && PRESS.has(el.type))) el.click();
+        else if (el.localName === 'input') { if (isField(el)) el.dispatchEvent(new Event('change', { bubbles: true })); submit(el); }
       } else if (k === 'Backspace' || k === 'Delete') { if (editable(el)) erase(k === 'Delete', !!(e.m & 4)); else out.unused = true; }
       else if (k === 'Tab') tab(i.shiftKey);
       else if (/^(Arrow|Home$|End$|Page)/.test(k)) {
@@ -702,10 +715,10 @@
       } else if (e.text) {
         if (editable(el)) insert(e.text);
         else if (e.text === ' ') {
-          if (el.matches && el.matches('button,input,summary,[role="button"]')) el.click();
+          if (el.matches('button,summary') || (el.localName === 'input' && (PRESS.has(el.type) || el.type === 'checkbox' || el.type === 'radio'))) el.click();
           else if (el.localName !== 'select') page(i.shiftKey ? 'PageUp' : 'PageDown');
         }
-      } else if (k === 'Escape') out.unused = true;
+      } else if (k === 'Escape' && !dismiss()) out.unused = true;
     }
     (el.isConnected ? el : document.body).dispatchEvent(new KeyboardEvent('keyup', i));
     out.editable = editable(active());

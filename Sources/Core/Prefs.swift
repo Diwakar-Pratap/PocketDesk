@@ -37,6 +37,7 @@ final class Prefs {
     @Stored("pointerSpeed") var pointerSpeed: Double = 1.0
     @Stored("naturalScroll") var naturalScroll: Bool = true
     @Stored("haptics") var haptics: Bool = true
+    @Stored("dimPhone") var dimPhone: Bool = true
     @Stored("clock24") var clock24: Bool = false
     @Stored("searchEngine") var searchEngine: String = "google"
     @Stored("restoreSession") var restoreSession: Bool = true
@@ -51,6 +52,7 @@ final class Prefs {
         "pointerSpeed": { ($0 as? NSNumber).map { min(max($0.doubleValue, 0.3), 3.0) } },
         "naturalScroll": { $0 as? Bool },
         "haptics": { $0 as? Bool },
+        "dimPhone": { $0 as? Bool },
         "clock24": { $0 as? Bool },
         "searchEngine": { v in (v as? String).flatMap { Prefs.searchEngines[$0] == nil ? nil : $0 } },
         "restoreSession": { $0 as? Bool },
@@ -64,7 +66,7 @@ final class Prefs {
 
     func snapshot() -> [String: Any] {
         ["uiScale": uiScale, "dark": dark, "accent": accent, "wallpaper": wallpaper,
-         "pointerSpeed": pointerSpeed, "naturalScroll": naturalScroll, "haptics": haptics,
+         "pointerSpeed": pointerSpeed, "naturalScroll": naturalScroll, "haptics": haptics, "dimPhone": dimPhone,
          "clock24": clock24, "searchEngine": searchEngine, "restoreSession": restoreSession]
     }
 

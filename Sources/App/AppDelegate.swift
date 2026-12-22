@@ -38,13 +38,23 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
+private final class PhoneWindow: UIWindow {
+    var onTouch: () -> Void = {}
+
+    override func sendEvent(_ event: UIEvent) {
+        super.sendEvent(event)
+        if event.type == .touches, !HardwareMouse.shared.isClicking { onTouch() }
+    }
+}
+
 final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let s = scene as? UIWindowScene else { return }
-        let w = UIWindow(windowScene: s)
-        w.rootViewController = ControlViewController()
+        let w = PhoneWindow(windowScene: s), c = ControlViewController()
+        w.onTouch = { [weak c] in c?.wake() }
+        w.rootViewController = c
         w.makeKeyAndVisible()
         window = w
     }

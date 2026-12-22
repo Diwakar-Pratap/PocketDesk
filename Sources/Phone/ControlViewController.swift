@@ -42,6 +42,8 @@ final class ControlViewController: UIViewController {
     private var previewHeight: NSLayoutConstraint!
     private var previewWide: NSLayoutConstraint!
     private var displayRegistration: AnyObject?
+    private let shade = Shade()
+    private var lastTouch: TimeInterval = 0
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
     override var prefersHomeIndicatorAutoHidden: Bool { true }
@@ -81,6 +83,7 @@ final class ControlViewController: UIViewController {
             self?.setKeyboard(want && GCKeyboard.coalesced == nil)
         }
         NotificationCenter.default.addObserver(self, selector: #selector(displaysChanged), name: Displays.changed, object: nil)
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.updateShade() } }
         registerMonitor()
         displaysChanged()
         DesktopView.shared.restoreSession()
@@ -136,6 +139,10 @@ final class ControlViewController: UIViewController {
             v.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(v)
         }
+        shade.pad = pad
+        shade.frame = view.bounds
+        shade.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(shade)
         let g = view.safeAreaLayoutGuide
         previewHeight = preview.heightAnchor.constraint(equalToConstant: 0)
         previewWide = preview.heightAnchor.constraint(equalTo: preview.widthAnchor, multiplier: 9.0 / 16)
@@ -183,8 +190,22 @@ final class ControlViewController: UIViewController {
         return b
     }
 
+    /// Any touch lights the phone up again.
+    func wake() {
+        lastTouch = CACurrentMediaTime()
+        updateShade()
+    }
+
+    /// The phone can't lock while a monitor is connected, so it goes dark when it isn't touched. That saves its battery and screen.
+    private func updateShade() {
+        let dark = Displays.shared.connected && Prefs.shared.dimPhone && CACurrentMediaTime() - lastTouch > 30
+            && !keys.showsKeyboard && presentedViewController == nil
+        if shade.isDark != dark { shade.isDark = dark }
+    }
+
     private func setKeyboard(_ on: Bool) {
         keys.showsKeyboard = on
+        updateShade()
         keyboardButton?.configuration?.baseBackgroundColor = on ? Theme.accent : UIColor(white: 0.16, alpha: 1)
     }
 
@@ -194,6 +215,7 @@ final class ControlViewController: UIViewController {
         preview.isHidden = on
         previewHeight.isActive = on
         if !on { preview.take() }
+        wake()
         refresh()
     }
 
@@ -208,6 +230,26 @@ final class ControlViewController: UIViewController {
         let extra = gear.isEmpty ? "" : " Using your \(gear.joined(separator: " and "))."
         detail.text = on ? "\(Int(b.width)) × \(Int(b.height)). Keep PocketDesk open on this phone.\(extra)"
             : "Plug in a USB-C display, or use Screen Mirroring to a TV. You can try the desktop here first.\(extra)"
+    }
+}
+
+/// Black over the whole phone. The trackpad keeps working underneath; a touch anywhere else only wakes the phone.
+private final class Shade: UIView {
+    weak var pad: UIView?
+    var isDark = false {
+        didSet { UIView.animate(withDuration: isDark ? 1.2 : 0.15, delay: 0, options: [.allowUserInteraction, .beginFromCurrentState]) { self.alpha = self.isDark ? 1 : 0 } }
+    }
+
+    init() {
+        super.init(frame: .zero)
+        backgroundColor = .black
+        alpha = 0
+        isAccessibilityElement = false
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        isDark && !(pad.map { $0.bounds.contains(convert(point, to: $0)) } ?? false)
     }
 }
 

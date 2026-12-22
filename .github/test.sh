@@ -10,6 +10,13 @@ common=(-project PocketDesk.xcodeproj -scheme PocketDesk -destination "platform=
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
 result=0
 
+# A Mac that has only just started may not know its simulated iPhones yet.
+for i in {1..30}; do
+  xcrun simctl list devices available 2>/dev/null | grep -qF "$phone (" && break
+  echo "Waiting for the simulated $phone"
+  sleep 10
+done
+
 run() {
   # GitHub's Macs can be slow, so the tests wait up to three times as long for things to happen.
   TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test "${common[@]}" "$@" \

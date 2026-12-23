@@ -124,6 +124,7 @@ final class BrowserContent: UIView, WindowContent, WebPaneOwner {
         }
         more = DeskButton(symbol: "ellipsis", size: 14) { [weak self] in self?.menu() }
         for v in [back!, forward!, reload!, address, more!, progress] as [UIView] { toolbar.addSubview(v) }
+        address.refresh()
         progress.backgroundColor = Theme.accent
         strip.restyle()
         tabs.forEach { $0.pane.restyle() }

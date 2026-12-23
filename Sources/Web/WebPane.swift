@@ -104,10 +104,6 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.showsHorizontalScrollIndicator = false
         web.allowsLinkPreview = false
-        // Phones lay a page out at the width it asks for, or 980 points, and then magnify it. Computers ignore that and use the
-        // window's width. There is no public way to choose this; if iOS drops this one, pages only look bigger.
-        let viewport = NSSelectorFromString("_overrideViewportWithArguments:")
-        if web.responds(to: viewport) { web.perform(viewport, with: ["width": "device-width", "initial-scale": "1"]) }
         #if DEBUG
         web.isInspectable = true
         #endif
@@ -125,8 +121,16 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
     }
     required init?(coder: NSCoder) { fatalError() }
 
+    /// How much larger than normal the page is shown.
+    private var magnification: CGFloat { min(max(Theme.scale * zoom, 0.25), 5) }
+
     func restyle() {
-        web.pageZoom = Theme.scale * zoom
+        // Phones lay a page out at the width it asks for, or 980 points, and then magnify it. Computers ignore that and use the
+        // window's width. There is no public way to choose this; if iOS drops this one, pages only look bigger.
+        // pageZoom is no substitute: it magnifies a page without laying it out narrower, so its right side ends up outside the window.
+        let viewport = NSSelectorFromString("_overrideViewportWithArguments:")
+        if web.responds(to: viewport) { web.perform(viewport, with: ["initial-scale": "\(Double(magnification))"]) }
+        else { web.pageZoom = magnification }
         web.overrideUserInterfaceStyle = Theme.dark ? .dark : .light
         web.underPageBackgroundColor = Theme.window
         backgroundColor = Theme.window
@@ -288,8 +292,8 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
                 return
             }
             m["t"] = "scroll"
-            m["dx"] = Double(e.delta.dx / web.pageZoom)
-            m["dy"] = Double(e.delta.dy / web.pageZoom)
+            m["dx"] = Double(e.delta.dx / magnification)
+            m["dy"] = Double(e.delta.dy / magnification)
             send(m)
         }
     }
@@ -337,7 +341,7 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
         if r["wantPaste"] != nil { pasteText() }
         if r["unused"] != nil, event["key"] as? String == "Escape", (superviewWindow?.isFullscreen ?? false) { exitFullscreen() }
         if let list = r["select"] as? [[String: Any]] {
-            let z = web.pageZoom, p = desk.pointerLocation
+            let z = magnification, p = desk.pointerLocation
             let at = CGPoint(x: p.x + CGFloat(r["dx"] as? Double ?? 0) * z, y: p.y + CGFloat(r["dy"] as? Double ?? 0) * z)
             desk.showMenu(list.map { o in
                 DeskMenuItem(o["t"] as? String ?? "", enabled: !(o["d"] as? Bool ?? false), checked: o["s"] as? Bool ?? false) { [weak self] in

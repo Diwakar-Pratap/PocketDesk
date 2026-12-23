@@ -439,6 +439,30 @@ final class WebInputTests: DeskCase {
         }
     }
 
+    func testMagnifiedPagesStillFitTheWindow() async throws {
+        // As on a 4K monitor, or with a larger size chosen in Settings.
+        try await page("<button id=a style='float:right' onclick='log.push(1)'>A</button><select id=s style='margin:200px 0 0 150px'><option>red<option>green</select>",
+                       size: CGSize(width: 1200, height: 700))
+        for k in [2, 0.8, 1.5, 1] as [CGFloat] {
+            pane.setZoom(k)
+            let want = Double(pane.bounds.width / k)
+            try await until("the page to fit at \(k)") { abs((Double(try await value("innerWidth")) ?? 0) - want) < 2 }
+            try await until("the layout to fit at \(k)") { abs((Double(try await value("document.documentElement.scrollWidth")) ?? 0) - want) < 2 }
+            _ = try await js("log.length = 0")
+            click(try await at("#a"))
+            try await settle("1", "log")
+        }
+        pane.setZoom(2)
+        try await until("the page to fit") { (Double(try await value("innerWidth")) ?? 0) < Double(pane.bounds.width) / 2 + 2 }
+        let corner = try await at("#s", 0, 1)
+        click(try await at("#s"))
+        func menu(_ v: UIView) -> DeskMenu? { v as? DeskMenu ?? v.subviews.lazy.compactMap(menu).first }
+        try await until("the dropdown") { menu(desk) != nil }
+        let panel = try XCTUnwrap(menu(desk)?.subviews.first), frame = panel.convert(panel.bounds, to: desk)
+        XCTAssertEqual(frame.minX, corner.x, accuracy: 12)
+        XCTAssertEqual(frame.minY, corner.y, accuracy: 12)
+    }
+
     func testTextKeepsTheSizeItWasGiven() async throws {
         let text = String(repeating: "Phones enlarge text in wide columns. ", count: 12)
         try await page("<p id=a style='width:840px'>\(text)</p><p id=b style='width:840px;-webkit-text-size-adjust:none'>\(text)</p>")

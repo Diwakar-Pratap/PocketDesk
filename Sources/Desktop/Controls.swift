@@ -111,7 +111,6 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        layer.cornerRadius = px(7)
         layer.borderWidth = 1
         clip.clipsToBounds = true
         clip.isUserInteractionEnabled = false
@@ -119,7 +118,6 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
         clip.addSubview(highlight)
         clip.addSubview(label)
         clip.addSubview(caretView)
-        label.font = Theme.font(14)
         refresh()
     }
     required init?(coder: NSCoder) { fatalError() }
@@ -157,7 +155,9 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
         (String(shown.prefix(n)) as NSString).size(withAttributes: [.font: label.font as Any]).width
     }
 
-    private func refresh() {
+    func refresh() {
+        layer.cornerRadius = px(7)
+        label.font = Theme.font(14)
         backgroundColor = Theme.field
         layer.borderColor = (hasKeys ? Theme.accent : Theme.line).cgColor
         let empty = text.isEmpty

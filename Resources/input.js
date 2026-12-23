@@ -592,8 +592,7 @@
     const r = box.getBoundingClientRect();
     const options = [...box.options].slice(0, 1500).map((o, n) => ({ t: (o.parentElement.localName === 'optgroup' ? '   ' : '') + o.text, n, d: o.disabled || o.parentElement.disabled === true, s: o.selected }));
     // Offset from the pointer, which works the same inside frames.
-    const v = window.visualViewport, k = v ? v.scale : 1;
-    return { select: options, dx: (r.left - S.x) * k, dy: (r.bottom - S.y) * k, w: r.width * k };
+    return { select: options, dx: r.left - S.x, dy: r.bottom - S.y, w: r.width };
   }
   function pick(e) {
     if (!S.picking && S.sub) return S.sub.process(e);

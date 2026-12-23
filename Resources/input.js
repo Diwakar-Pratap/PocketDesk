@@ -626,17 +626,25 @@
     // Safari offers a real scroll under its old name too. Google Maps, for one, listens only for that.
     const w = { ...init(x, y, e, {}), deltaX: e.dx, deltaY: e.dy, wheelDeltaX: -3 * e.dx, wheelDeltaY: -3 * e.dy, deltaMode: 0 };
     if (el && !['wheel', 'mousewheel'].every((type) => el.dispatchEvent(new WheelEvent(type, w)))) return {};
-    let dx = e.dx, dy = e.dy;
+    let dx = e.dx, dy = e.dy, box = null;
     for (let n = el; n && (dx || dy); n = up(n)) {
       if (n === document.body || n === document.documentElement) break;
       const s = getComputedStyle(n);
       const canY = dy && n.scrollHeight > n.clientHeight + 1 && /(auto|scroll|overlay)/.test(s.overflowY);
       const canX = dx && n.scrollWidth > n.clientWidth + 1 && /(auto|scroll|overlay)/.test(s.overflowX);
-      if (canY) { const o = n.scrollTop; n.scrollTop += dy; if (n.scrollTop !== o || s.overscrollBehaviorY !== 'auto') dy = 0; }
-      if (canX) { const o = n.scrollLeft; n.scrollLeft += dx; if (n.scrollLeft !== o || s.overscrollBehaviorX !== 'auto') dx = 0; }
+      if (canY) { const o = n.scrollTop; n.scrollTop += dy; if (n.scrollTop !== o) box = n; if (n.scrollTop !== o || s.overscrollBehaviorY !== 'auto') dy = 0; }
+      if (canX) { const o = n.scrollLeft; n.scrollLeft += dx; if (n.scrollLeft !== o) box = n; if (n.scrollLeft !== o || s.overscrollBehaviorX !== 'auto') dx = 0; }
     }
-    if (dx || dy) (document.scrollingElement || document.documentElement).scrollBy({ left: dx, top: dy, behavior: 'instant' });
-    return {};
+    if (dx || dy) {
+      const r = document.scrollingElement || document.documentElement, x = r.scrollLeft, y = r.scrollTop;
+      r.scrollBy({ left: dx, top: dy, behavior: 'instant' });
+      if (!box && (r.scrollLeft !== x || r.scrollTop !== y)) box = r;
+    }
+    // What just scrolled, so that the app can move it by itself from here on. That is smoother than asking the page every time.
+    if (!box || window !== top) return {};
+    if (box === (document.scrollingElement || document.documentElement)) return { scrolled: 'page' };
+    const b = box.getBoundingClientRect(), v = visualViewport;
+    return { scrolled: 'box', box: [b.left + box.clientLeft - v.offsetLeft, b.top + box.clientTop - v.offsetTop, box.clientWidth, box.clientHeight, box.scrollWidth, box.scrollHeight, v.width] };
   }
 
   function leave() { hover(null, S.x, S.y, {}); return {}; }

@@ -8,7 +8,7 @@ import pathlib
 DEV = pathlib.Path(__file__).resolve().parent
 ROOT = DEV.parent / "Resources"
 MOCK = (DEV / "mock.js").read_text(encoding="utf-8")
-APPS = ["notes", "files", "editor", "calculator", "settings"]
+APPS = ["notes", "photos", "contacts", "calendar", "files", "editor", "calculator", "settings"]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

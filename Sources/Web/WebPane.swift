@@ -31,7 +31,10 @@ import WebKit
         u.addUserScript(script("input", world))
         u.add(bridge, contentWorld: world, name: "pdInput")
         u.add(bridge, contentWorld: .page, name: "pdPage")
-        if builtin { u.addScriptMessageHandler(BuiltinBridge.shared, contentWorld: .page, name: "desk") }
+        if builtin {
+            c.setURLSchemeHandler(PhotoPictures.shared, forURLScheme: PhotoPictures.scheme)
+            u.addScriptMessageHandler(BuiltinBridge.shared, contentWorld: .page, name: "desk")
+        }
         return c
     }
 }
@@ -291,11 +294,67 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
                 if abs(e.delta.dy) > 2 { setZoom(zoom * (e.delta.dy > 0 ? 0.97 : 1.03)) }
                 return
             }
+            if glide(e) { return }
             m["t"] = "scroll"
             m["dx"] = Double(e.delta.dx / magnification)
             m["dy"] = Double(e.delta.dy / magnification)
             send(m)
         }
+    }
+
+    // MARK: Smooth scrolling
+
+    /// What the page last scrolled. As long as the pointer stays where it is, it is moved directly, which iOS does without waiting
+    /// for the page. A page that handles the wheel itself, such as a map, never gets here.
+    private struct Glide { weak var view: UIScrollView?; var at: CGPoint; var last: TimeInterval }
+    private var gliding: Glide?
+    private(set) var glides = 0
+    private var settle: DispatchWorkItem?
+
+    private func glide(_ e: PointerEvent) -> Bool {
+        guard let g = gliding, let v = g.view, v.window != nil else { return false }
+        let now = CACurrentMediaTime()
+        guard now - g.last < 0.35, hypot(g.at.x - e.location.x, g.at.y - e.location.y) < 3 else { gliding = nil; return false }
+        // A box inside the page counts in the page's own, unmagnified points.
+        let k = v === web.scrollView ? 1 : max(v.convert(CGRect(x: 0, y: 0, width: 100, height: 100), to: self).width / 100, 0.01)
+        let i = v.adjustedContentInset
+        var o = v.contentOffset
+        let maxX = v.contentSize.width - v.bounds.width + i.right, maxY = v.contentSize.height - v.bounds.height + i.bottom
+        if maxX > -i.left + 1 { o.x = min(max(o.x + e.delta.dx / k, -i.left), maxX) }
+        if maxY > -i.top + 1 { o.y = min(max(o.y + e.delta.dy / k, -i.top), maxY) }
+        if o != v.contentOffset { v.setContentOffset(o, animated: false) }
+        gliding?.last = now
+        glides += 1
+        // Something else lies under the pointer afterwards.
+        settle?.cancel()
+        var m = place(e)
+        m["t"] = "move"
+        let w = DispatchWorkItem { [weak self] in self?.send(m) }
+        settle = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: w)
+        return true
+    }
+
+    private func startGliding(_ r: Reply, at p: CGPoint) {
+        guard let what = r["scrolled"] as? String else { return }
+        var found: UIScrollView?
+        if what == "page" { found = web.scrollView } else if let b = r["box"] as? [Double], b.count == 7, b[6] > 0 {
+            // iOS gives each scrolling box a view of its own. It is recognised by its place and by the size of its contents.
+            let s = web.bounds.width / CGFloat(b[6])
+            let want = CGRect(x: CGFloat(b[0]) * s, y: CGFloat(b[1]) * s, width: CGFloat(b[2]) * s, height: CGFloat(b[3]) * s)
+            func look(_ v: UIView) {
+                for c in v.subviews {
+                    if let c = c as? UIScrollView {
+                        let f = c.convert(c.bounds, to: web), k = f.width / max(c.bounds.width, 1)
+                        if abs(f.minX - want.minX) < 4, abs(f.minY - want.minY) < 4, abs(f.width - want.width) < 4, abs(f.height - want.height) < 4,
+                           abs(c.contentSize.height * k - CGFloat(b[5]) * s) < 6 { found = c }
+                    }
+                    look(c)
+                }
+            }
+            look(web.scrollView)
+        }
+        gliding = found.map { Glide(view: $0, at: p, last: CACurrentMediaTime()) }
     }
 
     private var shape = CursorKind.arrow
@@ -328,6 +387,7 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
 
     private func handle(_ r: Reply, for event: [String: Any]) {
         let desk = DesktopView.shared
+        if event["t"] as? String == "scroll" { startGliding(r, at: desk.pointerLocation) }
         if let c = (r["cursor"] as? String).flatMap(CursorKind.init(rawValue:)) {
             shape = c
             desk.setCursor(c, from: self)

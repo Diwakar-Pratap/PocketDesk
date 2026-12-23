@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Contacts</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+aside { width: 290px; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; flex: none; }
+#find { margin: 12px; }
+#list { overflow: auto; padding: 0 8px 12px; flex: 1; }
+.one { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; content-visibility: auto; contain-intrinsic-size: auto 46px; }
+.one[data-pd-hover], .one:hover { background: var(--hover); }
+.one.on { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+.dot { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13px; color: #fff; background: #6f7a8c; }
+main { flex: 1; overflow: auto; padding: 34px 40px; display: flex; flex-direction: column; }
+main .dot { width: 84px; height: 84px; font-size: 32px; } h1 { font-size: 25px; margin: 14px 0 2px; -webkit-user-select: text; user-select: text; }
+.way { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); max-width: 640px; }
+.way div { -webkit-user-select: text; user-select: text; } .way small { display: block; color: var(--sub); }
+</style>
+<aside><input id="find" type="search" placeholder="Search contacts" aria-label="Search contacts"><div id="list"></div></aside><main id="who"></main>
+<script src="../shared/desk.js"></script>
+<script>
+let all = [], picked = null;
+const initials = (n) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join('').toUpperCase();
+function draw() {
+  const q = $('#find').value.trim().toLowerCase(), digits = q.replace(/\D/g, '');
+  const list = all.filter((c) => (c.name + ' ' + c.company).toLowerCase().includes(q) || c.emails.some((e) => e.value.toLowerCase().includes(q)) || (digits.length > 2 && c.phones.some((p) => p.value.replace(/\D/g, '').includes(digits))));
+  $('#list').replaceChildren(...list.map((c) => {
+    const d = el('div', { className: 'one' + (c === picked ? ' on' : '') }, el('div', { className: 'dot', textContent: initials(c.name) }), el('span', { className: 'cut', textContent: c.name }));
+    d.addEventListener('click', () => { document.querySelector('.one.on')?.classList.remove('on'); d.classList.add('on'); pick(c); });
+    return d;
+  }));
+  if (!list.length) $('#list').append(el('div', { className: 'empty', textContent: q ? 'Nobody found.' : 'No contacts on this phone.' }));
+}
+function pick(c) {
+  picked = c;
+  const act = (text, method, to) => el('button', { className: 'line', textContent: text, onclick: () => desk.attempt(desk.call(method, { to })) });
+  const copy = (v) => el('button', { className: 'line', textContent: 'Copy', onclick: () => { desk.call('copy', { text: v }); desk.toast('Copied'); } });
+  const way = (w, ...b) => el('div', { className: 'way' }, el('div', { className: 'grow' }, el('small', { textContent: w.label }), w.value), ...b);
+  $('#who').replaceChildren(el('div', { className: 'dot', textContent: initials(c.name) }), el('h1', { textContent: c.name }),
+    el('p', { className: 'sub', textContent: c.company && c.company !== c.name ? c.company : '', style: 'margin: 0 0 14px' }),
+    ...c.phones.map((p) => way(p, act('Call', 'phone.call', p.value), act('Message', 'phone.message', p.value), act('FaceTime', 'phone.video', p.value), copy(p.value))),
+    ...c.emails.map((m) => way(m, act('Email', 'phone.mail', m.value), copy(m.value))),
+    el('p', { className: 'sub', textContent: 'Calls and messages open on your phone.' }));
+}
+$('#find').addEventListener('input', draw);
+desk.ready(() => {
+  $('#find').focus();
+  // Not awaited: iOS may still be asking for permission, and typing waits until this is done.
+  desk.call('contacts.list').then((r) => { all = r; draw(); if (all[0]) $('#who').replaceChildren(el('div', { className: 'empty', textContent: 'Choose someone on the left.' })); }, (e) =>
+    $('#who').replaceChildren(el('div', { className: 'empty' }, el('p', { textContent: String(e.message || e) }), el('button', { className: 'line', textContent: 'Open Settings on the phone', onclick: () => desk.call('phone.settings') }))));
+});
+</script></html>

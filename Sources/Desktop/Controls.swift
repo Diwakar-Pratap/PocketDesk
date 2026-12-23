@@ -368,6 +368,12 @@ final class DeskMenu: UIView, PointerTarget, KeyTarget {
 
     func focusChanged(_ focused: Bool) {}
 
+    func arrive() {
+        panel.alpha = 0
+        if !Motion.reduced { panel.transform = CGAffineTransform(translationX: 0, y: -px(6)).scaledBy(x: 0.97, y: 0.97) }
+        Motion.spring(0.2) { self.panel.alpha = 1; self.panel.transform = .identity }
+    }
+
     func close() {
         guard superview != nil else { return }
         removeFromSuperview()

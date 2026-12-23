@@ -91,7 +91,7 @@ final class DesktopView: UIView {
     }
 
     @objc private func appsChanged() {
-        taskbar.rebuild()
+        taskbar.rebuild(fresh: true)
         buildIcons()
         for w in windows { w.refreshIcon() }
     }
@@ -102,7 +102,7 @@ final class DesktopView: UIView {
         snapPreview.backgroundColor = Theme.accent.withAlphaComponent(0.22)
         snapPreview.layer.borderColor = Theme.accent.cgColor
         cursorView.rebuild()
-        taskbar.rebuild()
+        taskbar.rebuild(fresh: true)
         for w in windows { w.restyle() }
         setNeedsLayout()
         layoutIfNeeded()
@@ -112,7 +112,7 @@ final class DesktopView: UIView {
 
     private func buildIcons() {
         iconLayer.subviews.forEach { $0.removeFromSuperview() }
-        let ids = ["files", "browser", "notes", "calculator"] + AppCatalog.shared.custom.map(\.id)
+        let ids = ["files", "photos", "browser", "contacts", "calendar", "notes"] + AppCatalog.shared.custom.map(\.id)
         let w = px(96), h = px(98), m = px(14)
         let perColumn = max(1, Int((bounds.height - taskbar.barHeight - m * 2) / h))
         for (i, app) in ids.compactMap({ AppCatalog.shared.app($0) }).enumerated() {
@@ -280,6 +280,7 @@ final class DesktopView: UIView {
     @discardableResult
     func open(_ app: DeskApp) -> WindowView? {
         closeStart()
+        if app.kind == .phone { PhoneApps.launch(app); return nil }
         if let w = windows.last(where: { $0.app.id == app.id }) {
             activate(w)
             return w
@@ -297,7 +298,7 @@ final class DesktopView: UIView {
         case .browser: content = BrowserContent(urls: urls)
         case .builtin: content = BuiltinContent(app: app)
         case .web: content = WebAppContent(app: app, url: urls.first ?? app.url.flatMap { URL(string: $0) })
-        case .viewer: content = WebAppContent(app: app, url: urls.first)
+        case .viewer, .phone: content = WebAppContent(app: app, url: urls.first)
         }
         return openWindow(app, content, size: app.preferredSize)
     }
@@ -320,6 +321,8 @@ final class DesktopView: UIView {
         return w
     }
 
+    private func iconPlace(_ w: WindowView) -> CGRect? { taskbar.iconFrame(w.app.id).map { taskbar.convert($0, to: windowLayer) } }
+
     func openInBrowser(_ url: URL) {
         if let w = windows.last(where: { $0.app.kind == .browser }), let b = w.content as? BrowserContent {
             b.addTab(url)
@@ -331,6 +334,13 @@ final class DesktopView: UIView {
 
     func openFile(_ url: URL) {
         let kind = FileStore.kind(url)
+        if kind != "text", FileStore.shared.isLinked(url) {
+            // From a folder elsewhere on the phone, perhaps still in iCloud. A copy is shown, once it has arrived.
+            FileStore.shared.fetch(url) { [weak self] copy in
+                if let copy { self?.openFile(copy) } else { self?.toast("That file could not be opened") }
+            }
+            return
+        }
         if kind == "text", let w = open(id: "editor"), let c = w.content as? BuiltinContent {
             c.send("open", ["path": FileStore.shared.relative(url)])
             return
@@ -341,7 +351,7 @@ final class DesktopView: UIView {
 
     func activate(_ w: WindowView) {
         guard windows.contains(where: { $0 === w }) else { return }
-        if w.isMinimized { w.isMinimized = false; w.applyState(); w.popIn() }
+        if w.isMinimized { w.isMinimized = false; w.applyState(); w.popIn(from: iconPlace(w)) }
         if active !== w {
             active?.isActive = false
             active = w
@@ -355,9 +365,21 @@ final class DesktopView: UIView {
     }
 
     func minimize(_ w: WindowView) {
+        sink(w)
+        focusTop()
+    }
+
+    /// Puts a window away. A picture of it shrinks into the taskbar, while the window itself is out of the way at once.
+    private func sink(_ w: WindowView) {
+        guard !w.isMinimized else { return }
+        if !Motion.reduced, let place = iconPlace(w), let ghost = w.snapshotView(afterScreenUpdates: false) {
+            ghost.frame = w.frame
+            ghost.isUserInteractionEnabled = false
+            windowLayer.insertSubview(ghost, aboveSubview: w)
+            Motion.ease(0.26, { ghost.transform = Motion.cover(w.frame, place); ghost.alpha = 0 }, done: { ghost.removeFromSuperview() })
+        }
         w.isMinimized = true
         w.applyState()
-        focusTop()
     }
 
     func close(_ w: WindowView) {
@@ -366,10 +388,10 @@ final class DesktopView: UIView {
         if hovered?.isDescendant(of: w) == true { hovered = nil }
         if captured?.isDescendant(of: w) == true { captured = nil }
         w.isUserInteractionEnabled = false
-        UIView.animate(withDuration: 0.12, animations: {
+        Motion.ease(0.16, {
             w.alpha = 0
-            w.transform = CGAffineTransform(scaleX: 0.97, y: 0.97)
-        }, completion: { _ in w.removeFromSuperview() })
+            if !Motion.reduced { w.transform = CGAffineTransform(scaleX: 0.94, y: 0.94) }
+        }, done: { w.removeFromSuperview() })
         if active === w { active = nil }
         focusTop()
     }
@@ -386,10 +408,8 @@ final class DesktopView: UIView {
     func showDesktop() {
         let visible = windows.filter { !$0.isMinimized }
         if visible.isEmpty {
-            for w in windows { w.isMinimized = false; w.applyState() }
-        } else {
-            for w in visible { w.isMinimized = true; w.applyState() }
-        }
+            for w in windows { w.isMinimized = false; w.applyState(); w.popIn(from: iconPlace(w)) }
+        } else { visible.forEach(sink) }
         focusTop()
     }
 
@@ -425,7 +445,7 @@ final class DesktopView: UIView {
     func showSnapPreview(_ frame: CGRect?) {
         if let frame {
             if snapPreview.isHidden { snapPreview.frame = frame.insetBy(dx: 40, dy: 40); snapPreview.isHidden = false }
-            UIView.animate(withDuration: 0.12) { self.snapPreview.frame = frame.insetBy(dx: px(5), dy: px(5)) }
+            Motion.spring(0.28) { self.snapPreview.frame = frame.insetBy(dx: px(5), dy: px(5)) }
         } else { snapPreview.isHidden = true }
     }
 
@@ -440,8 +460,9 @@ final class DesktopView: UIView {
         insertSubview(m, belowSubview: overlay)
         startMenu = m
         m.alpha = 0
-        m.transform = CGAffineTransform(translationX: 0, y: px(18))
-        UIView.animate(withDuration: 0.16) { m.alpha = 1; m.transform = .identity }
+        if !Motion.reduced { m.transform = CGAffineTransform(translationX: 0, y: px(28)).scaledBy(x: 0.97, y: 0.97) }
+        Motion.ease(0.12) { m.alpha = 1 }
+        Motion.spring(0.3) { m.transform = .identity }
         m.search.focus()
         taskbar.rebuild()
         recheckPointer()
@@ -451,7 +472,8 @@ final class DesktopView: UIView {
         guard let m = startMenu else { return }
         startMenu = nil
         if hovered?.isDescendant(of: m) == true { hovered = nil }
-        m.removeFromSuperview()
+        m.isUserInteractionEnabled = false
+        Motion.ease(0.13, { m.alpha = 0; if !Motion.reduced { m.transform = CGAffineTransform(translationX: 0, y: px(14)) } }, done: { m.removeFromSuperview() })
         active?.content.takeFocus()
         if active == nil { setKeyTarget(nil) }
         taskbar.rebuild()
@@ -462,8 +484,8 @@ final class DesktopView: UIView {
         if let o = overview {
             overview = nil
             hovered = nil
-            o.removeFromSuperview()
-            windowLayer.alpha = 1
+            o.isUserInteractionEnabled = false
+            o.leave { if self.overview == nil { self.windowLayer.alpha = 1 } }
             recheckPointer()
             return
         }
@@ -471,16 +493,18 @@ final class DesktopView: UIView {
         let o = OverviewView(frame: bounds, windows: windows.reversed())
         insertSubview(o, belowSubview: overlay)
         overview = o
-        o.alpha = 0
         // The real windows step aside, or they would show between their own pictures.
-        UIView.animate(withDuration: 0.15) { o.alpha = 1; self.windowLayer.alpha = 0 }
+        windowLayer.alpha = 0
+        o.arrive()
         recheckPointer()
     }
 
     func showMenu(_ items: [DeskMenuItem], at p: CGPoint, minWidth: CGFloat = 0) {
         overlay.subviews.compactMap { $0 as? DeskMenu }.forEach { $0.close() }
         guard !items.isEmpty else { return }
-        overlay.addSubview(DeskMenu(items: items, at: p, minWidth: minWidth, in: bounds))
+        let m = DeskMenu(items: items, at: p, minWidth: minWidth, in: bounds)
+        overlay.addSubview(m)
+        m.arrive()
     }
 
     private weak var keyBeforeDialog: AnyObject?
@@ -492,6 +516,8 @@ final class DesktopView: UIView {
         let d = DeskDialog(title: title, message: message, buttons: buttons, input: input, placeholder: placeholder,
                            secure: secure, in: bounds, onDone: done)
         overlay.addSubview(d)
+        d.alpha = 0
+        Motion.ease(0.14) { d.alpha = 1 }
         setKeyTarget(d.field ?? d)
         d.field?.selectAll()
     }
@@ -529,6 +555,8 @@ final class DesktopView: UIView {
         let s = l.sizeThatFits(CGSize(width: px(420), height: 100))
         l.frame = CGRect(x: bounds.width - s.width - px(16), y: workArea.maxY - s.height - px(16), width: s.width, height: s.height)
         insertSubview(l, belowSubview: cursorView)
+        if !Motion.reduced { l.transform = CGAffineTransform(translationX: 0, y: px(20)) }
+        Motion.spring { l.transform = .identity }
         UIView.animate(withDuration: 0.3, delay: 3.2, options: [], animations: { l.alpha = 0 }, completion: { _ in l.removeFromSuperview() })
     }
 
@@ -670,7 +698,7 @@ final class DesktopIcon: UIView, PointerTarget {
     let desk = DesktopView.shared
     let pinned = Prefs.shared.pinned.contains(app.id)
     var items = [DeskMenuItem("Open", "arrow.up.forward.app") { desk.open(app) }]
-    if app.kind != .builtin { items.append(DeskMenuItem("New window", "macwindow.badge.plus") { desk.closeStart(); desk.openNew(app) }) }
+    if app.kind != .builtin, app.kind != .phone { items.append(DeskMenuItem("New window", "macwindow.badge.plus") { desk.closeStart(); desk.openNew(app) }) }
     items.append(DeskMenuItem(pinned ? "Unpin from taskbar" : "Pin to taskbar", pinned ? "pin.slash" : "pin") {
         if pinned { Prefs.shared.pinned.removeAll { $0 == app.id } } else { Prefs.shared.pinned.append(app.id) }
     })

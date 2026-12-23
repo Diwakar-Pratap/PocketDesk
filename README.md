@@ -6,14 +6,18 @@ Plug an iPhone into a monitor and get a desktop: windows, a taskbar, a Start men
 
 ## What it can and can't do
 
-**It can't run your other iPhone apps in windows.** Apple doesn't let one app show another, so no app can. PocketDesk uses websites and its own built-in apps instead.
+**It can't run your other iPhone apps in windows.** On Android, DeX is part of the system. On an iPhone, Apple doesn't let one app show another, so PocketDesk can't do that part. Instead:
+
+- **Your phone's content is on the desktop:** photos and videos, contacts, calendar, and any folder from the Files app or iCloud Drive. iOS asks for your permission the first time.
+- **Your installed apps are in the Start menu**, under "On this iPhone", if they are among the 42 PocketDesk knows. They open on the phone, and the monitor mirrors it. Tap "PocketDesk" in the phone's top left corner to come back to the desktop.
+- **Websites and built-in apps** run in windows.
 
 What you get on the monitor:
 
 - Windows you can move, resize, minimise and snap to the sides or corners, plus an all-windows view and Alt+Tab
 - A browser with tabs that loads desktop versions of sites
 - Web apps in their own windows: YouTube, Gmail, Google Docs, WhatsApp, Microsoft 365 and more. Any website can be added.
-- Files, Notes, Text Editor, Calculator and Settings
+- Photos, Contacts, Calendar, Files, Notes, Text Editor, Calculator and Settings
 - Your phone as trackpad and keyboard, or a Bluetooth or USB keyboard and mouse
 
 Limits that come from iOS:
@@ -63,7 +67,7 @@ Keyboard shortcuts are listed in PocketDesk's Settings. For a Bluetooth or USB m
 
 ## Privacy
 
-There is no account, server or tracking. Notes, files and settings stay on the phone. Websites work as they would in any browser.
+There is no account, server or tracking. Notes, files and settings stay on the phone, and so do your photos, contacts and calendar. Websites work as they would in any browser.
 
 ## Build it
 
@@ -75,7 +79,7 @@ Every push to `main` is tested and built by [GitHub Actions](.github/workflows/b
 | --- | --- |
 | `Sources/Desktop` | Desktop, windows, taskbar, pointer |
 | `Sources/Web` | Browser, web apps, and the link to the built-in apps |
-| `Sources/Phone` | Trackpad, keyboard, mouse, file pickers |
+| `Sources/Phone` | Trackpad, keyboard, mouse, file pickers, and the phone's photos, contacts, calendar and apps |
 | `Resources/input.js` | Recreates mouse and keyboard input inside web pages |
 | `Resources/page.js` | Stands in for browser features that need a real touch, such as full screen |
 | `Resources/apps` | The built-in apps |

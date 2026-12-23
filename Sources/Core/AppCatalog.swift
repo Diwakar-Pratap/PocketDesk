@@ -1,7 +1,7 @@
 import UIKit
 
 struct DeskApp: Codable, Equatable {
-    enum Kind: String, Codable { case builtin, browser, web, viewer }
+    enum Kind: String, Codable { case builtin, browser, web, viewer, phone }
     var id: String
     var name: String
     var kind: Kind
@@ -14,7 +14,9 @@ struct DeskApp: Codable, Equatable {
         switch id {
         case "calculator": return CGSize(width: 340, height: 520)
         case "settings": return CGSize(width: 820, height: 620)
-        case "notes", "files", "editor": return CGSize(width: 920, height: 620)
+        case "calendar": return CGSize(width: 1040, height: 700)
+        case "photos": return CGSize(width: 1080, height: 720)
+        case "notes", "files", "editor", "contacts": return CGSize(width: 920, height: 620)
         default: return CGSize(width: 1180, height: 760)
         }
     }
@@ -26,6 +28,9 @@ final class AppCatalog {
     static let builtins: [DeskApp] = [
         DeskApp(id: "browser", name: "Browser", kind: .browser, symbol: "globe", color: "#3478F6"),
         DeskApp(id: "files", name: "Files", kind: .builtin, symbol: "folder.fill", color: "#2AA5F5"),
+        DeskApp(id: "photos", name: "Photos", kind: .builtin, symbol: "photo.on.rectangle.angled", color: "#E8618C"),
+        DeskApp(id: "contacts", name: "Contacts", kind: .builtin, symbol: "person.crop.circle.fill", color: "#7D8695"),
+        DeskApp(id: "calendar", name: "Calendar", kind: .builtin, symbol: "calendar", color: "#E5493D"),
         DeskApp(id: "notes", name: "Notes", kind: .builtin, symbol: "note.text", color: "#F2A900"),
         DeskApp(id: "editor", name: "Text Editor", kind: .builtin, symbol: "doc.plaintext.fill", color: "#7A6FF0"),
         DeskApp(id: "calculator", name: "Calculator", kind: .builtin, symbol: "plus.forwardslash.minus", color: "#5B6472"),
@@ -60,7 +65,7 @@ final class AppCatalog {
     }
 
     var all: [DeskApp] { AppCatalog.builtins + AppCatalog.webApps + custom }
-    func app(_ id: String) -> DeskApp? { all.first { $0.id == id } }
+    @MainActor func app(_ id: String) -> DeskApp? { all.first { $0.id == id } ?? PhoneApps.installed.first { $0.id == id } }
 
     @discardableResult
     func add(name: String, url: String) -> DeskApp? {
@@ -102,9 +107,14 @@ final class IconStore {
     }()
 
     func icon(for app: DeskApp, size: CGFloat) -> UIImage {
-        if app.kind == .web, let site = siteIcon(app.id) { return rounded(site, size) }
-        return tile(app, size)
+        let key = "\(app.id)|\(app.name)|\(app.symbol)|\(size)"
+        if let d = drawn[key] { return d }
+        let img = app.kind == .web ? siteIcon(app.id).map { rounded($0, size) } ?? tile(app, size) : tile(app, size)
+        drawn[key] = img
+        return img
     }
+    /// Finished pictures, because the same few are asked for all the time.
+    private var drawn: [String: UIImage] = [:]
 
     private func siteIcon(_ id: String) -> UIImage? {
         if let m = memory[id] { return m }
@@ -115,6 +125,7 @@ final class IconStore {
 
     func remove(_ id: String) {
         memory[id] = nil
+        drawn = [:]
         try? FileManager.default.removeItem(at: dir.appendingPathComponent(id))
     }
 
@@ -127,6 +138,7 @@ final class IconStore {
                 self.inFlight.remove(id)
                 guard let data, data.count < 2_000_000, let img = UIImage(data: data), img.size.width * img.scale >= 48 else { return }
                 self.memory[id] = img
+                self.drawn = [:]
                 try? data.write(to: self.dir.appendingPathComponent(id))
                 NotificationCenter.default.post(name: .appsChanged, object: nil)
             }
@@ -165,6 +177,11 @@ final class IconStore {
                 let k = min(1, size * 0.64 / max(s.size.width, s.size.height))
                 let w = s.size.width * k, h = s.size.height * k
                 s.draw(in: CGRect(x: (size - w) / 2, y: (size - h) / 2, width: w, height: h))
+                // Tells an app on the phone from a website of the same name.
+                if app.kind == .phone, let p = UIImage(systemName: "iphone", withConfiguration: UIImage.SymbolConfiguration(pointSize: size * 0.2, weight: .bold))?
+                    .withTintColor(.white, renderingMode: .alwaysOriginal) {
+                    p.draw(at: CGPoint(x: size * 0.93 - p.size.width, y: size * 0.93 - p.size.height))
+                }
             } else {
                 let str = NSAttributedString(string: String(app.name.prefix(1)).uppercased(), attributes: [
                     .font: UIFont.systemFont(ofSize: size * 0.5, weight: .bold), .foregroundColor: UIColor.white])

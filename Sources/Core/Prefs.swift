@@ -41,7 +41,7 @@ final class Prefs {
     @Stored("clock24") var clock24: Bool = false
     @Stored("searchEngine") var searchEngine: String = "google"
     @Stored("restoreSession") var restoreSession: Bool = true
-    @Stored("pinned") var pinned: [String] = ["files", "browser", "notes", "web.youtube", "web.gmail", "web.docs", "settings"]
+    @Stored("pinned") var pinned: [String] = ["files", "photos", "browser", "notes", "web.youtube", "web.gmail", "web.docs", "settings"]
 
     /// Settings the Settings app is allowed to change, with a validity check for each.
     private static let editable: [String: (Any) -> Any?] = [

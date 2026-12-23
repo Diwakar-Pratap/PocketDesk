@@ -6,9 +6,6 @@ final class TrackpadView: UIView {
     private var ids: [ObjectIdentifier: Int] = [:]
     private var nextID = 0
     private var holdTimer: Timer?
-    private var link: CADisplayLink?
-    private var fling = CGVector.zero
-    private var flingTime: CFTimeInterval = 0
     private let tap = UIImpactFeedbackGenerator(style: .light)
     private let thud = UIImpactFeedbackGenerator(style: .medium)
     var mods: () -> KeyMods = { [] }
@@ -31,17 +28,21 @@ final class TrackpadView: UIView {
 
     private func perform(_ a: TrackpadGesture.Action) {
         let desk = DesktopView.shared
-        let vibrate = Prefs.shared.haptics
+        let vibrate = Prefs.shared.haptics, pacer = InputPacer.shared
         switch a {
-        case let .move(x, y): desk.movePointer(by: CGVector(dx: x, dy: y), mods: mods())
+        case .move, .scroll, .fling, .stopFling: break
+        default: pacer.flush()
+        }
+        switch a {
+        case let .move(x, y): pacer.move(by: CGVector(dx: x, dy: y), mods: mods())
         case .press: if vibrate { thud.impactOccurred() }; desk.button(.left, down: true, mods: mods())
         case .release: desk.button(.left, down: false, mods: mods()); used()
         case .click: if vibrate { tap.impactOccurred() }; desk.click(.left, mods: mods()); used()
         case .rightClick: if vibrate { thud.impactOccurred() }; desk.click(.right, mods: mods()); used()
         case .middleClick: if vibrate { thud.impactOccurred() }; desk.click(.middle, mods: mods()); used()
-        case let .scroll(x, y): desk.scroll(CGVector(dx: x, dy: y), mods: mods())
-        case let .fling(x, y): startFling(CGVector(dx: x, dy: y))
-        case .stopFling: stopFling()
+        case let .scroll(x, y): pacer.scroll(by: CGVector(dx: x, dy: y), mods: mods())
+        case let .fling(x, y): pacer.fling(CGVector(dx: x, dy: y))
+        case .stopFling: pacer.stopFling()
         case let .swipe(d):
             if vibrate { tap.impactOccurred() }
             switch d {
@@ -51,26 +52,6 @@ final class TrackpadView: UIView {
             case .right: desk.cycleWindows(back: true)
             }
         }
-    }
-
-    private func startFling(_ v: CGVector) {
-        stopFling()
-        fling = v
-        let l = CADisplayLink(target: self, selector: #selector(step))
-        l.add(to: .main, forMode: .common)
-        link = l
-        flingTime = CACurrentMediaTime()
-    }
-
-    private func stopFling() { link?.invalidate(); link = nil }
-
-    @objc private func step(_ l: CADisplayLink) {
-        let now = CACurrentMediaTime(), dt = min(now - flingTime, 0.05)
-        flingTime = now
-        DesktopView.shared.scroll(CGVector(dx: fling.dx * dt, dy: fling.dy * dt))
-        let k = CGFloat(pow(0.09, dt))
-        fling = CGVector(dx: fling.dx * k, dy: fling.dy * k)
-        if hypot(fling.dx, fling.dy) < 25 { stopFling() }
     }
 
     // MARK: Touches

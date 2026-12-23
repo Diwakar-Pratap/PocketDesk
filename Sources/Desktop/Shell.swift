@@ -44,12 +44,33 @@ final class Taskbar: UIView, PointerTarget {
         }
     }
 
-    func rebuild() {
+    /// What the current buttons were made for. While that stays the same they are only updated, which is far less work.
+    private var made: [String] = []
+
+    func iconFrame(_ id: String) -> CGRect? { apps.first { $0.id == id }.map { $0.frame.insetBy(dx: px(7), dy: px(7)) } }
+
+    func rebuild(fresh: Bool = false) {
+        let windows = DesktopView.isReady ? DesktopView.shared.windows : []
+        var ids = Prefs.shared.pinned.filter { AppCatalog.shared.app($0) != nil }
+        let pins = ids.count
+        var extra: [String: DeskApp] = [:]
+        for w in windows where !ids.contains(w.app.id) {
+            ids.append(w.app.id)
+            extra[w.app.id] = w.app
+        }
+        ids = Array(ids.prefix(pins)) + ids.dropFirst(pins).sorted()
+        let front = DesktopView.isReady ? DesktopView.shared.active.flatMap { $0.isMinimized ? nil : $0.app.id } : nil
+        let count = { (id: String) in windows.filter { $0.app.id == id }.count }
+        start.isOn = DesktopView.isReady && DesktopView.shared.startMenu != nil
+        if !fresh, ids == made {
+            for b in apps { b.show(running: count(b.id), front: b.id == front) }
+            start.icon.tintColor = Theme.accent
+            return
+        }
+        made = ids
         tint.backgroundColor = Theme.bar
         start.removeFromSuperview()
         start.setSymbol("square.grid.2x2.fill", 19)
-        start.icon.tintColor = Theme.accent
-        start.isOn = DesktopView.isReady && DesktopView.shared.startMenu != nil
         start.icon.tintColor = Theme.accent
         start.onClick = { DesktopView.shared.toggleStart() }
         addSubview(start)
@@ -60,19 +81,9 @@ final class Taskbar: UIView, PointerTarget {
 
         apps.forEach { $0.removeFromSuperview() }
         apps = []
-        let windows = DesktopView.isReady ? DesktopView.shared.windows : []
-        var ids = Prefs.shared.pinned.filter { AppCatalog.shared.app($0) != nil }
-        var extra: [String: DeskApp] = [:]
-        for w in windows.sorted(by: { ObjectIdentifier($0).hashValue < ObjectIdentifier($1).hashValue }) where !ids.contains(w.app.id) {
-            ids.append(w.app.id)
-            extra[w.app.id] = w.app
-        }
-        let pins = Prefs.shared.pinned.count
-        ids = Array(ids.prefix(pins)) + ids.dropFirst(pins).sorted()
         for id in ids {
             guard let app = AppCatalog.shared.app(id) ?? extra[id] else { continue }
-            let mine = windows.filter { $0.app.id == id }
-            let b = TaskButton(app: app, running: mine.count, front: DesktopView.isReady && DesktopView.shared.active?.app.id == id && mine.contains { !$0.isMinimized })
+            let b = TaskButton(app: app, running: count(id), front: id == front)
             addSubview(b)
             apps.append(b)
         }
@@ -90,10 +101,11 @@ final class Taskbar: UIView, PointerTarget {
     }
 
     func titlesChanged() {}
+    private static let format = DateFormatter()
 
     private func tick() {
         let now = Date()
-        let f = DateFormatter()
+        let f = Taskbar.format
         f.dateFormat = Prefs.shared.clock24 ? "HH:mm" : "h:mm a"
         clock.text = f.string(from: now)
         f.dateFormat = "EEE d MMM"
@@ -133,25 +145,37 @@ final class Taskbar: UIView, PointerTarget {
 
 private final class TaskButton: DeskButton {
     private let mark = UIView()
-    private let running: Int
-    private let front: Bool
+    let id: String
+    private var running = 0
+    private var front = false
 
     init(app: DeskApp, running: Int, front: Bool) {
-        self.running = running
-        self.front = front
+        id = app.id
         super.init()
         icon.image = IconStore.shared.icon(for: app, size: px(28))
-        isOn = front
-        mark.backgroundColor = front ? Theme.accent : Theme.subtext
         mark.layer.cornerRadius = px(1.5)
-        mark.isHidden = running == 0
         mark.isUserInteractionEnabled = false
+        show(running: running, front: front, atOnce: true)
         addSubview(mark)
         onClick = { DesktopView.shared.closeStart(); DesktopView.shared.taskbarTapped(app) }
         onRightClick = { DesktopView.shared.showMenu(appMenu(app), at: $0) }
-        onMiddleClick = { if app.kind != .viewer { DesktopView.shared.openNew(app) } }
+        onMiddleClick = { if app.kind != .viewer, app.kind != .phone { DesktopView.shared.openNew(app) } }
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    func show(running n: Int, front f: Bool, atOnce: Bool = false) {
+        guard atOnce || n != running || f != front else { return }
+        running = n
+        front = f
+        isOn = f
+        let change = {
+            self.mark.backgroundColor = f ? Theme.accent : Theme.subtext
+            self.mark.alpha = n == 0 ? 0 : 1
+            self.setNeedsLayout()
+            if !atOnce { self.layoutIfNeeded() }
+        }
+        if atOnce { change() } else { Motion.spring(0.28) { change() } }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -173,6 +197,8 @@ final class StartMenu: UIView, PointerTarget {
     private var contentHeight: CGFloat = 0
     private var selected = 0
     private var query = ""
+    private let phoneTitle = UILabel()
+    private var hereCount = 0
 
     init() {
         super.init(frame: .zero)
@@ -182,10 +208,15 @@ final class StartMenu: UIView, PointerTarget {
         layer.borderColor = Theme.line.cgColor
         layer.shadowOpacity = 0.4
         layer.shadowRadius = px(24)
+        layer.cornerCurve = .continuous
         search.placeholder = "Search apps or the web"
         search.onChange = { [weak self] in self?.filter($0) }
         search.onSubmit = { [weak self] _ in self?.launch() }
         scroller.clipsToBounds = true
+        phoneTitle.text = "On this iPhone: opens on the phone, and the monitor mirrors it"
+        phoneTitle.font = Theme.font(12, .medium)
+        phoneTitle.textColor = Theme.subtext
+        scroller.addSubview(phoneTitle)
         addButton = DeskButton(symbol: "plus.app", title: "Add web app", size: 13) { DesktopView.shared.closeStart(); DesktopView.shared.addWebApp() }
         settingsButton = DeskButton(symbol: "gearshape", title: "Settings", size: 13) { DesktopView.shared.open(id: "settings") }
         hint.font = Theme.font(13)
@@ -200,7 +231,11 @@ final class StartMenu: UIView, PointerTarget {
     private func filter(_ q: String) {
         query = q.trimmingCharacters(in: .whitespaces)
         tiles.forEach { $0.0.removeFromSuperview() }
-        let apps = AppCatalog.shared.all.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
+        let fits = { (a: DeskApp) in self.query.isEmpty || a.name.localizedCaseInsensitiveContains(self.query) }
+        let here = AppCatalog.shared.all.filter(fits), there = PhoneApps.installed.filter(fits)
+        let apps = here + there
+        hereCount = here.count
+        phoneTitle.isHidden = there.isEmpty
         tiles = apps.map { app in
             let t = StartTile(app: app)
             scroller.addSubview(t)
@@ -237,10 +272,13 @@ final class StartMenu: UIView, PointerTarget {
         scroller.frame = CGRect(x: p, y: top, width: bounds.width - p * 2, height: footer.frame.minY - top)
         hint.frame = CGRect(x: p, y: top + px(10), width: bounds.width - p * 2, height: px(24))
         let c = columns, w = scroller.bounds.width / CGFloat(c), h = px(100)
+        let hereHeight = CGFloat((hereCount + c - 1) / c) * h, title = phoneTitle.isHidden ? 0 : px(34)
+        phoneTitle.frame = CGRect(x: px(6), y: hereHeight, width: scroller.bounds.width - px(12), height: title)
         for (i, t) in tiles.enumerated() {
-            t.0.frame = CGRect(x: CGFloat(i % c) * w, y: CGFloat(i / c) * h, width: w, height: h).insetBy(dx: px(3), dy: px(3))
+            let n = i < hereCount ? i : i - hereCount, top = i < hereCount ? 0 : hereHeight + title
+            t.0.frame = CGRect(x: CGFloat(n % c) * w, y: top + CGFloat(n / c) * h, width: w, height: h).insetBy(dx: px(3), dy: px(3))
         }
-        contentHeight = CGFloat((tiles.count + c - 1) / c) * h
+        contentHeight = hereHeight + title + CGFloat((tiles.count - hereCount + c - 1) / c) * h
         scroller.bounds.origin.y = offset
     }
 
@@ -291,7 +329,6 @@ private final class StartTile: DeskButton {
 final class OverviewView: UIView, PointerTarget {
     init(frame: CGRect, windows: [WindowView]) {
         super.init(frame: frame)
-        backgroundColor = UIColor(white: 0, alpha: 0.72)
         if windows.isEmpty {
             let l = UILabel(frame: bounds)
             l.text = "No open windows"
@@ -307,10 +344,31 @@ final class OverviewView: UIView, PointerTarget {
         for (i, w) in windows.enumerated() {
             let c = CGRect(x: area.minX + CGFloat(i % cols) * cell.width, y: area.minY + CGFloat(i / cols) * cell.height,
                            width: cell.width, height: cell.height).insetBy(dx: px(16), dy: px(16))
-            addSubview(OverviewTile(window: w, cell: c))
+            // The window in front comes first here, and has to stay on top while they all move.
+            insertSubview(OverviewTile(window: w, cell: c), at: 0)
         }
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    private var tiles: [OverviewTile] { subviews.compactMap { $0 as? OverviewTile } }
+
+    /// The windows slide from where they are to their places in the overview.
+    func arrive() {
+        tiles.forEach { $0.pose(away: true) }
+        backgroundColor = .clear
+        Motion.spring(0.42) {
+            self.tiles.forEach { $0.pose(away: false) }
+            self.backgroundColor = UIColor(white: 0, alpha: 0.6)
+        }
+    }
+
+    func leave(_ done: @escaping () -> Void) {
+        if let front = tiles.first(where: { $0.isFront }) { bringSubviewToFront(front) }
+        Motion.spring(0.32, 1, {
+            self.tiles.forEach { $0.pose(away: true) }
+            self.backgroundColor = .clear
+        }, done: { done(); self.removeFromSuperview() })
+    }
 
     func pointer(_ e: PointerEvent) { if e.phase == .up { DesktopView.shared.toggleOverview() } }
 }
@@ -318,14 +376,29 @@ final class OverviewView: UIView, PointerTarget {
 private final class OverviewTile: UIView, PointerTarget {
     private weak var window_: WindowView?
     private let frameView = UIView()
+    private let caption = UILabel()
+    var isFront: Bool { window_ != nil && window_ === DesktopView.shared.active }
+
+    func pose(away: Bool) {
+        caption.alpha = away ? 0 : 1
+        guard away, !Motion.reduced, let w = window_, w.superview != nil, !w.isMinimized else {
+            frameView.transform = .identity
+            frameView.alpha = away ? 0 : 1
+            return
+        }
+        frameView.alpha = 1
+        let mine = CGRect(x: frameView.center.x - frameView.bounds.width / 2, y: frameView.center.y - frameView.bounds.height / 2,
+                          width: frameView.bounds.width, height: frameView.bounds.height)
+        frameView.transform = Motion.cover(mine, w.frame.offsetBy(dx: -frame.minX, dy: -frame.minY))
+    }
 
     init(window: WindowView, cell: CGRect) {
         window_ = window
         super.init(frame: cell)
-        let caption = px(28), size = window.bounds.size
-        let k = min(1, min(cell.width / max(size.width, 1), (cell.height - caption) / max(size.height, 1)))
+        let below = px(28), size = window.bounds.size
+        let k = min(1, min(cell.width / max(size.width, 1), (cell.height - below) / max(size.height, 1)))
         let w = size.width * k, h = size.height * k
-        frameView.frame = CGRect(x: (cell.width - w) / 2, y: (cell.height - caption - h) / 2, width: w, height: h)
+        frameView.frame = CGRect(x: (cell.width - w) / 2, y: (cell.height - below - h) / 2, width: w, height: h)
         frameView.backgroundColor = Theme.window
         frameView.layer.cornerRadius = px(8)
         frameView.clipsToBounds = true
@@ -339,7 +412,8 @@ private final class OverviewTile: UIView, PointerTarget {
             frameView.addSubview(i)
         }
         addSubview(frameView)
-        let l = UILabel(frame: CGRect(x: 0, y: frameView.frame.maxY + px(4), width: cell.width, height: px(22)))
+        let l = caption
+        l.frame = CGRect(x: 0, y: frameView.frame.maxY + px(4), width: cell.width, height: px(22))
         l.text = window.content.windowTitle
         l.textColor = .white
         l.textAlignment = .center
@@ -357,8 +431,8 @@ private final class OverviewTile: UIView, PointerTarget {
         case .up:
             guard let w = window_ else { return }
             if e.button == .left {
-                DesktopView.shared.toggleOverview()
                 DesktopView.shared.activate(w)
+                DesktopView.shared.toggleOverview()
             } else if e.button == .middle {
                 DesktopView.shared.toggleOverview()
                 w.requestClose()

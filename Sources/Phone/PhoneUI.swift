@@ -33,6 +33,12 @@ import PhotosUI
         present(p, done)
     }
 
+    func pickFolder(done: @escaping ([URL]) -> Void) {
+        let p = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+        p.delegate = self
+        present(p, done)
+    }
+
     func pickPhotos(done: @escaping ([URL]) -> Void) {
         var c = PHPickerConfiguration()
         c.selectionLimit = 0

@@ -6,6 +6,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Without this, videos on the monitor go silent when the phone's silent switch is on.
         try? AVAudioSession.sharedInstance().setCategory(.playback)
+        try? FileManager.default.removeItem(at: PhoneData.temporaryFolder)
         return true
     }
 
@@ -81,7 +82,7 @@ final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
         endTrip()
         trip = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endTrip() }
     }
-    func sceneWillEnterForeground(_ scene: UIScene) { endTrip() }
+    func sceneWillEnterForeground(_ scene: UIScene) { endTrip(); PhoneApps.refresh() }
     private func endTrip() {
         guard trip != .invalid else { return }
         UIApplication.shared.endBackgroundTask(trip)

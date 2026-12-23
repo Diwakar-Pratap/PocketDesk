@@ -136,6 +136,13 @@ final class WindowView: UIView, PointerTarget {
         setNeedsLayout()
     }
 
+    /// Moves the window without touching what is in it. Whole points, or its text would look blurred.
+    private func slide() {
+        normalFrame = clamped(normalFrame)
+        normalFrame.origin = CGPoint(x: normalFrame.minX.rounded(), y: normalFrame.minY.rounded())
+        center = CGPoint(x: normalFrame.midX, y: normalFrame.midY)
+    }
+
     /// Keeps enough of the title bar on screen to grab.
     private func clamped(_ f: CGRect) -> CGRect {
         let a = DesktopView.shared.workArea
@@ -155,7 +162,7 @@ final class WindowView: UIView, PointerTarget {
 
     func snap(_ s: State) {
         state = s
-        UIView.animate(withDuration: 0.16) {
+        Motion.spring {
             self.applyState()
             self.layoutIfNeeded()
         }
@@ -164,10 +171,12 @@ final class WindowView: UIView, PointerTarget {
 
     func toggleMax() { snap(state == .max ? .normal : .max) }
 
-    func popIn() {
+    /// Grows out of its taskbar icon, or a little from its own middle.
+    func popIn(from icon: CGRect? = nil) {
         alpha = 0
-        transform = CGAffineTransform(scaleX: 0.96, y: 0.96)
-        UIView.animate(withDuration: 0.14) { self.alpha = 1; self.transform = .identity }
+        if !Motion.reduced { transform = icon.map { Motion.cover(frame, $0) } ?? CGAffineTransform(scaleX: 0.92, y: 0.92) }
+        Motion.ease(icon == nil ? 0.12 : 0.2) { self.alpha = 1 }
+        Motion.spring(icon == nil ? 0.3 : 0.38) { self.transform = .identity }
     }
 
     func requestClose() {
@@ -261,10 +270,12 @@ final class WindowView: UIView, PointerTarget {
                 normalFrame = r
                 applyState()
             case .move(var offset, let start, var moving):
+                var wasSnapped = false
                 if !moving {
                     guard hypot(e.location.x - start.x, e.location.y - start.y) > 4 else { return }
                     moving = true
                     if state != .normal {
+                        wasSnapped = true
                         // Pulling a maximised or snapped window off keeps the pointer at the same spot along the title bar.
                         offset.x = normalFrame.width * (offset.x / max(bounds.width, 1))
                         state = .normal
@@ -272,7 +283,7 @@ final class WindowView: UIView, PointerTarget {
                 }
                 drag = .move(offset: offset, start: start, active: true)
                 normalFrame.origin = CGPoint(x: e.location.x - offset.x, y: e.location.y - offset.y)
-                applyState()
+                if wasSnapped { Motion.spring { self.applyState(); self.layoutIfNeeded() } } else { slide() }
                 let s = snapZone(e.location)
                 if s != snapTarget {
                     snapTarget = s

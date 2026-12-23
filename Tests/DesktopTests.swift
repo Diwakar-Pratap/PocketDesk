@@ -232,6 +232,41 @@ final class WindowTests: DeskCase {
         try await until("the desktop on the phone") { desk.bounds.size == CGSize(width: 1600, height: 900) }
     }
 
+    func testMinimiseRestoreAndOverview() async throws {
+        let w = try XCTUnwrap(desk.open(id: "calculator")), other = try XCTUnwrap(desk.open(id: "notes"))
+        try await pause(0.5)
+        let f = w.frame
+        desk.minimize(w)
+        XCTAssertTrue(w.isHidden)
+        desk.activate(w)
+        try await pause(0.6)
+        XCTAssertFalse(w.isHidden)
+        XCTAssertEqual(w.frame, f)
+        desk.toggleOverview()
+        try await pause(0.15)
+        try await shot("overview-opening")
+        try await pause(0.5)
+        try await shot("overview")
+        let tile = try XCTUnwrap(desk.subviews.compactMap { $0 as? OverviewView }.first?.subviews.first)
+        desk.movePointer(to: CGPoint(x: tile.frame.midX, y: tile.frame.midY))
+        desk.click()
+        try await pause(0.8)
+        XCTAssertTrue(desk.active === other, "the first picture is the window furthest back")
+        XCTAssertFalse(desk.subviews.contains { $0 is OverviewView })
+        XCTAssertTrue(w.superview?.alpha == 1)
+    }
+
+    /// Apple's Maps and Messages are on every simulated iPhone.
+    func testAppsOnThePhoneAreListed() async throws {
+        PhoneApps.refresh()
+        let names = PhoneApps.installed.map(\.name)
+        XCTAssertTrue(names.contains("Maps"), "found \(names)")
+        XCTAssertFalse(names.contains("Netflix"))
+        desk.toggleStart()
+        try await shot("start-menu")
+        desk.closeStart()
+    }
+
     func testDialogGetsTheKeyboardAndGivesItBack() async throws {
         desk.open(id: "browser")
         try await pause(0.2)
@@ -411,6 +446,27 @@ final class WebInputTests: DeskCase {
         try await until("the page to scroll") { Double(try await value("scrollY")) ?? 0 > 200 }
     }
 
+    /// After the first step the app moves the page, or a box in it, by itself. The page has to notice all the same.
+    func testScrollingGoesOnWithoutAskingThePage() async throws {
+        try await page("<div id=l style='height:150px;overflow:auto;border:1px solid'><div style='height:9000px'>list</div></div><div style='height:9000px'>page</div>")
+        for (what, spot, expr) in [("list", try await at("#l"), "l.scrollTop"), ("page", pane.convert(CGPoint(x: 300, y: 500), to: desk), "scrollY")] {
+            desk.movePointer(to: spot)
+            let before = pane.glides
+            for _ in 0..<30 { desk.scroll(CGVector(dx: 0, dy: 20)); try await pause(0.02) }
+            try await until("the \(what) to arrive where it was sent") { abs((Double(try await value(expr)) ?? 0) - 600) < 3 }
+            XCTAssertGreaterThan(pane.glides, before + 10, "the \(what) should have been moved directly")
+        }
+    }
+
+    func testAPageThatHandlesTheWheelKeepsIt() async throws {
+        try await page("<div style='height:9000px'>map</div><script>addEventListener('wheel', e => { e.preventDefault(); log.push(e.deltaY) }, { passive: false })</script>")
+        desk.movePointer(to: pane.convert(CGPoint(x: 300, y: 300), to: desk))
+        for _ in 0..<5 { desk.scroll(CGVector(dx: 0, dy: 20)); try await pause(0.05) }
+        try await settle("100", "log.reduce((a, b) => a + b, 0)")
+        try await check("scrollY", "0")
+        XCTAssertEqual(pane.glides, 0)
+    }
+
     func testCopyAndRightClickMenu() async throws {
         try await page("<p id=p style='display:inline-block'>Copythis</p>")
         click(try await at("#p"), times: 2)
@@ -575,6 +631,49 @@ final class BuiltinAppTests: DeskCase {
             return (try? await run(e, "document.querySelector('#text').value")) == "from a file"
         }
         _ = w
+    }
+
+    func testThePhonesPhotosContactsAndCalendar() async throws {
+        pane = (desk.open(id: "photos")?.content as? BuiltinContent)?.pane
+        try await until("a photo to be drawn", 20) { (Double(try await value("document.querySelector('.pic img')?.naturalWidth")) ?? 0) > 10 }
+        click(try await at(".pic"))
+        try await until("the large photo", 20) { (Double(try await value("big.naturalWidth")) ?? 0) > 400 }
+        try await shot("photos")
+        click(try await at("#save"))
+        try await until("the copy in Files", 20) { try FileStore.shared.list("").contains { $0["kind"] as? String == "image" } }
+        for f in try FileStore.shared.list("") where f["kind"] as? String == "image" { try FileStore.shared.delete(f["path"] as! String) }
+
+        pane = (desk.open(id: "contacts")?.content as? BuiltinContent)?.pane
+        try await until("a contact", 20) { (Double(try await value("document.querySelectorAll('.one').length")) ?? 0) > 1 }
+        click(try await at(".one"))
+        try await until("the contact's details") { try await value("document.querySelectorAll('.way').length") != "0" }
+        try await shot("contacts")
+
+        pane = (desk.open(id: "calendar")?.content as? BuiltinContent)?.pane
+        try await until("the calendar", 20) { try await value("document.querySelectorAll('.day').length") != "0" }
+        try await pause(0.5)
+        try await check("problem", "")
+        click(try await at("#title"))
+        try await until("the keyboard to be wanted") { pane.wantsKeyboard }
+        type("PocketDesk test")
+        try await settle("PocketDesk test", "document.querySelector('#title').value")
+        desk.key(.named("Enter"))
+        try await until("the new event", 10) { try await value("list.innerText").contains("PocketDesk test") }
+        try await shot("calendar")
+    }
+
+    func testAFolderFromElsewhereOnThePhone() async throws {
+        let away = FileManager.default.temporaryDirectory.appendingPathComponent("Work-\(UUID().uuidString.prefix(4))")
+        try FileManager.default.createDirectory(at: away, withIntermediateDirectories: true)
+        try Data("hello".utf8).write(to: away.appendingPathComponent("a.txt"))
+        let files = FileStore.shared, name = try files.link(away)
+        XCTAssertEqual(try files.list(name).first?["path"] as? String, name + "/a.txt")
+        XCTAssertEqual(try files.readText(name + "/a.txt"), "hello")
+        XCTAssertThrowsError(try files.resolve(name + "/../x"))
+        XCTAssertThrowsError(try files.delete(name))
+        files.unlink(name)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: away.appendingPathComponent("a.txt").path))
+        XCTAssertFalse(try files.list("").contains { $0["path"] as? String == name })
     }
 
     func testSettingsChangeTheDesktop() async throws {

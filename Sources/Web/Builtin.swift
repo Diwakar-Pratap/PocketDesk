@@ -86,6 +86,7 @@ final class BuiltinBridge: NSObject, WKScriptMessageHandlerWithReply {
               let body = m.body as? [String: Any], let method = body["method"] as? String else { replyHandler(nil, "Not allowed"); return }
         let a = body["args"] as? [String: Any] ?? [:]
         do {
+            if PhoneData.shared.handle(method, a, replyHandler) { return }
             if try !later(method, a, owner, replyHandler) { replyHandler(try now(method, a, owner) ?? NSNull(), nil) }
         } catch { replyHandler(nil, error.localizedDescription) }
     }
@@ -104,6 +105,12 @@ final class BuiltinBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "ui.prompt":
             desk.dialog(try str(a, "title"), a["message"] as? String ?? "", buttons: ["Cancel", a["ok"] as? String ?? "OK"], input: a["value"] as? String ?? "") { i, t in
                 reply(i == 1 ? t as Any : NSNull(), nil)
+            }
+        case "files.link":
+            desk.toast("Choose a folder on your phone")
+            PhoneUI.shared.pickFolder { urls in
+                guard let u = urls.first else { reply(NSNull(), nil); return }
+                do { reply(try FileStore.shared.link(u), nil) } catch { reply(nil, error.localizedDescription) }
             }
         case "files.import", "files.importPhotos":
             let folder = try str(a, "path")
@@ -143,6 +150,7 @@ final class BuiltinBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "files.delete": try files.delete(try str(a, "path"))
         case "files.read": return try files.readText(try str(a, "path"))
         case "files.write": return try files.writeText(try str(a, "path"), try str(a, "text"), isNew: a["isNew"] as? Bool ?? false)
+        case "files.unlink": files.unlink(try str(a, "path"))
         case "files.open": desk.openFile(try files.existing(try str(a, "path")))
         case "files.share": PhoneUI.shared.share([try files.existing(try str(a, "path"))]); desk.toast("Sharing options are on your phone")
         case "apps.list": return AppCatalog.shared.custom.map { ["id": $0.id, "name": $0.name, "url": $0.url ?? ""] }

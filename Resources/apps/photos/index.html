@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Photos</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+aside { width: 200px; background: var(--side); border-right: 1px solid var(--line); padding: 10px 8px; overflow: auto; flex: none; }
+aside button { display: flex; width: 100%; gap: 8px; text-align: left; padding: 8px 10px; }
+aside button.on { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+#grid { flex: 1; overflow: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; align-content: start; }
+#grid h2 { grid-column: 1 / -1; font-size: 15px; margin: 12px 4px 4px; } #grid h2:first-child { margin-top: 0; }
+.pic { position: relative; padding-top: 100%; border-radius: 6px; overflow: hidden; background: var(--card); }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pic[data-pd-hover], .pic:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pic span { position: absolute; right: 6px; bottom: 4px; color: #fff; font-size: 12px; font-weight: 600; text-shadow: 0 1px 3px #000; }
+.empty { grid-column: 1 / -1; padding-top: 90px; }
+#one { position: fixed; inset: 0; background: #0b0c0e; color: #fff; display: flex; flex-direction: column; }
+#one[hidden] { display: none; }
+#one header { display: flex; align-items: center; gap: 6px; padding: 8px 12px; }
+#stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+</style>
+<aside id="albums"></aside><div id="grid"></div>
+<div id="one" hidden><header><button id="back">‹ All photos</button><span id="when" class="grow cut"></span><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button><button id="play">Open</button><button id="save">Copy to Files</button></header><div id="stage"><img id="big" alt=""></div></div>
+<script src="../shared/desk.js"></script>
+<script>
+let album = '', items = [], total = 0, loading = false, month = '', at = -1, round = 0;
+const src = (size, id) => `pdphoto://${size}/${encodeURIComponent(id)}`;
+const length = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+async function more() {
+  if (loading || (items.length && items.length >= total)) return;
+  loading = true;
+  const mine = round;
+  let r;
+  try { r = await desk.call('photos.list', { album, from: items.length }); } catch (e) {
+    $('#grid').replaceChildren(el('div', { className: 'empty' }, el('p', { textContent: String(e.message || e) }), el('button', { className: 'line', textContent: 'Open Settings on the phone', onclick: () => desk.call('phone.settings') })));
+  }
+  loading = false;
+  if (mine !== round) return more();
+  if (!r) return;
+  total = r.total;
+  for (const p of r.items) {
+    const n = items.push(p) - 1, m = new Date(p.at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    if (m !== month) { month = m; $('#grid').append(el('h2', { textContent: m })); }
+    const d = el('div', { className: 'pic' }, el('img', { loading: 'lazy', src: src('small', p.id), alt: '' }), p.video ? el('span', { textContent: '▶ ' + length(p.seconds) }) : null);
+    d.addEventListener('click', () => show(n));
+    $('#grid').append(d);
+  }
+  if (!total) $('#grid').replaceChildren(el('div', { className: 'empty', textContent: 'No photos here.' }));
+  if ($('#grid').scrollHeight <= $('#grid').clientHeight + 50 && items.length < total) more();
+}
+function choose(id) {
+  album = id; items = []; total = 0; month = ''; round++;
+  for (const b of $('#albums').children) b.classList.toggle('on', b.dataset.id === id);
+  $('#grid').replaceChildren(); $('#grid').scrollTop = 0;
+  return more();
+}
+function show(n) {
+  const p = items[n];
+  if (!p) return;
+  at = n;
+  $('#one').hidden = false;
+  $('#big').src = src('small', p.id);
+  const full = new Image();
+  full.onload = () => { if (at === n) $('#big').src = full.src; };
+  full.src = src('large', p.id);
+  $('#when').textContent = new Date(p.at).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
+  $('#play').textContent = p.video ? 'Play video' : 'Open in a window';
+  $('#prev').disabled = !n; $('#next').disabled = n >= items.length - 1;
+  if (n > items.length - 10) more().then?.(() => { $('#next').disabled = at >= items.length - 1; });
+}
+const close = () => { $('#one').hidden = true; at = -1; };
+$('#back').addEventListener('click', close);
+$('#prev').addEventListener('click', () => show(at - 1));
+$('#next').addEventListener('click', () => show(at + 1));
+$('#play').addEventListener('click', () => desk.attempt(desk.call('photos.open', { id: items[at].id })));
+$('#save').addEventListener('click', async () => { const name = await desk.attempt(desk.call('photos.save', { id: items[at].id })); if (name) desk.toast('Copied to Files as ' + name); });
+$('#grid').addEventListener('scroll', () => { const g = $('#grid'); if (g.scrollTop + g.clientHeight > g.scrollHeight - 1500) more(); });
+document.addEventListener('keydown', (e) => {
+  if (at < 0) return;
+  if (e.key === 'ArrowLeft') show(at - 1); else if (e.key === 'ArrowRight') show(at + 1); else if (e.key === 'Escape') close(); else return;
+  e.preventDefault();
+});
+desk.ready(async () => {
+  const add = (id, name, count) => { const b = el('button', {}, el('span', { className: 'grow cut', textContent: name }), el('span', { className: 'sub', textContent: count || '' })); b.dataset.id = id; b.addEventListener('click', () => choose(id)); $('#albums').append(b); };
+  add('', 'All photos');
+  // Not awaited: iOS may still be asking for permission, and typing waits until this is done.
+  choose('').then(async () => { if (items.length) for (const a of await desk.call('photos.albums')) add(a.id, a.name, a.count); });
+});
+</script></html>

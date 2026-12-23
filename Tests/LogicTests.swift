@@ -112,6 +112,25 @@ final class TrackpadGestureTests: XCTestCase {
         XCTAssertEqual(out, [.press, .release])
     }
 
+    func testASmallSlideMovesThePointer() {
+        g.began(1, .zero, 0)
+        for i in 1...30 { g.moved([(1, CGPoint(x: Double(i) * 0.3, y: 0))], Double(i) * 0.016) }
+        XCTAssertTrue(out.contains { if case .move = $0 { return true } else { return false } })
+        g.ended([1], 0.5)
+        XCTAssertFalse(out.contains(.click))
+    }
+
+    @MainActor func testMovementIsSpreadButNothingIsLost() {
+        var left = CGVector(dx: 100, dy: -40), sum = CGVector.zero, n = 0
+        while left != .zero, n < 60 {
+            let d = InputPacer.take(&left, 1.0 / 60, 0.007)
+            sum.dx += d.dx; sum.dy += d.dy; n += 1
+        }
+        XCTAssertEqual(sum.dx, 100, accuracy: 0.001)
+        XCTAssertEqual(sum.dy, -40, accuracy: 0.001)
+        XCTAssertLessThan(n, 6, "the pointer must not trail behind")
+    }
+
     func testSlowMovementIsFinerThanFast() {
         XCTAssertLessThan(TrackpadGesture.gain(20), 1)
         XCTAssertGreaterThan(TrackpadGesture.gain(1500), 2.5)

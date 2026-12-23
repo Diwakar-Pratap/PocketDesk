@@ -22,7 +22,7 @@ run() {
   TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test "${common[@]}" "$@" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 2>&1 |
     grep --line-buffered -vE "CHHaptic|hapticpattern|ProcessSuspension" | tee -a out/full.log | # The simulator can't vibrate and says so at every tap.
-    grep --line-buffered -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:"
+    grep --line-buffered -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:|^Speed:"
 }
 
 # Now and then the Macs hang long enough for iOS to kill WebKit's processes, so tests that failed run once more. The log shows both.
@@ -40,7 +40,15 @@ run_twice() {
 for part in "$@"; do
   case $part in
     web) run_twice -only-testing:PocketDeskTests/WebInputTests || result=1 ;;
-    tests) run_twice -skip-testing:PocketDeskTests/WebInputTests -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
+    tests)
+      # The app may see the simulated phone's sample photos, contacts and calendar without anyone there to allow it.
+      xcodebuild build "${common[@]}" 2>&1 | tee -a out/full.log | grep --line-buffered -E "error:|BUILD" || result=1
+      id=$(xcrun simctl list devices available | grep -F "$phone (" | tail -1 | grep -oE "[0-9A-F-]{36}")
+      xcrun simctl boot "$id" 2>/dev/null
+      xcrun simctl bootstatus "$id" -b > /dev/null
+      xcrun simctl install "$id" DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+      for what in photos contacts calendar; do xcrun simctl privacy "$id" grant $what app.pocketdesk.PocketDesk || echo "error: could not allow $what" | tee -a out/full.log; done
+      run_twice -skip-testing:PocketDeskTests/WebInputTests -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
     sites) run -only-testing:PocketDeskTests/SiteTests || true ;;
     monitor)
       if xcodebuild build "${common[@]}" 2>&1 | tee -a out/full.log | grep --line-buffered -E "error:|BUILD"; then

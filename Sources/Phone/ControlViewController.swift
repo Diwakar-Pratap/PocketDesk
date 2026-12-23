@@ -96,6 +96,7 @@ final class ControlViewController: UIViewController {
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.updateShade() } }
         registerMonitor()
         displaysChanged()
+        PhoneApps.refresh()
         DesktopView.shared.restoreSession()
     }
 

@@ -35,7 +35,7 @@ import GameController
             MainActor.assumeIsolated {
                 guard let self else { return }
                 let v = CGFloat(hypot(dx, dy)), k = CGFloat(Prefs.shared.pointerSpeed) * (1 + min(v / 18, 1.6))
-                DesktopView.shared.movePointer(by: CGVector(dx: CGFloat(dx) * k, dy: -CGFloat(dy) * k), mods: self.mods())
+                InputPacer.shared.move(by: CGVector(dx: CGFloat(dx) * k, dy: -CGFloat(dy) * k), mods: self.mods())
             }
         }
         let press: (PointerButton) -> GCControllerButtonValueChangedHandler = { b in
@@ -44,6 +44,7 @@ import GameController
                     guard let self else { return }
                     self.lastButton = CACurrentMediaTime()
                     if down { self.held.insert(b); self.onPress() } else { self.held.remove(b) }
+                    InputPacer.shared.flush()
                     DesktopView.shared.button(b, down: down, mods: self.mods())
                 }
             }
@@ -54,7 +55,7 @@ import GameController
         input.scroll.valueChangedHandler = { [weak self] _, x, y in
             MainActor.assumeIsolated {
                 let s: CGFloat = Prefs.shared.naturalScroll ? -1 : 1
-                DesktopView.shared.scroll(CGVector(dx: CGFloat(x) * 12 * s, dy: CGFloat(y) * 12 * s), mods: self?.mods() ?? [])
+                InputPacer.shared.scroll(by: CGVector(dx: CGFloat(x) * 12 * s, dy: CGFloat(y) * 12 * s), mods: self?.mods() ?? [], wheel: true)
             }
         }
     }

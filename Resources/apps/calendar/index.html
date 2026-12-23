@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Calendar</title>
+<link rel="stylesheet" href="../shared/desk.css">
+<style>
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 6px; padding: 12px 16px; } h1 { font-size: 20px; margin: 0; }
+#names, #days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#names span { padding: 4px 9px; font-size: 12px; } #days { flex: 1; grid-auto-rows: minmax(0, 1fr); border-top: 1px solid var(--line); }
+.day { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 5px; overflow: hidden; min-height: 0; }
+.day[data-pd-hover], .day:hover { background: var(--hover); } .day.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.day.other { opacity: .42; } .day > b { display: inline-block; min-width: 24px; text-align: center; font-weight: 500; font-size: 13px; padding: 2px 4px; border-radius: 12px; }
+.day.today > b { background: var(--accent); color: #fff; }
+.ev { font-size: 11.5px; line-height: 17px; padding: 0 5px; margin-top: 2px; border-radius: 4px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 24%, transparent); }
+aside { width: 280px; background: var(--side); border-left: 1px solid var(--line); padding: 16px; overflow: auto; flex: none; }
+aside h2 { font-size: 16px; margin: 0 0 10px; } .full { border-left: 4px solid var(--c); padding: 3px 10px; margin-bottom: 12px; } .full b { font-weight: 600; } .full small { display: block; color: var(--sub); }
+form { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; display: grid; gap: 8px; } form div { display: flex; gap: 8px; align-items: center; } form div input { width: 0; flex: 1; }
+</style>
+<main><header><h1 id="month" class="grow"></h1><button id="prev" class="line" aria-label="Previous month">‹</button><button id="now" class="line">Today</button><button id="next" class="line" aria-label="Next month">›</button></header><div id="names" class="sub"></div><div id="days"></div></main>
+<aside><h2 id="date"></h2><div id="list"></div>
+<form id="add"><input id="title" type="text" placeholder="New event" aria-label="New event"><div><input id="from" type="text" value="9:00" aria-label="From"><span class="sub">to</span><input id="to" type="text" value="10:00" aria-label="To"></div><button class="main">Add to calendar</button></form></aside>
+<script src="../shared/desk.js"></script>
+<script>
+const DAY = 864e5, start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()), plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+let day = start(new Date()), month = new Date(day.getFullYear(), day.getMonth(), 1), events = [], problem = '';
+const time = (t) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+const on = (d) => events.filter((e) => e.from < +plus(d, 1) && (e.to > +d || e.from >= +d));
+function draw() {
+  const today = +start(new Date()), first = plus(month, -((month.getDay() + 6) % 7)), weeks = Math.ceil((((month.getDay() + 6) % 7) + new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()) / 7);
+  $('#month').textContent = month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  $('#names').replaceChildren(...Array.from({ length: 7 }, (_, i) => el('span', { textContent: plus(first, i).toLocaleDateString(undefined, { weekday: 'short' }) })));
+  $('#days').replaceChildren(...Array.from({ length: weeks * 7 }, (_, i) => {
+    const d = plus(first, i), list = on(d), show = list.length > 3 ? list.slice(0, 2) : list;
+    const c = el('div', { className: 'day' + (d.getMonth() !== month.getMonth() ? ' other' : '') + (+d === today ? ' today' : '') + (+d === +day ? ' on' : '') }, el('b', { textContent: d.getDate() }),
+      ...show.map((e) => { const x = el('div', { className: 'ev cut', textContent: e.title }); x.style.setProperty('--c', e.color); return x; }),
+      list.length > show.length ? el('div', { className: 'sub', style: 'font-size: 11px; padding: 2px 5px', textContent: `${list.length - show.length} more` }) : null);
+    c.addEventListener('click', () => { day = d; draw(); });
+    return c;
+  }));
+  $('#date').textContent = day.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const list = on(day);
+  $('#list').replaceChildren(...(problem ? [el('p', { className: 'sub', textContent: problem }), el('button', { className: 'line', textContent: 'Open Settings on the phone', onclick: () => desk.call('phone.settings') })] : list.length ? list.map((e) => {
+    const x = el('div', { className: 'full' }, el('b', { textContent: e.title }), el('small', { textContent: e.allDay ? 'All day' : `${time(e.from)} to ${time(e.to)}` }), e.place ? el('small', { textContent: e.place }) : null);
+    x.style.setProperty('--c', e.color);
+    return x;
+  }) : [el('p', { className: 'sub', textContent: 'Nothing planned.' })]));
+}
+async function load() {
+  const m = month;
+  draw();
+  try { const r = await desk.call('calendar.list', { from: +plus(m, -7), to: +plus(m, 45) }); if (m !== month) return; events = r; problem = ''; } catch (e) { problem = String(e.message || e); }
+  draw();
+}
+const go = (n) => { month = new Date(month.getFullYear(), month.getMonth() + n, 1); load(); };
+$('#prev').addEventListener('click', () => go(-1));
+$('#next').addEventListener('click', () => go(1));
+$('#now').addEventListener('click', () => { day = start(new Date()); month = new Date(day.getFullYear(), day.getMonth(), 1); load(); });
+/// "9", "9:30", "14.15" or "2:15 pm"
+function clock(s) {
+  const m = /^\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*$/i.exec(s);
+  if (!m) return null;
+  let h = +m[1]; const min = +(m[2] || 0), half = (m[3] || '').toLowerCase();
+  if (half) { if (h < 1 || h > 12) return null; h = (h % 12) + (half === 'pm' ? 12 : 0); }
+  return h < 24 && min < 60 ? new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, min) : null;
+}
+$('#add').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = $('#title').value.trim(), from = clock($('#from').value), to = clock($('#to').value);
+  if (!title) return desk.toast('Give the event a name first');
+  if (!from || !to || to < from) return desk.toast('Those times don’t work. Try 9:00 to 10:00.');
+  const where = await desk.attempt(desk.call('calendar.add', { title, from: +from, to: +to }));
+  if (where) { $('#title').value = ''; desk.toast(`Added to ${where}`); load(); }
+});
+// Not awaited: iOS may still be asking for permission, and typing waits until this is done.
+desk.ready(() => { load(); });
+</script></html>

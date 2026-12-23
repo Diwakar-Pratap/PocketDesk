@@ -25,6 +25,9 @@ final class TrackpadGesture {
     private var most = 0
     private var began: TimeInterval = 0
     private var moved = false
+    /// How far a single finger has been from where it landed. Fingers roll a little when they tap.
+    private var far: CGFloat = 0
+    private var pace: CGFloat = 0
     private var dragging = false
     private var swiped = false
     private var lastTap: TimeInterval = -10
@@ -33,6 +36,8 @@ final class TrackpadGesture {
     private var velocity = CGVector.zero
 
     static let slop: CGFloat = 7
+    /// A single finger starts moving the pointer sooner than that, or small movements would feel stuck.
+    static let start: CGFloat = 3.8
     static let tapTime: TimeInterval = 0.24
     static let holdTime: TimeInterval = 0.38
     static let doubleTime: TimeInterval = 0.28
@@ -47,6 +52,8 @@ final class TrackpadGesture {
             emit(.stopFling)
             most = 0
             moved = false
+            far = 0
+            pace = 0
             swiped = false
             began = t
             velocity = .zero
@@ -69,8 +76,9 @@ final class TrackpadGesture {
             fingers[c.id]!.last = c.point
         }
         guard n > 0 else { return }
+        far = fingers.values.reduce(far) { max($0, hypot($1.last.x - $1.start.x, $1.last.y - $1.start.y)) }
         if !moved {
-            guard fingers.values.contains(where: { hypot($0.last.x - $0.start.x, $0.last.y - $0.start.y) > TrackpadGesture.slop }) else { return }
+            guard far > (most == 1 && !tapThenTouch ? TrackpadGesture.start : TrackpadGesture.slop) else { return }
             moved = true
             if most == 1, tapThenTouch, !dragging { dragging = true; emit(.press) }
             lastTime = t
@@ -80,7 +88,10 @@ final class TrackpadGesture {
         lastTime = t
         if fingers.count == 1, most == 1 || dragging {
             let d = CGVector(dx: sum.dx, dy: sum.dy)
-            let g = TrackpadGesture.gain(hypot(d.dx, d.dy) / CGFloat(dt)) * speed
+            // Averaged, because the speed between two reports is uneven even when the finger isn't.
+            let now = hypot(d.dx, d.dy) / CGFloat(dt)
+            pace = pace == 0 ? now : pace * 0.6 + now * 0.4
+            let g = TrackpadGesture.gain(pace) * speed
             emit(.move(d.dx * g, d.dy * g))
         } else if most == 2, fingers.count == 2 {
             // Both fingers report separately; averaging keeps scrolling at finger speed.
@@ -101,7 +112,7 @@ final class TrackpadGesture {
 
     /// Called a moment after a touch starts. A still finger picks up whatever is under the pointer.
     func held(_ t: TimeInterval) -> Bool {
-        guard fingers.count == 1, most == 1, !moved, !dragging, t - began >= TrackpadGesture.holdTime - 0.02 else { return false }
+        guard fingers.count == 1, most == 1, far <= TrackpadGesture.slop, !dragging, t - began >= TrackpadGesture.holdTime - 0.02 else { return false }
         dragging = true
         emit(.press)
         return true
@@ -112,7 +123,7 @@ final class TrackpadGesture {
         for i in ids { fingers[i] = nil }
         if scrolling, t - lastTime < 0.06, hypot(velocity.dx, velocity.dy) > 120 { emit(.fling(velocity.dx, velocity.dy)) }
         guard fingers.isEmpty else { return }
-        let tap = !moved && t - began < TrackpadGesture.tapTime
+        let tap = (!moved || (most == 1 && far <= TrackpadGesture.slop)) && t - began < TrackpadGesture.tapTime
         if dragging {
             dragging = false
             emit(.release)

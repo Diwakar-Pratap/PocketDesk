@@ -15,7 +15,7 @@ aside button.on { background: color-mix(in srgb, var(--accent) 26%, transparent)
 #one[hidden] { display: none; }
 #one header { display: flex; align-items: center; gap: 6px; padding: 8px 12px; }
 #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-#stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#stage img { width: 100%; height: 100%; object-fit: contain; }
 </style>
 <aside id="albums"></aside><div id="grid"></div>
 <div id="one" hidden><header><button id="back">‹ All photos</button><span id="when" class="grow cut"></span><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button><button id="play">Open</button><button id="save">Copy to Files</button></header><div id="stage"><img id="big" alt=""></div></div>

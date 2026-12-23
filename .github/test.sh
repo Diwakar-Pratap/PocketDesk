@@ -21,7 +21,7 @@ run() {
   # GitHub's Macs can be slow, so the tests wait up to three times as long for things to happen.
   TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test "${common[@]}" "$@" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 2>&1 |
-    grep --line-buffered -vE "CHHaptic|hapticpattern|ProcessSuspension|canOpenURL: failed" | tee -a out/full.log | # The simulator can't vibrate, and has few apps, and says so each time.
+    grep --line-buffered -vE "CHHaptic|hapticpattern|ProcessSuspension|canOpenURL: failed|DownloadFailed" | tee -a out/full.log | # The simulator can't vibrate, and has few apps, and says so each time.
     grep --line-buffered -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:|^Speed:"
 }
 
@@ -49,6 +49,10 @@ for part in "$@"; do
       xcrun simctl install "$id" DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
       xcrun simctl addmedia "$id" docs/desktop.png
       for what in photos contacts calendar; do xcrun simctl privacy "$id" grant $what app.pocketdesk.PocketDesk || echo "error: could not allow $what" | tee -a out/full.log; done
+      # simctl notes this in an old form, which iOS takes for "not asked yet" where photos are concerned.
+      xcrun simctl shutdown "$id"
+      sqlite3 ~/Library/Developer/CoreSimulator/Devices/"$id"/data/Library/TCC/TCC.db "update access set auth_version = 2 where service = 'kTCCServicePhotos'"
+      xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
       run_twice -skip-testing:PocketDeskTests/WebInputTests -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
     sites) run -only-testing:PocketDeskTests/SiteTests || true ;;
     monitor)

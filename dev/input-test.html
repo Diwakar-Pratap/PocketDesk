@@ -16,6 +16,12 @@
 <span id="card" draggable="true" style="padding:4px 12px;background:#cde">card</span> <span id="zone" style="padding:4px 40px;background:#dec">zone</span>
 <br><iframe id="same"></iframe><iframe id="other" allow="fullscreen"></iframe>
 <pre id="out">running</pre>
+<script>
+// The drawn text cursor sits in a closed box, so the box is remembered here as it is made.
+let drawn = null;
+const attach = Element.prototype.attachShadow;
+Element.prototype.attachShadow = function (o) { const s = attach.call(this, o); if (this.style.zIndex === '2147483647') drawn = s; return s; };
+</script>
 <script src="/dev/native.js"></script><script src="/page.js"></script><script src="/input.js"></script>
 <script>
 const log = [], res = [], $ = (i) => document.getElementById(i);
@@ -64,6 +70,9 @@ const tests = {
     em.focus(); ok("so do those of the page's own focus()", [...seen.splice(0), ...l2.splice(0)], ['blur', 'focusout', 'focus']);
     q.focus(); q.setSelectionRange(4, 4);
     await type('-'); ok('insert at caret', q.value, 'abcd-efghij');
+    const off = () => (drawn?.firstChild ? Math.round(drawn.firstChild.getBoundingClientRect().top - q.getBoundingClientRect().top) : 'none');
+    await sleep(200); const at = off(); q.style.position = 'relative'; q.style.top = '30px'; await sleep(400);
+    ok('the text cursor follows a field that moves', typeof at === 'number' && Math.abs(off() - at) < 2, true); q.style.top = '';
     await key('End'); await key('Backspace'); ok('end, backspace', q.value, 'abcd-efghi');
     await key('a', 2); await type('x'); ok('select all, replace', q.value, 'x');
     await key('z', 2); ok('undo', q.value === 'x', false);

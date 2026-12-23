@@ -357,7 +357,14 @@
     if (caret && !S.quiet) {
       caret.width = 1.5;
       const c = box(caret, el && getComputedStyle(el).caretColor.startsWith('rgb') ? getComputedStyle(el).caretColor : color, '1');
-      blink = setInterval(() => { c.style.opacity = c.style.opacity === '1' ? '0' : '1'; }, 530);
+      // A page can also move the field or change its text without any event, so that is looked for between blinks.
+      const where = () => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, field ? el.value.length : 0].join(); };
+      const was = where();
+      let n = 0;
+      blink = setInterval(() => {
+        if (where() !== was) { redraw(); return; }
+        if (++n % 5 === 0) c.style.opacity = c.style.opacity === '1' ? '0' : '1';
+      }, 106);
     }
   }
   function redraw() { if (!drawQueued) { drawQueued = true; requestAnimationFrame(draw); } }

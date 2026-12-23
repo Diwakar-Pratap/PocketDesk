@@ -19,18 +19,28 @@ done
 
 run() {
   # GitHub's Macs can be slow, so the tests wait up to three times as long for things to happen.
-  # Now and then they also hang long enough for iOS to kill WebKit's processes, so a failed test gets a second try. The log shows both.
   TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test "${common[@]}" "$@" \
-    -retry-tests-on-failure -test-iterations 2 \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 2>&1 |
     grep --line-buffered -vE "CHHaptic|hapticpattern|ProcessSuspension" | tee -a out/full.log | # The simulator can't vibrate and says so at every tap.
     grep --line-buffered -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:"
 }
 
+# Now and then the Macs hang long enough for iOS to kill WebKit's processes, so tests that failed run once more. The log shows both.
+run_twice() {
+  local before=$(wc -l < out/full.log 2>/dev/null || echo 0) again=() t
+  run "$@" && return
+  for t in $(tail -n +$((before + 1)) out/full.log | grep -oE "Test Case '-\[[^]]+\]' failed" | sed -E "s/.*-\[([A-Za-z]+)\.([A-Za-z]+) ([A-Za-z0-9_]+)\].*/\1\/\2\/\3/" | sort -u); do
+    again+=("-only-testing:$t")
+  done
+  [ ${#again[@]} -gt 0 ] && [ ${#again[@]} -le 4 ] || return 1
+  echo "ok: some tests failed and run again: ${again[*]}" | tee -a out/full.log
+  run "${again[@]}"
+}
+
 for part in "$@"; do
   case $part in
-    web) run -only-testing:PocketDeskTests/WebInputTests || result=1 ;;
-    tests) run -skip-testing:PocketDeskTests/WebInputTests -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
+    web) run_twice -only-testing:PocketDeskTests/WebInputTests || result=1 ;;
+    tests) run_twice -skip-testing:PocketDeskTests/WebInputTests -skip-testing:PocketDeskTests/SiteTests || result=1 ;;
     sites) run -only-testing:PocketDeskTests/SiteTests || true ;;
     monitor)
       if xcodebuild build "${common[@]}" 2>&1 | tee -a out/full.log | grep --line-buffered -E "error:|BUILD"; then

@@ -127,28 +127,39 @@ use_it() {
   choose I/O Keyboard "Connect Hardware Keyboard"
 }
 
-xcrun simctl boot "$ID" 2>/dev/null
-xcrun simctl bootstatus "$ID" -b > /dev/null
-[ -d "$SIMULATOR" ] && open -a "$SIMULATOR" --args -CurrentDeviceUDID "$ID"
-echo "Monitor: $name, built with $(plutil -extract DTSDKName raw "$APP/Info.plist"), on $(xcrun simctl list devices | grep -B99 "$ID" | grep -- '^--' | tail -1)"
-xcrun simctl install "$ID" "$APP"
-start_app
-phone_picture alone
-monitor 1920x1080
-picture 1080p
-phone_picture phone
-[ -d "$SIMULATOR" ] && use_it
-monitor off
-phone_picture unplugged
-monitor 3840x2160
-picture 4k
-start_app # Now with the monitor already connected.
-filled 3840x2160
-picture 4k-restart
-phone_picture 4k-phone
-grep -E "^Monitor|error" "$log" | cut -c1-300 | head -40
-monitor off
-xcrun simctl terminate "$ID" app.pocketdesk.PocketDesk 2>/dev/null
-sleep 2
-phone_picture home # Shows the app's icon.
+whole() {
+  result=0
+  xcrun simctl boot "$ID" 2>/dev/null
+  xcrun simctl bootstatus "$ID" -b > /dev/null
+  [ -d "$SIMULATOR" ] && open -a "$SIMULATOR" --args -CurrentDeviceUDID "$ID"
+  echo "Monitor: $name, built with $(plutil -extract DTSDKName raw "$APP/Info.plist"), on $(xcrun simctl list devices | grep -B99 "$ID" | grep -- '^--' | tail -1)"
+  xcrun simctl install "$ID" "$APP"
+  start_app
+  phone_picture alone
+  monitor 1920x1080
+  picture 1080p
+  phone_picture phone
+  [ -d "$SIMULATOR" ] && use_it
+  monitor off
+  phone_picture unplugged
+  monitor 3840x2160
+  picture 4k
+  start_app # Now with the monitor already connected.
+  filled 3840x2160
+  picture 4k-restart
+  phone_picture 4k-phone
+  monitor off
+  xcrun simctl terminate "$ID" app.pocketdesk.PocketDesk 2>/dev/null
+  sleep 2
+  phone_picture home # Shows the app's icon.
+}
+
+# How a simulated screen behaves depends on how the simulator happened to start, so a bad start gets a second one.
+whole
+if [ $result != 0 ]; then
+  echo "Monitor: starting the simulator again for a second try"
+  xcrun simctl shutdown "$ID"
+  sleep 5
+  whole
+fi
 exit $result

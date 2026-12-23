@@ -27,9 +27,22 @@ import WebKit
 
     private let patience = Double(ProcessInfo.processInfo.environment["PATIENCE"] ?? "") ?? 1
 
+    /// A time limit for asking again and again. GitHub's Macs sometimes stand still for many seconds, so one round counts as half a
+    /// second at most. Otherwise the time could be up when the first, outdated answer arrives.
+    struct Wait {
+        private var left: Double, last = Date()
+        init(_ seconds: Double) { left = seconds }
+        mutating func goesOn() -> Bool {
+            let now = Date()
+            left -= min(now.timeIntervalSince(last), 0.5)
+            last = now
+            return left > 0
+        }
+    }
+
     func until(_ what: String, _ seconds: Double = 8, _ test: () async throws -> Bool) async throws {
-        let end = Date().addingTimeInterval(seconds * patience)
-        while Date() < end {
+        var wait = Wait(seconds * patience)
+        while wait.goesOn() {
             if try await test() { return }
             try await pause(0.05)
         }
@@ -84,9 +97,9 @@ import WebKit
     }
 
     func settle(_ want: String, _ expr: String, line: UInt = #line) async throws {
-        let end = Date().addingTimeInterval(5 * patience)
+        var wait = Wait(5 * patience)
         var got = ""
-        while Date() < end {
+        while wait.goesOn() {
             got = try await value(expr)
             if got == want { return }
             try await pause(0.05)
@@ -528,8 +541,8 @@ final class BuiltinAppTests: DeskCase {
         let w = try XCTUnwrap(desk.active)
         XCTAssertEqual(w.app.id, "notes")
         var got: String?
-        let end = Date().addingTimeInterval(60)
-        while got != "Typed at once", Date() < end {
+        var wait = Wait(60)
+        while got != "Typed at once", wait.goesOn() {
             try await pause(0.1)
             got = try? await run(w, "document.querySelector('#text').value")
         }

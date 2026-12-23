@@ -1,0 +1,110 @@
+** BUILD SUCCEEDED **
+Monitor: check, built with iphonesimulator27.1, on -- iOS 27.2 --
+Monitor: the app has started
+Monitor: the desktop fills the screen, 720 × 480
+Monitor: NOTE, the simulator was told 1920 × 1080 but iOS reports 720 × 480
+Monitor: the desktop fills the screen, 3840 × 2160
+Test Case '-[PocketDeskTests.AddressTests testOnlyWebAddressesBecomeApps]' passed (0.126 seconds).
+Test Case '-[PocketDeskTests.AddressTests testSettingsRejectBadValues]' passed (0.067 seconds).
+Test Case '-[PocketDeskTests.AddressTests testWhatIsTypedInTheAddressBar]' passed (0.004 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.196 (0.207) seconds
+Test Case '-[PocketDeskTests.BuiltinAppTests testAFolderFromElsewhereOnThePhone]' passed (4.209 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testBuiltinAppsRefuseToLoadWebsites]' passed (3.154 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testCalculatorByKeyboard]' passed (1.068 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testDesktopPicture]' passed (5.548 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testFilesOpensTextInTheEditor]' passed (4.275 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testSettingsChangeTheDesktop]' passed (4.059 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testThePhonesPhotosContactsAndCalendar]' passed (9.918 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testTypingStraightAfterOpeningAnAppIsKept]' passed (1.561 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 36.794 (36.808) seconds
+Test Case '-[PocketDeskTests.FileStoreTests testBinaryFilesAreNotOpenedAsText]' passed (0.007 seconds).
+Test Case '-[PocketDeskTests.FileStoreTests testCannotLeaveTheFolder]' passed (0.006 seconds).
+Test Case '-[PocketDeskTests.FileStoreTests testFoldersFirstThenByName]' passed (0.012 seconds).
+Test Case '-[PocketDeskTests.FileStoreTests testNewFilesNeverReplaceExistingOnes]' passed (0.008 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.034 (0.048) seconds
+Speed: moving a window: usually 0.14 ms, slowest tenth from 0.48 ms
+Speed: switching windows: usually 2.55 ms, slowest tenth from 15.75 ms
+Speed: opening the Start menu: usually 14.77 ms, slowest tenth from 34.51 ms
+Test Case '-[PocketDeskTests.SpeedTests testBusyTimes]' passed (4.362 seconds).
+Speed: a page following a scroll: usually after 0.1 ms, slowest tenth from 0.1 ms
+Test Case '-[PocketDeskTests.SpeedTests testScrollDelay]' passed (2.589 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 6.951 (6.953) seconds
+Test Case '-[PocketDeskTests.TrackpadGestureTests testASmallSlideMovesThePointer]' passed (0.001 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testCancelReleasesAHeldButton]' passed (0.000 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testDoubleTapClicksTwice]' passed (0.000 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testHoldDoesNothingOnceMoving]' passed (0.001 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testHoldThenDrag]' passed (0.001 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testLiftingOneOfTwoFingersDoesNotMoveThePointer]' passed (0.001 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testMovementIsSpreadButNothingIsLost]' passed (0.001 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testSlidingMovesWithoutClicking]' passed (0.001 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testSlowMovementIsFinerThanFast]' passed (0.000 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTapClicks]' passed (0.000 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTapThenDragHoldsTheButton]' passed (0.000 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testThreeFingerSwipeFiresOnce]' passed (0.050 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTwoFingersScrollAndNeverMoveThePointer]' passed (0.001 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTwoFingerTapRightClicks]' passed (0.000 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testWobblyTapStillClicks]' passed (0.000 seconds).
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.060 (0.109) seconds
+Monitors: 1
+Monitors: 2
+Monitors: 0
+Test Case '-[PocketDeskTests.WindowTests testAMonitorOfferedTwiceShowsOneDesktop]' passed (0.124 seconds).
+Test Case '-[PocketDeskTests.WindowTests testAppsOnThePhoneAreListed]' passed (1.564 seconds).
+Test Case '-[PocketDeskTests.WindowTests testChangingMonitorsKeepsWindowsReachable]' passed (0.104 seconds).
+Test Case '-[PocketDeskTests.WindowTests testDialogGetsTheKeyboardAndGivesItBack]' passed (0.325 seconds).
+Test Case '-[PocketDeskTests.WindowTests testMinimiseRestoreAndOverview]' passed (7.293 seconds).
+Test Case '-[PocketDeskTests.WindowTests testOpenMoveSnapAndClose]' passed (1.892 seconds).
+Test Case '-[PocketDeskTests.WindowTests testResizeFromCornerKeepsTheOppositeCorner]' passed (0.747 seconds).
+Test Case '-[PocketDeskTests.WindowTests testStartMenuSearchOpensAnApp]' passed (1.971 seconds).
+Test Case '-[PocketDeskTests.WindowTests testWindowOrderAndAltTab]' passed (1.400 seconds).
+	 Executed 9 tests, with 0 failures (0 unexpected) in 15.419 (15.427) seconds
+	 Executed 42 tests, with 0 failures (0 unexpected) in 59.454 (59.580) seconds
+	 Executed 42 tests, with 0 failures (0 unexpected) in 59.454 (59.581) seconds
+sertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=27712, error: (null)
+** TEST SUCCEEDED **
+Test Case '-[PocketDeskTests.WebInputTests testAFocusedFieldLooksFocusedAndTypingStaysWithThePhone]' passed (3.806 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAlertAndLinkInNewTab]' passed (2.810 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAPageCannotFakeClicksInAFrame]' passed (2.334 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAPageThatHandlesTheWheelKeepsIt]' passed (1.643 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickingInsideTextPlacesTheCaret]' passed (1.710 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickOnAPageWithoutAMobileViewport]' passed (1.591 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickReachesTheRightElement]' passed (1.648 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testCopyAndRightClickMenu]' passed (1.631 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDoubleClickSelectsAWord]' passed (1.383 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDragSelectsText]' passed (1.779 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDropdown]' passed (3.423 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFastTypingKeepsItsOrder]' passed (1.874 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFrameFromAnotherSite]' passed (2.705 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFullscreenFillsTheMonitorAndEscapeLeaves]' passed (1.522 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testHoverStylesEvenWhenTheyNeedAMouse]' passed (1.562 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testMagnifiedPagesStillFitTheWindow]' passed (2.013 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testMouseEventsArriveInOrder]' passed (2.279 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testPagesAreLaidOutAtTheWindowsWidth]' passed (6.033 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testRichTextEditor]' passed (1.563 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testScrollingGoesOnWithoutAskingThePage]' passed (2.746 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testScrollingThePageAndAnInnerList]' passed (1.774 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testSliderDrag]' passed (1.629 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testTextKeepsTheSizeItWasGiven]' passed (1.408 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testTypingEditingAndSubmitting]' passed (1.724 seconds).
+	 Executed 24 tests, with 0 failures (0 unexpected) in 52.589 (52.619) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 52.589 (52.621) seconds
+Site: Video loads: works
+Site: Video plays when clicked: works
+Site: Video fills the monitor: works
+Site: Escape leaves full screen: works
+Site: Video keeps playing: works
+Test Case '-[PocketDeskTests.SiteTests testVideo]' passed (9.493 seconds).
+Site: WhatsApp shows its sign-in code: works
+Test Case '-[PocketDeskTests.SiteTests testWhatsApp]' passed (12.319 seconds).
+Site: Wikipedia opens: works
+Site: Wikipedia suggests while typing: works
+Site: Wikipedia finds the article: works
+Test Case '-[PocketDeskTests.SiteTests testWikipedia]' passed (12.256 seconds).
+Site: YouTube opens: works
+Site: YouTube searches: works
+Site: YouTube closes its suggestions: works
+Test Case '-[PocketDeskTests.SiteTests testYouTube]' passed (19.589 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 53.657 (53.664) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 53.657 (53.675) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 53.657 (53.676) seconds
+Monitor: older, built with iphonesimulator26.5, on -- iOS 27.2 --

@@ -1,0 +1,250 @@
+2026-12-23 19:18:06.605365+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.605409+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.605449+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.605485+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.605796+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.605860+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.605902+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.605962+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606006+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606047+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606516+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606584+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606627+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606673+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606718+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.606774+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.607425+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.607520+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.607573+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.607611+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.607662+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.607703+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.607743+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.618020+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.618099+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.618194+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.618254+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.618300+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.618346+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.618949+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619082+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619135+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619193+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619235+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619276+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619329+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619759+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619807+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619844+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619882+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619937+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.619978+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620248+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620295+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620333+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620387+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620428+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620470+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620762+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620819+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620883+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.620968+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621061+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621116+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621163+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621486+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621545+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621601+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621653+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621714+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.621786+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622086+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622135+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622217+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622280+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622353+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622398+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622756+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622817+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622906+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.622969+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623017+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623060+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623106+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623359+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623428+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623481+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623526+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623572+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.623611+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624171+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624231+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624290+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624345+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624395+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624568+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624814+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624866+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624907+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.624949+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625007+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625076+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625118+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625525+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625581+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625657+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625714+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625756+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.625799+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626084+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626165+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626218+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626279+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626337+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626390+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626461+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626700+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626757+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626808+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626851+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626903+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.626958+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627185+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627235+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627289+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627346+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627393+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627437+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627648+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627697+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627764+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627827+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627881+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627935+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.627992+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628347+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628423+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628474+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628536+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628589+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628647+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628790+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628850+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628900+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.628950+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629013+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629082+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629350+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629396+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629438+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629534+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629589+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629644+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629703+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.629866+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643105+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643226+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643294+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643339+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643400+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643482+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643541+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643591+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643669+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.643728+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.644289+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.644355+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.644420+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.644464+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.644514+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.645475+0000 PocketDesk[30785:92930] [UIKBRenderingLog] isKeyboardMinorEdgeWidth may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.645555+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardVerticalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.645619+0000 PocketDesk[30785:92930] [UIKBRenderingLog] keyboardHorizontalSizeClass may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.645671+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHandBias may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:06.645735+0000 PocketDesk[30785:92930] [UIKBRenderingLog] currentHeight may only be set for UIKBDynamicRenderFactory, changes not saved
+2026-12-23 19:18:07.297848+0000 PocketDesk[30785:93489] [com.apple.WebKit.WebContent] WebContent[31387] makeImagePlus:3953: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Site: Wikipedia suggests while typing: works
+Site: Wikipedia finds the article: works
+2026-12-23 19:18:09.035391+0000 PocketDesk[30785:93489] [com.apple.WebKit.WebContent] WebContent[31387] makeImagePlus:3953: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-23 19:18:09.036738+0000 PocketDesk[30785:93489] [com.apple.WebKit.WebContent] WebContent[31387] makeImagePlus:3953: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-23 19:18:11.287221+0000 PocketDesk[30785:92930] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x13e6a3ea0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[PocketDeskTests.SiteTests testWikipedia]' passed (12.256 seconds).
+Test Case '-[PocketDeskTests.SiteTests testYouTube]' started.
+2026-12-23 19:18:13.980132+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[31783] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-23 19:18:13.980343+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[31783] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-23 19:18:13.980775+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[31783] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-23 19:18:13.996665+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-23 19:18:13.996867+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-23 19:18:13.996951+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:14.010202+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:14.010300+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:14.011429+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:14.011549+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-23 19:18:14.957918+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-23 19:18:14.958365+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-23 19:18:14.959294+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-23 19:18:15.090618+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-23 19:18:15.090694+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-23 19:18:15.090745+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:15.095498+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:15.095667+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:15.097541+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-23 19:18:15.097625+0000 PocketDesk[30785:92930] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-23 19:18:15.126571+0000 PocketDesk[30785:92930] [Network] Unexpectedly missing certificate info from IPC
+2026-12-23 19:18:15.126984+0000 PocketDesk[30785:92930] [Network] Unexpectedly missing certificate info
+2026-12-23 19:18:15.142902+0000 PocketDesk[30785:94777] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 31783 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 31783 does not exist}>
+2026-12-23 19:18:16.868883+0000 PocketDesk[30785:92930] [Process] 0x13e689018 - [pageProxyID=367, webPageID=379, PID=31785] WebPageProxy::didFailProvisionalLoadForFrame: frameID=51539607553, isMainFrame=0, domain=NSURLErrorDomain, code=-999, isMainFrame=0, willInternallyHandleFailure=0
+2026-12-23 19:18:18.364501+0000 PocketDesk[30785:92930] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x10ffef7b0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-23 19:18:18.545117+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.ImageIO.plist due to No such file or directory
+2026-12-23 19:18:18.570148+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-23 19:18:18.570403+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-23 19:18:18.571517+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.mediaaccessibility..plist due to No such file or directory
+2026-12-23 19:18:19.788387+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.coremedia.plist due to No such file or directory
+2026-12-23 19:18:19.845090+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-23 19:18:19.845307+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-23 19:18:19.846855+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.coreaudio..plist due to No such file or directory
+2026-12-23 19:18:20.107098+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-23 19:18:20.107358+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.oucPjp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-23 19:18:20.107488+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.audio.ComponentRegistrationOverrides.plist due to No such file or directory
+2026-12-23 19:18:20.441735+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.audio.ComponentRegistrationOverrides.plist due to No such file or directory
+2026-12-23 19:18:20.441904+0000 PocketDesk[30785:93489] [cfprefsd] WebContent[31785] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.audio.ComponentRegistrationOverrides..plist due to No such file or directory
+Site: YouTube opens: works
+2026-12-23 19:18:21.021446+0000 PocketDesk[30785:92930] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x1600222b0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Site: YouTube searches: works
+Site: YouTube closes its suggestions: works
+Test Case '-[PocketDeskTests.SiteTests testYouTube]' passed (19.589 seconds).
+Test Suite 'SiteTests' passed at 2026-12-23 19:18:32.519.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 53.657 (53.664) seconds
+Test Suite 'PocketDeskTests.xctest' passed at 2026-12-23 19:18:32.529.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 53.657 (53.675) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 19:18:32.531.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 53.657 (53.676) seconds
+2026-12-23 19:18:34.081 xcodebuild[30193:91392] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-23 19:18:34.094 xcodebuild[30193:91392] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-23 19:18:34.281 xcodebuild[30193:91392] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-23 19:18:34.987 xcodebuild[30193:91392] [MT] IDETestOperationsObserverDebug: 66.808 elapsed -- Testing started completed.
+2026-12-23 19:18:34.987 xcodebuild[30193:91392] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-23 19:18:34.987 xcodebuild[30193:91392] [MT] IDETestOperationsObserverDebug: 66.808 sec, +66.808 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Logs/Test/Test-PocketDesk-2026.12.23_19-17-24-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started
+Monitor: older, built with iphonesimulator26.5, on -- iOS 27.2 --
+Monitor: the app has started
+Screen 2 power state set to off
+Screen 2 power state set to on
+Screen 2 geometry set to 1920x1080 (scale 1.0)
+Monitor: the desktop fills the screen, 720 × 480
+Monitor: NOTE, the simulator was told 1920 × 1080 but iOS reports 720 × 480
+Screen 2 power state set to off
+Screen 2 power state set to off
+Screen 2 power state set to on
+Screen 2 geometry set to 3840x2160 (scale 1.0)
+Monitor: the desktop fills the screen, 3840 × 2160
+Monitor: the app has started
+Monitor: the desktop fills the screen, 3840 × 2160
+Screen 2 power state set to off

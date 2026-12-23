@@ -36,13 +36,17 @@ monitor() {
   xcrun simctl io "$ID" screenConfig --display=external power off
   sleep 3
   [ "$1" = off ] && return
-  : > "$log"
-  xcrun simctl io "$ID" screenConfig --display=external power on
-  # A size sent while iOS is still connecting the screen gets lost, whatever the app does. So it is sent again.
-  for _ in {1..6}; do
+  # iOS 26's simulator sometimes stays at 720x480, even when the app leaves the screen's size alone. Plugging in again helps.
+  for try in 1 2 3 4; do
+    : > "$log"
+    xcrun simctl io "$ID" screenConfig --display=external power on
     sleep 4
     xcrun simctl io "$ID" screenConfig --display=external geometry "$1"
-    for _ in {1..8}; do sleep 1; grep -qF "Monitor size: ${1/x/ × }" "$log" && break 2; done
+    for _ in {1..20}; do sleep 1; grep -qF "Monitor size: ${1/x/ × }" "$log" && break 2; done
+    echo "Monitor: plugging in $1 again after try $try"
+    [ $try = 4 ] && break
+    xcrun simctl io "$ID" screenConfig --display=external power off
+    sleep 5
   done
   filled "$1"
 }

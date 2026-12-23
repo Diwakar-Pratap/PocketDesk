@@ -37,8 +37,13 @@ monitor() {
   sleep 3
   [ "$1" = off ] && return
   : > "$log"
-  xcrun simctl io "$ID" screenConfig --display=external geometry "$1"
   xcrun simctl io "$ID" screenConfig --display=external power on
+  # A size sent while iOS is still connecting the screen gets lost, whatever the app does. So it is sent again.
+  for _ in {1..6}; do
+    sleep 4
+    xcrun simctl io "$ID" screenConfig --display=external geometry "$1"
+    for _ in {1..8}; do sleep 1; grep -qF "Monitor size: ${1/x/ × }" "$log" && break 2; done
+  done
   filled "$1"
 }
 filled() { expect "Monitor size: ${1/x/ × }" "the desktop fills a monitor of $1"; sleep 3; }

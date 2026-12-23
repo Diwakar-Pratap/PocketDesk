@@ -99,8 +99,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let s = scene as? UIWindowScene else { return }
-        // The screen's own settings are left alone. Setting even its overscan compensation, to the value it already has, made iOS
-        // keep some monitors at 720 × 480.
+        // iOS picks the monitor's size, and by default also shrinks the picture for TVs that crop the edges.
         let w = UIWindow(windowScene: s)
         let c = UIViewController()
         c.view = host

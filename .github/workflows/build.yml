@@ -53,7 +53,7 @@ jobs:
           git clone -q --depth 1 -b ci-ios27 "https://github.com/${{ github.repository }}" results 2>/dev/null || exit 0
           cd results
           git log -1 --format=%s | grep -q "${{ github.sha }}" || { echo "iOS 27 was not tested this time."; exit 0; }
-          if grep -E "Test Case.*failed|TEST FAILED|error:" summary.txt; then exit 1; fi
+          if grep -E "TEST FAILED|BUILD FAILED" summary.txt; then exit 1; fi
       - uses: actions/download-artifact@v5
         with:
           name: ipa

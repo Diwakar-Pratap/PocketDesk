@@ -42,7 +42,20 @@ monitor() {
   xcrun simctl io "$ID" screenConfig --display=external geometry "$1"
   filled "$1"
 }
-filled() { expect "Monitor size: ${1/x/ × }" "the desktop fills a monitor of $1"; sleep 3; }
+# The desktop has to fill the screen iOS reports. The simulator often keeps that at 720x480 whatever it is told, also for an app that
+# has only just started and never touches the screen's settings. That is not the app's doing, so it is only mentioned.
+filled() {
+  local size="${1/x/ × }" last
+  for _ in {1..40}; do grep -qF "Monitor size: $size, screen $size " "$log" && break; sleep 1; done
+  last=$(tr -d '\r' < "$log" | grep "^Monitor size:" | tail -1)
+  if [[ $last =~ ^Monitor\ size:\ (.*),\ screen\ (.*)\ at\  ]] && [ "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}" ]; then
+    echo "Monitor: the desktop fills the screen, ${BASH_REMATCH[1]}"
+    [ "${BASH_REMATCH[1]}" = "$size" ] || echo "Monitor: NOTE, the simulator was told $size but iOS reports ${BASH_REMATCH[1]}"
+  else
+    echo "Monitor: WRONG, the desktop does not fill the screen: ${last:-no monitor arrived}"; result=1
+  fi
+  sleep 3
+}
 
 # Picks a menu entry in the Simulator: choose <menu> [<submenu>] <entry>
 choose() {

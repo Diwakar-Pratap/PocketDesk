@@ -248,6 +248,14 @@ final class StartMenu: UIView, PointerTarget {
         setNeedsLayout()
     }
 
+    /// Back to how it looks when opened.
+    func prepare() {
+        if !search.text.isEmpty { search.setText("") }
+        if !query.isEmpty { filter("") }
+        offset = 0
+        scroller.bounds.origin.y = 0
+    }
+
     private func mark() { for (i, t) in tiles.enumerated() { t.0.isOn = !query.isEmpty && i == selected } }
 
     private func launch() {
@@ -261,6 +269,7 @@ final class StartMenu: UIView, PointerTarget {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
         let p = px(20)
         search.frame = CGRect(x: p, y: p, width: bounds.width - p * 2, height: px(40))
         let fh = px(50)
@@ -344,30 +353,22 @@ final class OverviewView: UIView, PointerTarget {
         for (i, w) in windows.enumerated() {
             let c = CGRect(x: area.minX + CGFloat(i % cols) * cell.width, y: area.minY + CGFloat(i / cols) * cell.height,
                            width: cell.width, height: cell.height).insetBy(dx: px(16), dy: px(16))
-            // The window in front comes first here, and has to stay on top while they all move.
-            insertSubview(OverviewTile(window: w, cell: c), at: 0)
+            addSubview(OverviewTile(window: w, cell: c))
         }
     }
     required init?(coder: NSCoder) { fatalError() }
 
     private var tiles: [OverviewTile] { subviews.compactMap { $0 as? OverviewTile } }
 
-    /// The windows slide from where they are to their places in the overview.
+    /// The windows themselves shrink into their places, so they stay live. The tiles only lie on top, for the captions and clicks.
     func arrive() {
-        tiles.forEach { $0.pose(away: true) }
-        backgroundColor = .clear
-        Motion.spring(0.42) {
-            self.tiles.forEach { $0.pose(away: false) }
-            self.backgroundColor = UIColor(white: 0, alpha: 0.6)
-        }
+        tiles.forEach { $0.alpha = 0 }
+        Motion.spring(0.42) { self.tiles.forEach { $0.alpha = 1; $0.gather() } }
     }
 
-    func leave(_ done: @escaping () -> Void) {
-        if let front = tiles.first(where: { $0.isFront }) { bringSubviewToFront(front) }
-        Motion.spring(0.32, 1, {
-            self.tiles.forEach { $0.pose(away: true) }
-            self.backgroundColor = .clear
-        }, done: { done(); self.removeFromSuperview() })
+    func leave() {
+        Motion.ease(0.12, { self.alpha = 0 }, done: { self.removeFromSuperview() })
+        Motion.spring(0.34, 1) { self.tiles.forEach { $0.release() } }
     }
 
     func pointer(_ e: PointerEvent) { if e.phase == .up { DesktopView.shared.toggleOverview() } }
@@ -376,21 +377,6 @@ final class OverviewView: UIView, PointerTarget {
 private final class OverviewTile: UIView, PointerTarget {
     private weak var window_: WindowView?
     private let frameView = UIView()
-    private let caption = UILabel()
-    var isFront: Bool { window_ != nil && window_ === DesktopView.shared.active }
-
-    func pose(away: Bool) {
-        caption.alpha = away ? 0 : 1
-        guard away, !Motion.reduced, let w = window_, w.superview != nil, !w.isMinimized else {
-            frameView.transform = .identity
-            frameView.alpha = away ? 0 : 1
-            return
-        }
-        frameView.alpha = 1
-        let mine = CGRect(x: frameView.center.x - frameView.bounds.width / 2, y: frameView.center.y - frameView.bounds.height / 2,
-                          width: frameView.bounds.width, height: frameView.bounds.height)
-        frameView.transform = Motion.cover(mine, w.frame.offsetBy(dx: -frame.minX, dy: -frame.minY))
-    }
 
     init(window: WindowView, cell: CGRect) {
         window_ = window
@@ -399,21 +385,17 @@ private final class OverviewTile: UIView, PointerTarget {
         let k = min(1, min(cell.width / max(size.width, 1), (cell.height - below) / max(size.height, 1)))
         let w = size.width * k, h = size.height * k
         frameView.frame = CGRect(x: (cell.width - w) / 2, y: (cell.height - below - h) / 2, width: w, height: h)
-        frameView.backgroundColor = Theme.window
         frameView.layer.cornerRadius = px(8)
         frameView.clipsToBounds = true
-        if !window.isMinimized, let snap = window.snapshotView(afterScreenUpdates: false) {
-            snap.frame = frameView.bounds
-            frameView.addSubview(snap)
-        } else {
+        if window.isMinimized {
+            frameView.backgroundColor = Theme.window
             let i = UIImageView(image: IconStore.shared.icon(for: window.app, size: px(72)))
             i.frame = frameView.bounds
             i.contentMode = .center
             frameView.addSubview(i)
         }
         addSubview(frameView)
-        let l = caption
-        l.frame = CGRect(x: 0, y: frameView.frame.maxY + px(4), width: cell.width, height: px(22))
+        let l = UILabel(frame: CGRect(x: 0, y: frameView.frame.maxY + px(4), width: cell.width, height: px(22)))
         l.text = window.content.windowTitle
         l.textColor = .white
         l.textAlignment = .center
@@ -421,6 +403,14 @@ private final class OverviewTile: UIView, PointerTarget {
         addSubview(l)
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    func gather() {
+        guard let w = window_, !w.isMinimized else { return }
+        let home = CGRect(x: w.center.x - w.bounds.width / 2, y: w.center.y - w.bounds.height / 2, width: w.bounds.width, height: w.bounds.height)
+        w.transform = Motion.cover(home, frameView.frame.offsetBy(dx: frame.minX, dy: frame.minY))
+    }
+
+    func release() { if let w = window_, !w.isMinimized { w.transform = .identity } }
 
     func pointer(_ e: PointerEvent) {
         switch e.phase {

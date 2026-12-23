@@ -234,26 +234,28 @@ final class WindowTests: DeskCase {
 
     func testMinimiseRestoreAndOverview() async throws {
         let w = try XCTUnwrap(desk.open(id: "calculator")), other = try XCTUnwrap(desk.open(id: "notes"))
-        try await pause(0.5)
+        pane = (other.content as? BuiltinContent)?.pane
+        try await until("Notes to be drawn", 20) { try await value("document.readyState") == "complete" }
+        try await pause(1.5)
         let f = w.frame
         desk.minimize(w)
+        try await pause(0.5)
         XCTAssertTrue(w.isHidden)
         desk.activate(w)
         try await pause(0.6)
         XCTAssertFalse(w.isHidden)
         XCTAssertEqual(w.frame, f)
         desk.toggleOverview()
-        try await pause(0.15)
-        try await shot("overview-opening")
-        try await pause(0.5)
+        try await pause(0.6)
         try await shot("overview")
         let tile = try XCTUnwrap(desk.subviews.compactMap { $0 as? OverviewView }.first?.subviews.first)
         desk.movePointer(to: CGPoint(x: tile.frame.midX, y: tile.frame.midY))
         desk.click()
         try await pause(0.8)
-        XCTAssertTrue(desk.active === other, "the first picture is the window furthest back")
+        XCTAssertTrue(desk.active === w, "the first tile is the window in front")
+        XCTAssertEqual(w.frame, f)
+        XCTAssertEqual(other.transform, .identity)
         XCTAssertFalse(desk.subviews.contains { $0 is OverviewView })
-        XCTAssertTrue(w.superview?.alpha == 1)
     }
 
     /// Apple's Maps and Messages are on every simulated iPhone.
@@ -635,7 +637,12 @@ final class BuiltinAppTests: DeskCase {
 
     func testThePhonesPhotosContactsAndCalendar() async throws {
         pane = (desk.open(id: "photos")?.content as? BuiltinContent)?.pane
-        try await until("a photo to be drawn", 20) { (Double(try await value("document.querySelector('.pic img')?.naturalWidth")) ?? 0) > 10 }
+        var seen = ""
+        for _ in 0..<100 where seen.first != "1" {
+            try await pause(0.2)
+            seen = try await value("(() => { const i = document.querySelector('.pic img'); return [i && i.naturalWidth > 10 ? 1 : 0, i && i.src, i && i.complete, items.length, total, loading, grid.innerText.slice(0, 200)].join() })()")
+        }
+        XCTAssertEqual(seen.first, "1", "no photo was drawn: \(seen)")
         click(try await at(".pic"))
         try await until("the large photo", 20) { (Double(try await value("big.naturalWidth")) ?? 0) > 400 }
         try await shot("photos")

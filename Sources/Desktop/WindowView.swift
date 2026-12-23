@@ -127,6 +127,7 @@ final class WindowView: UIView, PointerTarget {
     func applyState() {
         let desk = DesktopView.shared
         isHidden = isMinimized
+        isUserInteractionEnabled = !isMinimized
         if state == .normal { normalFrame = clamped(normalFrame) }
         let f = isFullscreen ? desk.bounds : state == .normal ? normalFrame : WindowView.frame(state, in: desk.workArea)
         transform = .identity

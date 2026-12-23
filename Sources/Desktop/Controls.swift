@@ -362,6 +362,7 @@ final class DeskMenu: UIView, PointerTarget, KeyTarget {
         if o.x + w > bounds.width - px(6) { o.x = max(px(6), bounds.width - w - px(6)) }
         if o.y + h > bounds.height - px(6) { o.y = p.y - h > px(6) ? p.y - h : max(px(6), bounds.height - h - px(6)) }
         panel.frame = CGRect(origin: o, size: CGSize(width: w, height: h))
+        panel.layer.shadowPath = UIBezierPath(roundedRect: panel.bounds, cornerRadius: panel.layer.cornerRadius).cgPath
         scroller.frame = panel.bounds.insetBy(dx: pad, dy: pad)
     }
     required init?(coder: NSCoder) { fatalError() }

@@ -26,6 +26,9 @@ final class DesktopView: UIView {
     private var lastDown: (time: TimeInterval, at: CGPoint, button: PointerButton, count: Int) = (0, .zero, .left, 0)
     private weak var keyTarget: KeyTarget?
     private(set) var startMenu: StartMenu?
+    /// Kept for the next time, because making it takes a while.
+    private var readyMenu: StartMenu?
+    private let dim = UIView()
     private var overview: OverviewView?
     private var restored = false
     private var saveTimer: Timer?
@@ -37,7 +40,10 @@ final class DesktopView: UIView {
         super.init(frame: frame)
         clipsToBounds = true
         backgroundColor = .black
-        for v in [wallpaper, iconLayer, windowLayer, snapPreview, taskbar, overlay, cursorView] as [UIView] { addSubview(v) }
+        for v in [wallpaper, iconLayer, dim, windowLayer, snapPreview, taskbar, overlay, cursorView] as [UIView] { addSubview(v) }
+        dim.backgroundColor = .black
+        dim.alpha = 0
+        dim.isUserInteractionEnabled = false
         snapPreview.isUserInteractionEnabled = false
         snapPreview.isHidden = true
         snapPreview.layer.cornerRadius = 10
@@ -76,6 +82,7 @@ final class DesktopView: UIView {
         super.layoutSubviews()
         wallpaper.frame = bounds
         windowLayer.frame = bounds
+        dim.frame = bounds
         overlay.frame = bounds
         taskbar.frame = CGRect(x: 0, y: bounds.height - taskbar.barHeight, width: bounds.width, height: taskbar.barHeight)
         iconLayer.frame = workArea
@@ -92,6 +99,7 @@ final class DesktopView: UIView {
 
     @objc private func appsChanged() {
         taskbar.rebuild(fresh: true)
+        readyMenu = nil
         buildIcons()
         for w in windows { w.refreshIcon() }
     }
@@ -102,6 +110,7 @@ final class DesktopView: UIView {
         snapPreview.backgroundColor = Theme.accent.withAlphaComponent(0.22)
         snapPreview.layer.borderColor = Theme.accent.cgColor
         cursorView.rebuild()
+        readyMenu = nil
         taskbar.rebuild(fresh: true)
         for w in windows { w.restyle() }
         setNeedsLayout()
@@ -369,17 +378,16 @@ final class DesktopView: UIView {
         focusTop()
     }
 
-    /// Puts a window away. A picture of it shrinks into the taskbar, while the window itself is out of the way at once.
+    /// Puts a window away. It shrinks into the taskbar, but clicks go past it at once.
     private func sink(_ w: WindowView) {
         guard !w.isMinimized else { return }
-        if !Motion.reduced, let place = iconPlace(w), let ghost = w.snapshotView(afterScreenUpdates: false) {
-            ghost.frame = w.frame
-            ghost.isUserInteractionEnabled = false
-            windowLayer.insertSubview(ghost, aboveSubview: w)
-            Motion.ease(0.26, { ghost.transform = Motion.cover(w.frame, place); ghost.alpha = 0 }, done: { ghost.removeFromSuperview() })
-        }
         w.isMinimized = true
-        w.applyState()
+        guard !Motion.reduced, let place = iconPlace(w) else { w.applyState(); return }
+        w.isUserInteractionEnabled = false
+        Motion.ease(0.26, { w.transform = Motion.cover(w.frame, place); w.alpha = 0 }, done: {
+            // It may be back already.
+            if w.isMinimized { w.applyState(); w.alpha = 1 }
+        })
     }
 
     func close(_ w: WindowView) {
@@ -454,7 +462,11 @@ final class DesktopView: UIView {
     func toggleStart() {
         if startMenu != nil { closeStart(); return }
         if overview != nil { toggleOverview() }
-        let m = StartMenu()
+        let m = readyMenu ?? StartMenu()
+        readyMenu = m
+        m.prepare()
+        m.isUserInteractionEnabled = true
+        m.transform = .identity
         let size = CGSize(width: min(px(640), bounds.width - px(20)), height: min(px(620), workArea.height - px(20)))
         m.frame = CGRect(x: (bounds.width - size.width) / 2, y: workArea.maxY - size.height - px(10), width: size.width, height: size.height)
         insertSubview(m, belowSubview: overlay)
@@ -471,9 +483,9 @@ final class DesktopView: UIView {
     func closeStart() {
         guard let m = startMenu else { return }
         startMenu = nil
-        if hovered?.isDescendant(of: m) == true { hovered = nil }
+        if let h = hovered, h.isDescendant(of: m) { h.pointer(PointerEvent(phase: .exit, location: pointerLocation)); hovered = nil }
         m.isUserInteractionEnabled = false
-        Motion.ease(0.13, { m.alpha = 0; if !Motion.reduced { m.transform = CGAffineTransform(translationX: 0, y: px(14)) } }, done: { m.removeFromSuperview() })
+        Motion.ease(0.13, { m.alpha = 0; if !Motion.reduced { m.transform = CGAffineTransform(translationX: 0, y: px(14)) } }, done: { if self.startMenu !== m { m.removeFromSuperview() } })
         active?.content.takeFocus()
         if active == nil { setKeyTarget(nil) }
         taskbar.rebuild()
@@ -485,7 +497,8 @@ final class DesktopView: UIView {
             overview = nil
             hovered = nil
             o.isUserInteractionEnabled = false
-            o.leave { if self.overview == nil { self.windowLayer.alpha = 1 } }
+            Motion.ease(0.3) { self.dim.alpha = 0 }
+            o.leave()
             recheckPointer()
             return
         }
@@ -493,8 +506,7 @@ final class DesktopView: UIView {
         let o = OverviewView(frame: bounds, windows: windows.reversed())
         insertSubview(o, belowSubview: overlay)
         overview = o
-        // The real windows step aside, or they would show between their own pictures.
-        windowLayer.alpha = 0
+        Motion.ease(0.3) { self.dim.alpha = 0.6 }
         o.arrive()
         recheckPointer()
     }

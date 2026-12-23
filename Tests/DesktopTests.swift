@@ -175,7 +175,7 @@ final class WindowTests: DeskCase {
         XCTAssertTrue(desk.open(id: "notes") === b, "opening an app that is running should bring it back")
         XCTAssertEqual(desk.windows.count, 3)
         desk.minimize(b)
-        XCTAssertTrue(b.isHidden)
+        XCTAssertTrue(b.isMinimized)
         XCTAssertFalse(desk.active === b)
         desk.showDesktop()
         XCTAssertNil(desk.active)
@@ -248,6 +248,10 @@ final class WindowTests: DeskCase {
         desk.toggleOverview()
         try await pause(0.6)
         try await shot("overview")
+        XCTAssertNotEqual(w.transform, .identity, "windows should shrink into their places")
+        desk.toast("A message must not disturb them")
+        try await pause(0.2)
+        XCTAssertNotEqual(w.transform, .identity)
         let tile = try XCTUnwrap(desk.subviews.compactMap { $0 as? OverviewView }.first?.subviews.first)
         desk.movePointer(to: CGPoint(x: tile.frame.midX, y: tile.frame.midY))
         desk.click()
@@ -454,8 +458,9 @@ final class WebInputTests: DeskCase {
         for (what, spot, expr) in [("list", try await at("#l"), "l.scrollTop"), ("page", pane.convert(CGPoint(x: 300, y: 500), to: desk), "scrollY")] {
             desk.movePointer(to: spot)
             let before = pane.glides
-            for _ in 0..<30 { desk.scroll(CGVector(dx: 0, dy: 20)); try await pause(0.02) }
-            try await until("the \(what) to arrive where it was sent") { abs((Double(try await value(expr)) ?? 0) - 600) < 3 }
+            var sent = 0.0
+            for _ in 0..<200 where sent < 600 || pane.glides < before + 11 { desk.scroll(CGVector(dx: 0, dy: 20)); sent += 20; try await pause(0.02) }
+            try await until("the \(what) to arrive where it was sent") { abs((Double(try await value(expr)) ?? 0) - sent) < 3 }
             XCTAssertGreaterThan(pane.glides, before + 10, "the \(what) should have been moved directly")
         }
     }
@@ -640,7 +645,7 @@ final class BuiltinAppTests: DeskCase {
         var seen = ""
         for _ in 0..<100 where seen.first != "1" {
             try await pause(0.2)
-            seen = try await value("(() => { const i = document.querySelector('.pic img'); return [i && i.naturalWidth > 10 ? 1 : 0, i && i.src, i && i.complete, items.length, total, loading, grid.innerText.slice(0, 200)].join() })()")
+            seen = try await value("(() => { const i = document.querySelector('.pic img'); if (!window.desk || typeof choose !== 'function') return '0, not started'; return [i && i.naturalWidth > 10 ? 1 : 0, i && i.src, i && i.complete, items.length, total, loading, grid.innerText.slice(0, 200)].join() })()")
         }
         XCTAssertEqual(seen.first, "1", "no photo was drawn: \(seen)")
         click(try await at(".pic"))

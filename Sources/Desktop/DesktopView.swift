@@ -86,8 +86,12 @@ final class DesktopView: UIView {
         overlay.frame = bounds
         taskbar.frame = CGRect(x: 0, y: bounds.height - taskbar.barHeight, width: bounds.width, height: taskbar.barHeight)
         iconLayer.frame = workArea
+        // Only when there is more or less room. This also runs whenever a menu appears, and would stop windows in mid-movement.
+        guard laidOut != [bounds.size, workArea.size] else { return }
+        laidOut = [bounds.size, workArea.size]
         for w in windows { w.applyState() }
     }
+    private var laidOut: [CGSize] = []
 
     @objc private func prefsChanged(_ n: Notification) {
         guard Thread.isMainThread else { return }

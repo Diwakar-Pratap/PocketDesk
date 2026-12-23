@@ -306,25 +306,27 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
 
     /// What the page last scrolled. As long as the pointer stays where it is, it is moved directly, which iOS does without waiting
     /// for the page. A page that handles the wheel itself, such as a map, never gets here.
-    private struct Glide { weak var view: UIScrollView?; var at: CGPoint; var last: TimeInterval }
+    private struct Glide {
+        weak var view: UIScrollView?
+        var at: CGPoint, last: TimeInterval
+        /// The page's own last step takes a moment to reach the screen, and would undo anything done before that. Until the view
+        /// has got here, movement is held back.
+        var expect: CGPoint?
+        var held = CGVector.zero
+        let since: TimeInterval
+    }
     private var gliding: Glide?
     private(set) var glides = 0
     private var settle: DispatchWorkItem?
 
     private func glide(_ e: PointerEvent) -> Bool {
-        guard let g = gliding, let v = g.view, v.window != nil else { return false }
+        guard let g = gliding, let v = g.view, v.window != nil else { gliding = nil; return false }
         let now = CACurrentMediaTime()
-        guard now - g.last < 0.35, hypot(g.at.x - e.location.x, g.at.y - e.location.y) < 3 else { gliding = nil; return false }
-        // A box inside the page counts in the page's own, unmagnified points.
-        let k = v === web.scrollView ? 1 : max(v.convert(CGRect(x: 0, y: 0, width: 100, height: 100), to: self).width / 100, 0.01)
-        let i = v.adjustedContentInset
-        var o = v.contentOffset
-        let maxX = v.contentSize.width - v.bounds.width + i.right, maxY = v.contentSize.height - v.bounds.height + i.bottom
-        if maxX > -i.left + 1 { o.x = min(max(o.x + e.delta.dx / k, -i.left), maxX) }
-        if maxY > -i.top + 1 { o.y = min(max(o.y + e.delta.dy / k, -i.top), maxY) }
-        if o != v.contentOffset { v.setContentOffset(o, animated: false) }
+        guard g.expect != nil || now - g.last < 0.35, hypot(g.at.x - e.location.x, g.at.y - e.location.y) < 3 else { gliding = nil; return false }
         gliding?.last = now
-        glides += 1
+        gliding?.held.dx += e.delta.dx
+        gliding?.held.dy += e.delta.dy
+        moveHeld()
         // Something else lies under the pointer afterwards.
         settle?.cancel()
         var m = place(e)
@@ -335,8 +337,45 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
         return true
     }
 
+    private func moveHeld() {
+        guard let g = gliding, let v = g.view else { return }
+        if let x = g.expect, hypot(v.contentOffset.x - x.x, v.contentOffset.y - x.y) > 1.5 {
+            guard CACurrentMediaTime() - g.since > 0.25 else { return }
+            // It went somewhere else after all. The page gets to do this step.
+            gliding = nil
+            guard g.held != .zero else { return }
+            var m = place(PointerEvent(phase: .scroll, location: g.at))
+            m["t"] = "scroll"
+            m["dx"] = Double(g.held.dx / magnification)
+            m["dy"] = Double(g.held.dy / magnification)
+            send(m)
+            return
+        }
+        gliding?.expect = nil
+        gliding?.held = .zero
+        guard g.held != .zero else { return }
+        // A box inside the page counts in the page's own, unmagnified points.
+        let k = v === web.scrollView ? 1 : max(v.convert(CGRect(x: 0, y: 0, width: 100, height: 100), to: self).width / 100, 0.01)
+        let i = v.adjustedContentInset
+        var o = v.contentOffset
+        let maxX = v.contentSize.width - v.bounds.width + i.right, maxY = v.contentSize.height - v.bounds.height + i.bottom
+        if maxX > -i.left + 1 { o.x = min(max(o.x + g.held.dx / k, -i.left), maxX) }
+        if maxY > -i.top + 1 { o.y = min(max(o.y + g.held.dy / k, -i.top), maxY) }
+        if o != v.contentOffset { v.setContentOffset(o, animated: false) }
+        glides += 1
+    }
+
+    /// Looks again shortly, in case no more movement comes.
+    private func watchHeld() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.008) { [weak self] in
+            guard let self, self.gliding?.expect != nil else { return }
+            self.moveHeld()
+            self.watchHeld()
+        }
+    }
+
     private func startGliding(_ r: Reply, at p: CGPoint) {
-        guard let what = r["scrolled"] as? String else { return }
+        guard let what = r["scrolled"] as? String, let to = r["at"] as? [Double], to.count == 2 else { return }
         var found: UIScrollView?
         if what == "page" { found = web.scrollView } else if let b = r["box"] as? [Double], b.count == 7, b[6] > 0 {
             // iOS gives each scrolling box a view of its own. It is recognised by its place and by the size of its contents.
@@ -354,7 +393,19 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
             }
             look(web.scrollView)
         }
-        gliding = found.map { Glide(view: $0, at: p, last: CACurrentMediaTime()) }
+        guard let found else { return }
+        // A step that is still waiting for the page is taken over. If more than that is waiting, the next answer will do.
+        var held = CGVector.zero
+        let waiting = queue.filter { $0.event["t"] as? String == "scroll" }.count
+        if waiting > 0 {
+            guard waiting == 1, let e = queue.last?.event, e["t"] as? String == "scroll" else { return }
+            queue.removeLast()
+            held = CGVector(dx: CGFloat(e["dx"] as? Double ?? 0) * magnification, dy: CGFloat(e["dy"] as? Double ?? 0) * magnification)
+        }
+        let z = found === web.scrollView ? found.zoomScale : 1, now = CACurrentMediaTime()
+        gliding = Glide(view: found, at: p, last: now, expect: CGPoint(x: CGFloat(to[0]) * z, y: CGFloat(to[1]) * z), held: held, since: now)
+        moveHeld()
+        watchHeld()
     }
 
     private var shape = CursorKind.arrow

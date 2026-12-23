@@ -642,9 +642,9 @@
     }
     // What just scrolled, so that the app can move it by itself from here on. That is smoother than asking the page every time.
     if (!box || window !== top) return {};
-    if (box === (document.scrollingElement || document.documentElement)) return { scrolled: 'page' };
+    if (box === (document.scrollingElement || document.documentElement)) return { scrolled: 'page', at: [box.scrollLeft, box.scrollTop] };
     const b = box.getBoundingClientRect(), v = visualViewport;
-    return { scrolled: 'box', box: [b.left + box.clientLeft - v.offsetLeft, b.top + box.clientTop - v.offsetTop, box.clientWidth, box.clientHeight, box.scrollWidth, box.scrollHeight, v.width] };
+    return { scrolled: 'box', at: [box.scrollLeft, box.scrollTop], box: [b.left + box.clientLeft - v.offsetLeft, b.top + box.clientTop - v.offsetTop, box.clientWidth, box.clientHeight, box.scrollWidth, box.scrollHeight, v.width] };
   }
 
   function leave() { hover(null, S.x, S.y, {}); return {}; }

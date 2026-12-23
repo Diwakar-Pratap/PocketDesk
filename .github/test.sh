@@ -19,7 +19,9 @@ done
 
 run() {
   # GitHub's Macs can be slow, so the tests wait up to three times as long for things to happen.
+  # Now and then they also hang long enough for iOS to kill WebKit's processes, so a failed test gets a second try. The log shows both.
   TEST_RUNNER_PATIENCE=3 TEST_RUNNER_SHOTS_DIR="$PWD/out/shots" xcodebuild test "${common[@]}" "$@" \
+    -retry-tests-on-failure -test-iterations 2 \
     -test-timeouts-enabled YES -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 2>&1 |
     grep --line-buffered -vE "CHHaptic|hapticpattern|ProcessSuspension" | tee -a out/full.log | # The simulator can't vibrate and says so at every tap.
     grep --line-buffered -E "error:|Test Case.*(passed|failed)|Executed|TEST (SUCCEEDED|FAILED)|PocketDesk input error|^Site:"

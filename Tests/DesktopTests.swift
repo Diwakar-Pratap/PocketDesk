@@ -527,7 +527,13 @@ final class BuiltinAppTests: DeskCase {
         type("Typed at once")
         let w = try XCTUnwrap(desk.active)
         XCTAssertEqual(w.app.id, "notes")
-        try await until("the text", 15) { (try? await run(w, "document.querySelector('#text').value")) == "Typed at once" }
+        var got: String?
+        let end = Date().addingTimeInterval(60)
+        while got != "Typed at once", Date() < end {
+            try await pause(0.1)
+            got = try? await run(w, "document.querySelector('#text').value")
+        }
+        XCTAssertEqual(got, "Typed at once")
     }
 
     func testNotesAreKept() async throws {

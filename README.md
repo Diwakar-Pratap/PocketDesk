@@ -65,6 +65,8 @@ The keyboard opens when you click where you can type, or with the keyboard butto
 
 While a monitor is connected, the phone's screen goes black after 30 seconds without a touch, to save its battery. The trackpad still works in the dark, and a touch lights the phone up again. You can turn this off in Settings on the desktop.
 
+If the phone still shows the small desktop, iOS hasn't recognised the monitor. Unplug it and plug it in again.
+
 ### Without a monitor
 
 The phone shows a small live desktop with the trackpad below it. Tap **Full screen**, or the small desktop itself, to use it over the whole phone, held sideways:

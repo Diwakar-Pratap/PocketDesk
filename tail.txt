@@ -1,0 +1,110 @@
+went to http://localhost:8799/dev/input-test.html#wait
+went to http://localhost:8799/dev/input-test.html#there
+PASS 106/106
+ok   event order
+ok   double click
+ok   letting go elsewhere is no click
+ok   checkbox
+ok   label ticks its box
+ok   and gets its focus event
+ok   label focuses its field
+ok   ctrl-click opens a tab
+ok   middle click opens a tab
+ok   right-click menu
+ok   a page's own right-click menu
+ok   captured pointer keeps reporting
+ok   caret in input
+ok   focus is marked for styles
+ok   focus events come once
+ok   so do those of the page's own focus()
+ok   insert at caret
+ok   the text cursor follows a field that moves
+ok   end, backspace
+ok   select all, replace
+ok   undo
+ok   key events
+ok   email field
+ok   textarea
+ok   the text cursor says where it is
+ok   arrow up
+ok   delete word
+ok   paste
+ok   rich text
+ok   enter submits
+ok   shift-tab goes back
+ok   an editor that uses textInput in div
+ok   an editor that uses textInput in textarea
+ok   an editor that uses textInput in input
+ok   an editor that uses beforeinput in div
+ok   an editor that uses beforeinput in textarea
+ok   an editor that uses beforeinput in input
+ok   Ctrl and Cmd are the same
+ok   Ctrl+Left goes back a word
+ok   Ctrl+Shift+Left selects one
+ok   Ctrl+Home goes to the start
+ok   Ctrl+Delete removes a word
+ok   a terminal gets Ctrl itself
+ok   Ctrl+End scrolls to the end
+ok   Ctrl+Home scrolls back
+ok   Enter presses a button once
+ok   Space presses a button once
+ok   Enter follows a link once
+ok   Space ticks a box once
+ok   an arrow moves a slider one step
+ok   Enter opens details
+ok   Space closes them
+ok   an arrow moves a list one step
+ok   a button opens a pop-up
+ok   and closes it
+ok   a click outside closes a pop-up
+ok   Escape closes a pop-up
+ok   Escape closes a dialog
+ok   Escape is free otherwise
+ok   select asks
+ok   select picks
+ok   slider
+ok   double click word
+ok   copy
+ok   drag select
+ok   a click elsewhere clears it
+ok   drag without a taker
+ok   drag and drop
+ok   a draggable thing can still be clicked
+ok   list scroll
+ok   a page that uses wheel itself
+ok   a page that uses mousewheel itself
+ok   hover style
+ok   hover ends
+ok   pressed style in a media rule
+ok   pressed style ends
+ok   the page's own sheets keep their rules
+ok   desktop hints
+ok   full screen fills the page
+ok   and ends
+ok   same-site frame: click
+ok   same-site frame: release outside still ends the press
+ok   same-site frame: field wants the keyboard
+ok   same-site frame: typing
+ok   same-site frame: list asks
+ok   same-site frame: list picks
+ok   same-site frame: hover
+ok   same-site frame: hover ends outside
+ok   same-site frame: focus comes back
+ok   other site's frame: click
+ok   other site's frame: release outside still ends the press
+ok   other site's frame: field wants the keyboard
+ok   other site's frame: typing
+ok   other site's frame: list asks
+ok   other site's frame: list picks
+ok   other site's frame: hover
+ok   other site's frame: hover ends outside
+ok   other site's frame: focus comes back
+ok   click two frames down
+ok   typing two frames down
+ok   hover two frames down
+ok   and ends
+ok   full screen from a frame
+ok   its element fills it too
+ok   and ends in both
+ok   a page can't fake input in a frame
+WebKit 27.2

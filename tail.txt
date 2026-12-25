@@ -1,0 +1,250 @@
+2026-12-25 10:45:49.772785+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4680) took 15.058210 seconds to launch
+Screens: 402x874
+2026-12-25 10:45:53.094457+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000cbad60 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+2026-12-25 10:45:54.797348+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4c40) took 1.597060 seconds to launch
+Test Case '-[PocketDeskTests.BuiltinAppTests testFilesOpensTextInTheEditor]' passed (21.165 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testNotesAreKept]' started.
+2026-12-25 10:45:56.018121+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000cf67c0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+2026-12-25 10:45:57.752332+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4680) took 1.675598 seconds to launch
+Screens: 402x874
+2026-12-25 10:46:00.947903+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4c40) took 1.475948 seconds to launch
+Test Case '-[PocketDeskTests.BuiltinAppTests testNotesAreKept]' passed (5.758 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testSettingsChangeTheDesktop]' started.
+2026-12-25 10:46:01.374221+0000 PocketDesk[19073:67644] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+Screens: 402x874
+2026-12-25 10:46:03.036429+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4680) took 1.520305 seconds to launch
+2026-12-25 10:46:18.238870+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d22be0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:46:18.242932+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d233f0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:46:18.246230+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000cc8d80 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Screens: 402x874
+Test Case '-[PocketDeskTests.BuiltinAppTests testSettingsChangeTheDesktop]' passed (22.057 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testTellsAboutAnUpdateOnce]' started.
+Screens: 402x874
+2026-12-25 10:46:25.764140+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d071e0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:46:25.767215+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d18ae0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Screens: 402x874
+2026-12-25 10:46:30.619913+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4680) took 6.986864 seconds to launch
+2026-12-25 10:46:31.261447+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000cfc540 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:46:31.313984+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d198c0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Test Case '-[PocketDeskTests.BuiltinAppTests testTellsAboutAnUpdateOnce]' passed (19.946 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testThePhonesPhotosContactsAndCalendar]' started.
+Screens: 402x874
+2026-12-25 10:46:46.022418+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4680) took 2.449444 seconds to launch
+Screens: 402x874
+Screens: 402x874
+2026-12-25 10:46:56.765418+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d776f0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:46:57.043529+0000 PocketDesk[19073:64162] [PhotoKit] Missing prefetched properties for PHAssetOriginalMetadataProperties on <PHAsset: 0x10758e4d0> 9FCD40FE-E952-484E-834E-DA921F82F526/L0/001 mediaType=1/0, sourceType=1, (1600x900), creationDate=2026-12-25 10:19:49 +0000, location=0, hidden=0, favorite=0, adjusted=0 . Fetching on demand on the main queue, which may degrade performance.
+2026-12-25 10:46:59.435453+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4c40) took 2.144857 seconds to launch
+Screens: 402x874
+Screens: 402x874
+2026-12-25 10:47:13.321964+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d94990 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:47:13.778132+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a5200) took 2.038597 seconds to launch
+Screens: 402x874
+Screens: 402x874
+Test Case '-[PocketDeskTests.BuiltinAppTests testThePhonesPhotosContactsAndCalendar]' passed (42.306 seconds).
+Test Case '-[PocketDeskTests.BuiltinAppTests testTypingStraightAfterOpeningAnAppIsKept]' started.
+Screens: 402x874
+2026-12-25 10:47:28.036949+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4680) took 1.623773 seconds to launch
+Test Case '-[PocketDeskTests.BuiltinAppTests testTypingStraightAfterOpeningAnAppIsKept]' passed (2.980 seconds).
+Test Suite 'BuiltinAppTests' passed at 2026-12-25 10:47:28.607.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 155.047 (155.070) seconds
+Test Suite 'FileStoreTests' started at 2026-12-25 10:47:28.608.
+Test Case '-[PocketDeskTests.FileStoreTests testBinaryFilesAreNotOpenedAsText]' started.
+Test Case '-[PocketDeskTests.FileStoreTests testBinaryFilesAreNotOpenedAsText]' passed (0.015 seconds).
+Test Case '-[PocketDeskTests.FileStoreTests testCannotLeaveTheFolder]' started.
+Test Case '-[PocketDeskTests.FileStoreTests testCannotLeaveTheFolder]' passed (0.018 seconds).
+Test Case '-[PocketDeskTests.FileStoreTests testFoldersFirstThenByName]' started.
+Test Case '-[PocketDeskTests.FileStoreTests testFoldersFirstThenByName]' passed (0.043 seconds).
+Test Case '-[PocketDeskTests.FileStoreTests testNewFilesNeverReplaceExistingOnes]' started.
+Test Case '-[PocketDeskTests.FileStoreTests testNewFilesNeverReplaceExistingOnes]' passed (0.017 seconds).
+Test Suite 'FileStoreTests' passed at 2026-12-25 10:47:28.710.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.093 (0.102) seconds
+Test Suite 'PhoneScreenTests' started at 2026-12-25 10:47:28.712.
+Test Case '-[PocketDeskTests.PhoneScreenTests testAFingerScrollsAPage]' started.
+2026-12-25 10:47:28.806781+0000 PocketDesk[19073:73752] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-25 10:47:28.810468+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000dc0ba0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:47:28.905364+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000daeee0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:47:28.905583+0000 PocketDesk[19073:73752] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 22222 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 22222 does not exist}>
+Screens: 874x402
+Full screen: true, 600 high
+2026-12-25 10:47:31.271493+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4680) took 1.948750 seconds to launch
+Test Case '-[PocketDeskTests.PhoneScreenTests testAFingerScrollsAPage]' passed (3.837 seconds).
+Test Case '-[PocketDeskTests.PhoneScreenTests testTheDesktopFillsThePhoneAndIsUsedWithFingers]' started.
+Screens: 874x402
+Full screen: true, 600 high
+Full screen: true, 600 high
+Screens: 874x402
+2026-12-25 10:47:35.798468+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a4c40) took 1.833839 seconds to launch
+Screens: 874x402
+Screens: 874x402
+Screens: 874x402
+Monitors: 1
+Monitors: 0
+Screens: 402x874
+Test Case '-[PocketDeskTests.PhoneScreenTests testTheDesktopFillsThePhoneAndIsUsedWithFingers]' passed (15.442 seconds).
+Test Case '-[PocketDeskTests.PhoneScreenTests testWithAMonitorThePhoneIsOnlyATrackpad]' started.
+Full screen: false, 900 high
+Monitors: 1
+Screens: 402x874
+Screens: 402x874
+Monitors: 0
+Monitors: 0
+Test Case '-[PocketDeskTests.PhoneScreenTests testWithAMonitorThePhoneIsOnlyATrackpad]' passed (7.537 seconds).
+Test Suite 'PhoneScreenTests' passed at 2026-12-25 10:47:55.536.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 26.815 (26.825) seconds
+Test Suite 'SpeedTests' started at 2026-12-25 10:47:55.539.
+Test Case '-[PocketDeskTests.SpeedTests testBusyTimes]' started.
+2026-12-25 10:47:55.741857+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000c5f3f0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:47:55.744944+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d93bd0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+2026-12-25 10:47:58.727622+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000dd5410 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 10:48:07.948975+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a57c0) took 12.104903 seconds to launch
+Screens: 402x874
+2026-12-25 10:48:08.911411+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a5d80) took 12.989697 seconds to launch
+Speed: moving a window: usually 0.31 ms, slowest tenth from 0.48 ms
+Speed: switching windows: usually 7.05 ms, slowest tenth from 34.84 ms
+Speed: opening the Start menu: usually 11.63 ms, slowest tenth from 74.10 ms
+2026-12-25 10:48:10.877148+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a6340) took 14.857121 seconds to launch
+2026-12-25 10:48:10.898813+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a6900) took 14.676193 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.SpeedTests testBusyTimes]' passed (16.399 seconds).
+Test Case '-[PocketDeskTests.SpeedTests testScrollDelay]' started.
+Screens: 402x874
+2026-12-25 10:49:18.635522+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000de8030 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:49:18.643357+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000de8090 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:49:18.647219+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000de8030 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:49:18.655459+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000dbc360 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 10:49:18.665598+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a57c0) took 66.154685 seconds to launch
+Screens: 402x874
+Speed: a page following a scroll: usually after 0.5 ms, slowest tenth from 0.9 ms
+Test Case '-[PocketDeskTests.SpeedTests testScrollDelay]' passed (70.186 seconds).
+Test Suite 'SpeedTests' passed at 2026-12-25 10:49:22.134.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 86.585 (86.595) seconds
+Test Suite 'TouchGestureTests' started at 2026-12-25 10:49:22.135.
+Test Case '-[PocketDeskTests.TouchGestureTests testASecondTapNearbyCountsAsTheSamePlace]' started.
+Test Case '-[PocketDeskTests.TouchGestureTests testASecondTapNearbyCountsAsTheSamePlace]' passed (0.006 seconds).
+Test Case '-[PocketDeskTests.TouchGestureTests testATapClicksWhereTheFingerIs]' started.
+Test Case '-[PocketDeskTests.TouchGestureTests testATapClicksWhereTheFingerIs]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TouchGestureTests testATitleBarFollowsTheFinger]' started.
+Test Case '-[PocketDeskTests.TouchGestureTests testATitleBarFollowsTheFinger]' passed (0.004 seconds).
+Test Case '-[PocketDeskTests.TouchGestureTests testCancelLetsGo]' started.
+Test Case '-[PocketDeskTests.TouchGestureTests testCancelLetsGo]' passed (0.007 seconds).
+Test Case '-[PocketDeskTests.TouchGestureTests testHoldingOpensTheMenuOrStartsADrag]' started.
+Test Case '-[PocketDeskTests.TouchGestureTests testHoldingOpensTheMenuOrStartsADrag]' passed (0.004 seconds).
+Test Case '-[PocketDeskTests.TouchGestureTests testSlidingScrollsWithTheFinger]' started.
+Test Case '-[PocketDeskTests.TouchGestureTests testSlidingScrollsWithTheFinger]' passed (0.005 seconds).
+Test Case '-[PocketDeskTests.TouchGestureTests testTwoAndThreeFingers]' started.
+Test Case '-[PocketDeskTests.TouchGestureTests testTwoAndThreeFingers]' passed (0.014 seconds).
+Test Suite 'TouchGestureTests' passed at 2026-12-25 10:49:22.224.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.043 (0.089) seconds
+Test Suite 'TrackpadGestureTests' started at 2026-12-25 10:49:22.371.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testASmallSlideMovesThePointer]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testASmallSlideMovesThePointer]' passed (0.010 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testCancelReleasesAHeldButton]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testCancelReleasesAHeldButton]' passed (0.002 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testDoubleTapClicksTwice]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testDoubleTapClicksTwice]' passed (0.004 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testHoldDoesNothingOnceMoving]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testHoldDoesNothingOnceMoving]' passed (0.002 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testHoldThenDrag]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testHoldThenDrag]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testLiftingOneOfTwoFingersDoesNotMoveThePointer]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testLiftingOneOfTwoFingersDoesNotMoveThePointer]' passed (0.002 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testMovementIsSpreadButNothingIsLost]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testMovementIsSpreadButNothingIsLost]' passed (0.002 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testSlidingMovesWithoutClicking]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testSlidingMovesWithoutClicking]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testSlowMovementIsFinerThanFast]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testSlowMovementIsFinerThanFast]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTapClicks]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTapClicks]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTapThenDragHoldsTheButton]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTapThenDragHoldsTheButton]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testThreeFingerSwipeFiresOnce]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testThreeFingerSwipeFiresOnce]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTwoFingersScrollAndNeverMoveThePointer]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTwoFingersScrollAndNeverMoveThePointer]' passed (0.632 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTwoFingerTapRightClicks]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testTwoFingerTapRightClicks]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.TrackpadGestureTests testWobblyTapStillClicks]' started.
+Test Case '-[PocketDeskTests.TrackpadGestureTests testWobblyTapStillClicks]' passed (0.003 seconds).
+Test Suite 'TrackpadGestureTests' passed at 2026-12-25 10:49:23.685.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.678 (1.314) seconds
+Test Suite 'UpdateTests' started at 2026-12-25 10:49:23.686.
+Test Case '-[PocketDeskTests.UpdateTests testHandsTheFileToTheInstaller]' started.
+Test Case '-[PocketDeskTests.UpdateTests testHandsTheFileToTheInstaller]' passed (0.004 seconds).
+Test Case '-[PocketDeskTests.UpdateTests testIgnoresFilesFromElsewhereAndRubbish]' started.
+Test Case '-[PocketDeskTests.UpdateTests testIgnoresFilesFromElsewhereAndRubbish]' passed (0.036 seconds).
+Test Case '-[PocketDeskTests.UpdateTests testReadsTheNewestVersion]' started.
+Test Case '-[PocketDeskTests.UpdateTests testReadsTheNewestVersion]' passed (0.003 seconds).
+Test Case '-[PocketDeskTests.UpdateTests testSkipsVersionsForANewerIOS]' started.
+Test Case '-[PocketDeskTests.UpdateTests testSkipsVersionsForANewerIOS]' passed (0.004 seconds).
+Test Suite 'UpdateTests' passed at 2026-12-25 10:49:24.141.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.047 (0.455) seconds
+Test Suite 'WindowTests' started at 2026-12-25 10:49:24.142.
+Test Case '-[PocketDeskTests.WindowTests testAMonitorOfferedTwiceShowsOneDesktop]' started.
+Screens: 402x874
+Monitors: 1
+Monitors: 2
+Monitors: 1
+Monitors: 0
+Test Case '-[PocketDeskTests.WindowTests testAMonitorOfferedTwiceShowsOneDesktop]' passed (0.577 seconds).
+Test Case '-[PocketDeskTests.WindowTests testAppsOnThePhoneAreListed]' started.
+Screens: 402x874
+Screens: 402x874
+Test Case '-[PocketDeskTests.WindowTests testAppsOnThePhoneAreListed]' passed (24.540 seconds).
+Test Case '-[PocketDeskTests.WindowTests testChangingMonitorsKeepsWindowsReachable]' started.
+Test Case '-[PocketDeskTests.WindowTests testChangingMonitorsKeepsWindowsReachable]' passed (0.405 seconds).
+Test Case '-[PocketDeskTests.WindowTests testDialogGetsTheKeyboardAndGivesItBack]' started.
+Screens: 402x874
+Test Case '-[PocketDeskTests.WindowTests testDialogGetsTheKeyboardAndGivesItBack]' passed (1.026 seconds).
+Test Case '-[PocketDeskTests.WindowTests testDoubleClickingAnIconOpensIt]' started.
+Test Case '-[PocketDeskTests.WindowTests testDoubleClickingAnIconOpensIt]' passed (1.041 seconds).
+Test Case '-[PocketDeskTests.WindowTests testMinimiseRestoreAndOverview]' started.
+Screens: 402x874
+2026-12-25 10:49:54.333784+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a5d80) took 2.111085 seconds to launch
+Screens: 402x874
+2026-12-25 10:49:56.645717+0000 PocketDesk[19073:64162] [Process] WebContent process (0x1210a6340) took 4.311903 seconds to launch
+Screens: 402x874
+Screens: 402x874
+Test Case '-[PocketDeskTests.WindowTests testMinimiseRestoreAndOverview]' passed (14.874 seconds).
+Test Case '-[PocketDeskTests.WindowTests testOpenMoveSnapAndClose]' started.
+2026-12-25 10:50:06.889689+0000 PocketDesk[19073:79838] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 24518 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 24518 does not exist}>
+2026-12-25 10:50:06.899493+0000 PocketDesk[19073:79838] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 24518 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 24518 does not exist}>
+Screens: 402x874
+Test Case '-[PocketDeskTests.WindowTests testOpenMoveSnapAndClose]' passed (2.105 seconds).
+Test Case '-[PocketDeskTests.WindowTests testResizeFromCornerKeepsTheOppositeCorner]' started.
+Test Case '-[PocketDeskTests.WindowTests testResizeFromCornerKeepsTheOppositeCorner]' passed (0.863 seconds).
+Test Case '-[PocketDeskTests.WindowTests testStartMenuSearchOpensAnApp]' started.
+2026-12-25 10:50:09.885773+0000 PocketDesk[19073:64162] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000da4780 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Test Case '-[PocketDeskTests.WindowTests testStartMenuSearchOpensAnApp]' passed (7.051 seconds).
+Test Case '-[PocketDeskTests.WindowTests testWindowOrderAndAltTab]' started.
+Screens: 402x874
+Test Case '-[PocketDeskTests.WindowTests testWindowOrderAndAltTab]' passed (0.781 seconds).
+Test Suite 'WindowTests' passed at 2026-12-25 10:50:17.668.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 53.263 (53.526) seconds
+Test Suite 'PocketDeskTests.xctest' passed at 2026-12-25 10:50:17.803.
+	 Executed 58 tests, with 0 failures (0 unexpected) in 323.061 (324.767) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 10:50:17.807.
+	 Executed 58 tests, with 0 failures (0 unexpected) in 323.061 (324.773) seconds
+2026-12-25 10:50:19.898 xcodebuild[10583:41452] [MT] IDETestOperationsObserverDebug: 487.895 elapsed -- Testing started completed.
+2026-12-25 10:50:19.898 xcodebuild[10583:41452] [MT] IDETestOperationsObserverDebug: 0.007 sec, +0.007 sec -- start
+2026-12-25 10:50:19.898 xcodebuild[10583:41452] [MT] IDETestOperationsObserverDebug: 487.895 sec, +487.889 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Logs/Test/Test-PocketDesk-2026.12.25_10-36-06-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

@@ -128,7 +128,11 @@ press() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-1
 # Types into the app and makes sure that it arrives: typing <text>
 typing() {
   press "keystroke \"$1\"" 2
-  if tr -d '\r' < "$log" | grep "^Key: " | tail -1 | grep -qF "\"${1: -1}\""; then echo "Monitor: typing '$1' arrives"; else echo "Monitor: WRONG, typing '$1' doesn't arrive"; result=1; fi
+  for _ in {1..30}; do
+    if tr -d '\r' < "$log" | grep "^Key: " | tail -1 | grep -qF "\"${1: -1}\""; then echo "Monitor: typing '$1' arrives"; return; fi
+    sleep 1
+  done
+  echo "Monitor: WRONG, typing '$1' doesn't arrive. The last keys: $(tr -d '\r' < "$log" | grep "^Key: " | tail -5 | tr '\n' ' ')"; result=1
 }
 
 # Without a monitor: opens Notes with the phone's Start button and the keyboard, then shows the desktop over the whole phone.

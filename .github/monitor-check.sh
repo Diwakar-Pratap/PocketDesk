@@ -32,16 +32,25 @@ start_app() {
 
 # Connects a monitor, or takes it away: monitor <width>x<height>, monitor off
 monitor() {
-  # A simulated screen starts out powered, and iOS only notices a change.
-  xcrun simctl io "$ID" screenConfig --display=external power off
-  sleep 3
-  [ "$1" = off ] && return
-  : > "$log"
-  xcrun simctl io "$ID" screenConfig --display=external power on
-  sleep 4 # Sent any sooner, the size can get lost.
-  xcrun simctl io "$ID" screenConfig --display=external geometry "$1"
+  local try
+  for try in 1 2 3; do
+    # A simulated screen starts out powered, and iOS only notices a change.
+    xcrun simctl io "$ID" screenConfig --display=external power off
+    sleep 3
+    [ "$1" = off ] && return
+    : > "$log"
+    xcrun simctl io "$ID" screenConfig --display=external power on
+    sleep 4 # Sent any sooner, the size can get lost.
+    # The simulator remembers the size. Being told once more is what makes it drop the monitor.
+    [ $try = 1 ] && xcrun simctl io "$ID" screenConfig --display=external geometry "$1"
+    sleep 10
+    [ -n "$(screen)" ] && break
+    echo "Monitor: NOTE, the simulator dropped its monitor, so it is connected again"
+  done
   filled "$1"
 }
+# The size of the monitor iOS sees, or nothing when it sees none.
+screen() { tr -d '\r' < "$log" | grep "^Screens: " | tail -1 | cut -d' ' -f3; }
 # The desktop has to fill the screen iOS reports. The simulator often keeps that at 720x480 whatever it is told, also for an app that
 # has only just started and never touches the screen's settings. That is not the app's doing, so it is only mentioned.
 filled() {
@@ -50,7 +59,7 @@ filled() {
   last=$(tr -d '\r' < "$log" | grep "^Monitor size:" | tail -1)
   # The monitor can also have gone again since then.
   if [ "$(tr -d '\r' < "$log" | grep "^Monitors:" | tail -1)" = "Monitors: 0" ]; then
-    echo "Monitor: WRONG, the monitor is black, the app has lost it"; tr -d '\r' < "$log" | grep -E "^(Monitor|Scene)" | tail -25 | cut -c1-300; result=1
+    echo "Monitor: WRONG, the monitor is black. iOS sees this monitor: $(screen)"; result=1
   elif [[ $last =~ ^Monitor\ size:\ (.*),\ screen\ (.*)\ at\  ]] && [ "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}" ]; then
     echo "Monitor: the desktop fills the screen, ${BASH_REMATCH[1]}"
     [ "${BASH_REMATCH[1]}" = "$size" ] || echo "Monitor: NOTE, the simulator was told $size but iOS reports ${BASH_REMATCH[1]}"
@@ -89,13 +98,23 @@ SCRIPT
 }
 
 # Touches the phone: finger <x> <y> [<see mouse.swift>], in points on its screen.
-# The phone's window has a title bar on top and an equally wide frame on its other three sides.
 finger() {
-  local x y w h side
+  local x y w h
   IFS=', ' read -r x y w h < <(phone_window)
-  side=$(( (w - wide) / 2 ))
-  "$TMPDIR/mouse" $(( x + side + $1 )) $(( y + h - side - tall + $2 )) $3 $4 $5
+  "$TMPDIR/mouse" $(echo "$map $x $y $*" | awk '{ printf "%.1f %.1f", $5 + $1 + $7 * $2, $6 + $3 + $8 * $4
+    if (NF == 9) printf " %s", $9; if (NF > 9) printf " %.1f %.1f %s", $9 * $2, $10 * $4, $11 }')
   sleep 2
+}
+# Finds out where in its window the phone's screen is, and how large: touches it in two places and reads what the app felt.
+measure() {
+  local x y w h a b felt
+  : "${TMPDIR:=/tmp}"; swiftc -o "$TMPDIR/mouse" .github/mouse.swift
+  IFS=', ' read -r x y w h < <(phone_window)
+  a="$(( x + w / 2 - 60 )) $(( y + h * 55 / 100 ))"; b="$(( x + w / 2 + 60 )) $(( y + h * 70 / 100 ))"
+  "$TMPDIR/mouse" $a; sleep 2; "$TMPDIR/mouse" $a; sleep 2; "$TMPDIR/mouse" $b; sleep 2 # The very first one can get lost.
+  felt=$(tr -d '\r' < "$log" | grep "^Touch: " | tail -2 | cut -d' ' -f2,3 | tr '\n' ' ')
+  map=$(echo "$a $b $x $y $felt" | awk 'NF == 10 && $9 != $7 && $10 != $8 { s = ($3 - $1) / ($9 - $7); t = ($4 - $2) / ($10 - $8); print $1 - $5 - s * $7, s, $2 - $6 - t * $8, t }')
+  if [ -n "$map" ]; then echo "Monitor: touches reach the phone, screen in its window: $map"; else echo "Monitor: WRONG, touches don't reach the phone: $felt"; map="19 1 46 1"; result=1; fi
 }
 # After half a minute without a touch the phone is dark, and the next touch would only light it up.
 light() { finger 200 560 4 4; }
@@ -103,10 +122,8 @@ press() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-1
 
 # The desktop over the whole phone, without a monitor.
 full_screen() {
-  : "${TMPDIR:=/tmp}"; swiftc -o "$TMPDIR/mouse" .github/mouse.swift
-  wide=$(( $(sips -g pixelWidth "out/shots/$name-alone.png" | awk '/pixelWidth/ {print $2}') / 3 ))
-  tall=$(( $(sips -g pixelHeight "out/shots/$name-alone.png" | awk '/pixelHeight/ {print $2}') / 3 ))
-  finger $(( wide - 70 )) 86
+  measure
+  finger 332 86
   expect "Full screen: true, 600 high" "the desktop fills the phone"
   phone_picture full
 }
@@ -115,11 +132,12 @@ use_it() {
   finger 200 560 -70 60 # Slides across the trackpad.
   picture slide
   light
-  finger 330 780 -300 -700 # Into the top left corner, then slowly to the Browser icon.
-  finger 200 300 46 196 160
-  picture icon
+  press 'key code 53 using control down' 3 # Ctrl+Escape opens the Start menu.
+  grep -q "^Key: Escape" "$log" || echo "Monitor: NOTE, the Mac kept Ctrl+Escape for itself"
+  picture start
   screencapture -x "out/shots/$name-mac.png"
-  finger 200 300 2 # Opens it.
+  press 'keystroke "notes"' 2
+  press 'key code 36' 2 # Return
   press 'keystroke "Typed on a keyboard"' 45 # The web engine's very first start takes half a minute on these Macs.
   picture typed
   light

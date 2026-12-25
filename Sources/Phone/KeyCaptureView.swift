@@ -85,6 +85,9 @@ final class KeyCaptureView: UIView, UIKeyInput {
             // Remembered for clicks (Ctrl-click). Letters already carry their own modifiers.
             pointerMods = KeyCaptureView.mods(key.modifierFlags)
             if let k = stroke(key) {
+                #if DEBUG // The monitor check reads this.
+                print("Key: \(k.key) \(k.mods.rawValue)")
+                #endif
                 DesktopView.shared.key(k)
                 startRepeat(k)
             } else { rest.insert(p) }

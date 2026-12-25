@@ -111,7 +111,12 @@ final class ControlViewController: UIViewController {
         }
         DesktopView.shared.onKey = { [weak self] in self?.full.typed() }
         NotificationCenter.default.addObserver(self, selector: #selector(displaysChanged), name: Displays.changed, object: nil)
-        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.updateShade(); Displays.shared.look() } }
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in MainActor.assumeIsolated {
+            self?.updateShade()
+            #if DEBUG // The monitor check reads this.
+            print("Screens:", UIScreen.screens.map { "\(Int($0.bounds.width))x\(Int($0.bounds.height))" }.joined(separator: " "))
+            #endif
+        } }
         registerMonitor()
         displaysChanged()
         DesktopView.shared.restoreSession()
@@ -127,10 +132,6 @@ final class ControlViewController: UIViewController {
         c.delegateClass = MonitorSceneDelegate.self
         guard let accessory = type.perform(make, with: c)?.takeUnretainedValue() else { return }
         displayRegistration = perform(register, with: accessory)?.takeUnretainedValue()
-        #if DEBUG
-        print("Scene: asked for a monitor")
-        #endif
-        Displays.shared.askAgain = { [weak self] in if self?.displayRegistration == nil { self?.registerMonitor() } }
         Displays.shared.stopAsking = { [weak self] in
             guard let self, let r = self.displayRegistration else { return }
             self.displayRegistration = nil

@@ -85,31 +85,38 @@ end run
 SCRIPT
 }
 
-# Touches the phone: finger <x> <y> [<dx> <dy>], in points on its screen.
+# Touches the phone: finger <x> <y> [<see mouse.swift>], in points on its screen.
 # The phone's window has a title bar on top and an equally wide frame on its other three sides.
 finger() {
   local x y w h side
   IFS=', ' read -r x y w h < <(phone_window)
   side=$(( (w - wide) / 2 ))
-  "$TMPDIR/mouse" $(( x + side + $1 )) $(( y + h - side - tall + $2 )) $3 $4
+  "$TMPDIR/mouse" $(( x + side + $1 )) $(( y + h - side - tall + $2 )) $3 $4 $5
   sleep 2
 }
 # After half a minute without a touch the phone is dark, and the next touch would only light it up.
 light() { finger 200 560 4 4; }
 press() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-1}"; }
 
-use_it() {
+# The desktop over the whole phone, without a monitor.
+full_screen() {
   : "${TMPDIR:=/tmp}"; swiftc -o "$TMPDIR/mouse" .github/mouse.swift
-  wide=$(( $(sips -g pixelWidth "out/shots/$name-phone.png" | awk '/pixelWidth/ {print $2}') / 3 ))
-  tall=$(( $(sips -g pixelHeight "out/shots/$name-phone.png" | awk '/pixelHeight/ {print $2}') / 3 ))
+  wide=$(( $(sips -g pixelWidth "out/shots/$name-alone.png" | awk '/pixelWidth/ {print $2}') / 3 ))
+  tall=$(( $(sips -g pixelHeight "out/shots/$name-alone.png" | awk '/pixelHeight/ {print $2}') / 3 ))
+  finger $(( wide - 70 )) 86
+  expect "Full screen: true, 600 high" "the desktop fills the phone"
+  phone_picture full
+}
+
+use_it() {
   finger 200 560 -70 60 # Slides across the trackpad.
   picture slide
   light
-  press 'key code 53 using control down' # Ctrl+Escape opens the Start menu.
-  picture start
+  finger 330 780 -300 -700 # Into the top left corner, then slowly to the Browser icon.
+  finger 200 300 46 196 160
+  picture icon
   screencapture -x "out/shots/$name-mac.png"
-  press 'keystroke "notes"'
-  press 'key code 36' # Return
+  finger 200 300 2 # Opens it.
   press 'keystroke "Typed on a keyboard"' 45 # The web engine's very first start takes half a minute on these Macs.
   picture typed
   light
@@ -135,17 +142,13 @@ whole() {
   xcrun simctl install "$ID" "$APP"
   start_app
   phone_picture alone
+  [ -d "$SIMULATOR" ] && full_screen
   monitor 1920x1080
   picture 1080p
   phone_picture phone
   [ -d "$SIMULATOR" ] && use_it
   monitor off
   phone_picture unplugged
-  if [ -d "$SIMULATOR" ]; then
-    finger $(( wide - 70 )) 84 # Full screen
-    phone_picture full
-    start_app
-  fi
   monitor 3840x2160
   picture 4k
   start_app # Now with the monitor already connected.

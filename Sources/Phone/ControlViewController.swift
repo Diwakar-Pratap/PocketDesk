@@ -286,6 +286,9 @@ final class ControlViewController: UIViewController {
         if !on, !Displays.shared.connected { preview.take() }
         setNeedsUpdateOfSupportedInterfaceOrientations()
         setNeedsStatusBarAppearanceUpdate()
+        #if DEBUG // The monitor check reads this.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { print("Full screen: \(self.isFull), \(Int(DesktopView.shared.bounds.height)) high") }
+        #endif
         if on, !UserDefaults.standard.bool(forKey: "toldAboutTouch") {
             UserDefaults.standard.set(true, forKey: "toldAboutTouch")
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { DesktopView.shared.toast("Tap to click, slide to scroll, hold for a menu") }

@@ -48,7 +48,10 @@ filled() {
   local size="${1/x/ × }" last
   for _ in {1..40}; do grep -qF "Monitor size: $size, screen $size " "$log" && break; sleep 1; done
   last=$(tr -d '\r' < "$log" | grep "^Monitor size:" | tail -1)
-  if [[ $last =~ ^Monitor\ size:\ (.*),\ screen\ (.*)\ at\  ]] && [ "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}" ]; then
+  # The monitor can also have gone again since then.
+  if [ "$(tr -d '\r' < "$log" | grep "^Monitors:" | tail -1)" = "Monitors: 0" ]; then
+    echo "Monitor: WRONG, the monitor is black, the app has lost it"; tr -d '\r' < "$log" | grep -E "^(Monitor|Scene)" | tail -25 | cut -c1-300; result=1
+  elif [[ $last =~ ^Monitor\ size:\ (.*),\ screen\ (.*)\ at\  ]] && [ "${BASH_REMATCH[1]}" = "${BASH_REMATCH[2]}" ]; then
     echo "Monitor: the desktop fills the screen, ${BASH_REMATCH[1]}"
     [ "${BASH_REMATCH[1]}" = "$size" ] || echo "Monitor: NOTE, the simulator was told $size but iOS reports ${BASH_REMATCH[1]}"
   else

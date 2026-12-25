@@ -8,8 +8,10 @@ final class FullScreenView: UIView {
     private(set) var keyboardButton: UIButton!
     var onLeave: () -> Void = {}
     var onKeyboard: () -> Void = {}
-    /// How much of the bottom the keyboard hides.
-    private var covered: CGFloat = 0
+    /// How much of the bottom the keyboard hides, and the row of keys above it.
+    private var keyboard: CGFloat = 0
+    var row: CGFloat = 0 { didSet { if row != oldValue { setNeedsLayout() } } }
+    private var covered: CGFloat { keyboard + row }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -78,7 +80,7 @@ final class FullScreenView: UIView {
     @objc private func keyboardMoves(_ n: Notification) {
         guard let end = n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect, let w = window else { return }
         let f = convert(end, from: w.screen.coordinateSpace)
-        covered = f.minY < bounds.maxY && f.maxY > bounds.midY ? bounds.maxY - max(f.minY, 0) : 0
+        keyboard = f.minY < bounds.maxY && f.maxY > bounds.midY ? bounds.maxY - max(f.minY, 0) : 0
         guard !isHidden else { return }
         setNeedsLayout()
         UIView.animate(withDuration: n.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25) { self.layoutIfNeeded() }

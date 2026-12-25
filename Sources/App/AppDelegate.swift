@@ -28,6 +28,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     var connected: Bool { !monitors.isEmpty }
     /// Withdraws the app's own request for a monitor.
     var stopAsking: () -> Void = {}
+    var askAgain: () -> Void = {}
+    private var missing = 0
+    private var asked = 0
 
     func attach(_ h: DesktopHostView, _ screen: UIScreen) {
         let twice = monitors.contains { $0.screen === screen }
@@ -43,6 +46,33 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         show()
     }
 
+    /// Called every few seconds. A monitor that changes its size while it starts goes away for a moment, and iOS doesn't always hand
+    /// it back. Then there is a screen without a desktop, so the app asks for it.
+    func look() {
+        let there = UIScreen.screens.count > 1, front = UIApplication.shared.applicationState == .active
+        #if DEBUG
+        let now = "\(UIScreen.screens.map { "\(Int($0.bounds.width))x\(Int($0.bounds.height))" }), \(monitors.count) shown, scenes \(UIApplication.shared.connectedScenes.map { "\($0.session.role.rawValue.suffix(24)) \($0.activationState.rawValue)" })"
+        if now != said { said = now; print("Scene: screens \(now)") }
+        #endif
+        guard there, front, monitors.isEmpty else { missing = 0; if !there { asked = 0 }; return }
+        missing += 1
+        guard missing >= 2, asked < 5 else { return }
+        missing = 0
+        asked += 1
+        askAgain()
+        #if DEBUG
+        print("Scene: asking for the monitor that is there, \(asked)")
+        #endif
+        UIApplication.shared.activateSceneSession(for: UISceneSessionActivationRequest(role: .windowExternalDisplayNonInteractive)) { e in
+            #if DEBUG
+            print("Scene: refused, \(e)")
+            #endif
+        }
+    }
+    #if DEBUG
+    private var said = ""
+    #endif
+
     private func show() {
         monitors.last?.host.take()
         #if DEBUG
@@ -57,6 +87,9 @@ private final class PhoneWindow: UIWindow {
 
     override func sendEvent(_ event: UIEvent) {
         super.sendEvent(event)
+        #if DEBUG
+        if let t = event.allTouches?.first, event.type == .touches, t.phase == .began { print("Touch: \(t.location(in: nil)) on \(t.view.map { String(describing: type(of: $0)) } ?? "nothing")") }
+        #endif
         if event.type == .touches, !HardwareMouse.shared.isClicking { onTouch() }
     }
 }

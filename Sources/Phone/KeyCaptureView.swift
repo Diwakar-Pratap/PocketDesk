@@ -13,13 +13,11 @@ final class KeyCaptureView: UIView, UIKeyInput {
             if !isFirstResponder { becomeFirstResponder() }
         }
     }
-    var accessory: UIView?
     private var repeatTimer: Timer?
     private let blank = UIView(frame: .zero)
 
     override var canBecomeFirstResponder: Bool { true }
     override var inputView: UIView? { showsKeyboard ? nil : blank }
-    override var inputAccessoryView: UIView? { showsKeyboard ? accessory : nil }
 
     // UITextInputTraits: the text belongs to a page on the monitor, so nothing here should correct it.
     var autocorrectionType: UITextAutocorrectionType = .no

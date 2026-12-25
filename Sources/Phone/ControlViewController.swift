@@ -42,6 +42,9 @@ final class ControlViewController: UIViewController {
     private let keys = KeyCaptureView()
     private let bar = UIStackView()
     private let accessory = KeyRow()
+    /// Where the space above the keyboard and its row of keys ends.
+    private let floor = UILayoutGuide()
+    private var floorDrop: NSLayoutConstraint!
     private var keyboardButton: UIButton!
     private let enlarge = UIButton()
     private var enlargeButton: UIButton!
@@ -75,7 +78,6 @@ final class ControlViewController: UIViewController {
         accessory.onMod = { [weak self] in self?.keys.sticky.formSymmetricDifference($0) }
         accessory.onHide = { [weak self] in self?.setKeyboard(false) }
         keys.stickyChanged = { [weak self] in self?.accessory.show($0) }
-        keys.accessory = accessory
         view.addSubview(keys)
 
         let mods: () -> KeyMods = { [weak self] in self.map { $0.keys.sticky.union($0.keys.pointerMods) } ?? [] }
@@ -108,7 +110,7 @@ final class ControlViewController: UIViewController {
             self?.setKeyboard(want && GCKeyboard.coalesced == nil)
         }
         NotificationCenter.default.addObserver(self, selector: #selector(displaysChanged), name: Displays.changed, object: nil)
-        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.updateShade() } }
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.updateShade(); Displays.shared.look() } }
         registerMonitor()
         displaysChanged()
         DesktopView.shared.restoreSession()
@@ -124,6 +126,10 @@ final class ControlViewController: UIViewController {
         c.delegateClass = MonitorSceneDelegate.self
         guard let accessory = type.perform(make, with: c)?.takeUnretainedValue() else { return }
         displayRegistration = perform(register, with: accessory)?.takeUnretainedValue()
+        #if DEBUG
+        print("Scene: asked for a monitor")
+        #endif
+        Displays.shared.askAgain = { [weak self] in if self?.displayRegistration == nil { self?.registerMonitor() } }
         Displays.shared.stopAsking = { [weak self] in
             guard let self, let r = self.displayRegistration else { return }
             self.displayRegistration = nil
@@ -197,6 +203,12 @@ final class ControlViewController: UIViewController {
         full.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(full)
         view.keyboardLayoutGuide.usesBottomSafeArea = false
+        // The row belongs to this screen and not to the keyboard. As its inputAccessoryView it would leave a gap behind when the keyboard goes.
+        accessory.translatesAutoresizingMaskIntoConstraints = false
+        accessory.isHidden = true
+        view.addSubview(accessory)
+        view.addLayoutGuide(floor)
+        floorDrop = floor.topAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
         let g = view.safeAreaLayoutGuide
         let barBottom = bar.bottomAnchor.constraint(equalTo: g.bottomAnchor, constant: -8)
         barBottom.priority = .defaultHigh
@@ -226,11 +238,14 @@ final class ControlViewController: UIViewController {
             bar.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -10),
             bar.heightAnchor.constraint(equalToConstant: 48),
             barBottom,
-            bar.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -8),
+            floorDrop,
+            accessory.leadingAnchor.constraint(equalTo: view.leadingAnchor), accessory.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            accessory.topAnchor.constraint(equalTo: floor.topAnchor), accessory.heightAnchor.constraint(equalToConstant: KeyRow.height),
+            bar.bottomAnchor.constraint(lessThanOrEqualTo: floor.topAnchor, constant: -8),
         ])
         part = [pad.topAnchor.constraint(equalTo: preview.bottomAnchor, constant: 10), pad.bottomAnchor.constraint(equalTo: bar.topAnchor, constant: -10),
                 pad.leadingAnchor.constraint(equalTo: g.leadingAnchor, constant: 10), pad.trailingAnchor.constraint(equalTo: g.trailingAnchor, constant: -10)]
-        whole = [pad.topAnchor.constraint(equalTo: view.topAnchor), pad.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+        whole = [pad.topAnchor.constraint(equalTo: view.topAnchor), pad.bottomAnchor.constraint(equalTo: floor.topAnchor),
                  pad.leadingAnchor.constraint(equalTo: view.leadingAnchor), pad.trailingAnchor.constraint(equalTo: view.trailingAnchor)]
         NSLayoutConstraint.activate(part)
     }
@@ -268,6 +283,9 @@ final class ControlViewController: UIViewController {
 
     func setKeyboard(_ on: Bool) {
         guard on != keys.showsKeyboard else { return }
+        accessory.isHidden = !on
+        floorDrop.constant = on ? -KeyRow.height : 0
+        full.row = on ? KeyRow.height : 0
         keys.showsKeyboard = on
         updateShade()
         for b in [keyboardButton, full.keyboardButton] { b?.configuration?.baseBackgroundColor = on ? Theme.accent : UIColor(white: 0.16, alpha: 1) }
@@ -362,10 +380,10 @@ private final class KeyRow: UIView {
     var onMod: (KeyMods) -> Void = { _ in }
     var onHide: () -> Void = {}
     private var modButtons: [(KeyMods, UIButton)] = []
+    static let height: CGFloat = 46
 
     init() {
-        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: 46))
-        autoresizingMask = .flexibleWidth
+        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: KeyRow.height))
         backgroundColor = UIColor(white: 0.11, alpha: 1)
         let s = UIStackView()
         s.distribution = .fillEqually

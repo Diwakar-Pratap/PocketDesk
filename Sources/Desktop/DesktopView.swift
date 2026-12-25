@@ -9,7 +9,8 @@ final class DesktopView: UIView {
 
     private let wallpaper = WallpaperView()
     private let iconLayer = UIView()
-    private let windowLayer = UIView()
+    /// Lets clicks through between the windows, or the icons behind it would never get any.
+    private let windowLayer = PassthroughView()
     private let snapPreview = UIView()
     private(set) lazy var taskbar = Taskbar()
     private let overlay = PassthroughView()

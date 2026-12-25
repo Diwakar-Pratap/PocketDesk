@@ -232,6 +232,19 @@ final class WindowTests: DeskCase {
         try await until("the desktop on the phone") { desk.bounds.size == CGSize(width: 1600, height: 900) }
     }
 
+    func testDoubleClickingAnIconOpensIt() async throws {
+        func find(_ v: UIView) -> DesktopIcon? { (v as? DesktopIcon).flatMap { $0.app.id == "contacts" ? $0 : nil } ?? v.subviews.lazy.compactMap(find).first }
+        let icon = try XCTUnwrap(find(desk)), p = icon.convert(CGPoint(x: icon.bounds.midX, y: icon.bounds.midY), to: desk)
+        click(p)
+        XCTAssertTrue(icon.selected)
+        XCTAssertTrue(desk.windows.isEmpty)
+        try await pause(0.6)
+        click(p, times: 2)
+        XCTAssertEqual(desk.active?.app.id, "contacts")
+        click(p, .right)
+        try await until("the icon's menu") { desk.subviews.contains { $0.subviews.contains { $0 is DeskMenu } } }
+    }
+
     func testMinimiseRestoreAndOverview() async throws {
         let w = try XCTUnwrap(desk.open(id: "calculator")), other = try XCTUnwrap(desk.open(id: "notes"))
         pane = (other.content as? BuiltinContent)?.pane
@@ -302,6 +315,9 @@ final class PhoneScreenTests: DeskCase {
         let pad = try XCTUnwrap(all(TrackpadView.self, in: phone.view).first), keys = try XCTUnwrap(all(KeyCaptureView.self, in: phone.view).first)
         XCTAssertFalse(all(UIButton.self, in: phone.view).filter(seen).isEmpty)
         try await shot("phone-alone", of: phone.view)
+        let fullButton = try XCTUnwrap(all(UIButton.self, in: phone.view).filter(seen).first { $0.configuration?.attributedTitle.map { String($0.characters) } == "Full screen" })
+        let spot = fullButton.convert(CGPoint(x: fullButton.bounds.midX, y: fullButton.bounds.midY), to: phone.view)
+        XCTAssertTrue(phone.view.hitTest(spot, with: nil)?.isDescendant(of: fullButton) == true, "a tap at \(spot) reaches \(String(describing: phone.view.hitTest(spot, with: nil)))")
         let monitor = DesktopHostView(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
         Displays.shared.attach(monitor, .main)
         defer { Displays.shared.detach(monitor) }

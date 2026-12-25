@@ -109,9 +109,14 @@ finger() {
 measure() {
   local x y w h a b felt
   : "${TMPDIR:=/tmp}"; swiftc -o "$TMPDIR/mouse" .github/mouse.swift
-  IFS=', ' read -r x y w h < <(phone_window)
-  a="$(( x + w / 2 - 60 )) $(( y + h * 55 / 100 ))"; b="$(( x + w / 2 + 60 )) $(( y + h * 70 / 100 ))"
-  "$TMPDIR/mouse" $a; sleep 2; "$TMPDIR/mouse" $a; sleep 2; "$TMPDIR/mouse" $b; sleep 2 # The very first one can get lost.
+  # The first ones can get lost while the Simulator is still opening its window.
+  for _ in {1..12}; do
+    IFS=', ' read -r x y w h < <(phone_window)
+    a="$(( x + w / 2 - 60 )) $(( y + h * 55 / 100 ))"; b="$(( x + w / 2 + 60 )) $(( y + h * 70 / 100 ))"
+    "$TMPDIR/mouse" $a; sleep 3
+    grep -q "^Touch: " "$log" && break
+  done
+  "$TMPDIR/mouse" $a; sleep 2; "$TMPDIR/mouse" $b; sleep 2
   felt=$(tr -d '\r' < "$log" | grep "^Touch: " | tail -2 | cut -d' ' -f2,3 | tr '\n' ' ')
   map=$(echo "$a $b $x $y $felt" | awk 'NF == 10 && $9 != $7 && $10 != $8 { s = ($3 - $1) / ($9 - $7); t = ($4 - $2) / ($10 - $8); print $1 - $5 - s * $7, s, $2 - $6 - t * $8, t }')
   if [ -n "$map" ]; then echo "Monitor: touches reach the phone, screen in its window: $map"; else echo "Monitor: WRONG, touches don't reach the phone: $felt"; map="19 1 46 1"; result=1; fi
@@ -120,9 +125,19 @@ measure() {
 light() { finger 200 560 4 4; }
 press() { osascript -e "tell application \"System Events\" to $1"; sleep "${2:-1}"; }
 
-# The desktop over the whole phone, without a monitor.
-full_screen() {
+# Types into the app and makes sure that it arrives: typing <text>
+typing() {
+  press "keystroke \"$1\"" 2
+  if tr -d '\r' < "$log" | grep "^Key: " | tail -1 | grep -qF "\"${1: -1}\""; then echo "Monitor: typing '$1' arrives"; else echo "Monitor: WRONG, typing '$1' doesn't arrive"; result=1; fi
+}
+
+# Without a monitor: opens Notes with the phone's Start button and the keyboard, then shows the desktop over the whole phone.
+alone() {
   measure
+  finger 46 807
+  typing notes
+  press 'key code 36' 45 # Return. The web engine's very first start takes half a minute on these Macs.
+  phone_picture notes
   finger 332 86
   expect "Full screen: true, 600 high" "the desktop fills the phone"
   phone_picture full
@@ -132,14 +147,14 @@ use_it() {
   finger 200 560 -70 60 # Slides across the trackpad.
   picture slide
   light
-  press 'key code 53 using control down' 3 # Ctrl+Escape opens the Start menu.
-  grep -q "^Key: Escape" "$log" || echo "Monitor: NOTE, the Mac kept Ctrl+Escape for itself"
-  picture start
-  screencapture -x "out/shots/$name-mac.png"
-  press 'keystroke "notes"' 2
-  press 'key code 36' 2 # Return
-  press 'keystroke "Typed on a keyboard"' 45 # The web engine's very first start takes half a minute on these Macs.
+  typing "Typed on a keyboard"
+  sleep 3
   picture typed
+  screencapture -x "out/shots/$name-mac.png"
+  press 'key code 53 using control down' 3 # Ctrl+Escape opens the Start menu, and closes it.
+  picture start
+  press 'key code 53' 2
+  echo "Monitor: NOTE, keys for the Start menu: $(tr -d '\r' < "$log" | grep "^Key: Escape" | tr '\n' ' ')"
   light
   choose Device "Rotate Left"
   phone_picture landscape
@@ -163,7 +178,7 @@ whole() {
   xcrun simctl install "$ID" "$APP"
   start_app
   phone_picture alone
-  [ -d "$SIMULATOR" ] && full_screen
+  [ -d "$SIMULATOR" ] && alone
   monitor 1920x1080
   picture 1080p
   phone_picture phone

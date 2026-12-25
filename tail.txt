@@ -1,0 +1,250 @@
+2026-12-25 11:01:22.104 appintentsmetadataprocessor[3881:16510] Starting appintentsmetadataprocessor export
+2026-12-25 11:01:22.109 appintentsmetadataprocessor[3881:16510] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'PocketDeskTests' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest/Info.plist --temp-dir-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDeskTests.build/ssu --bundle-id app.pocketdesk.PocketDeskTests --product-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest --extracted-metadata-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDeskTests.build/PocketDeskTests.DependencyMetadataFileList --source-file /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest/Info.plist --archive-ssu-assets
+2026-12-25 11:01:22.152 appintentsnltrainingprocessor[3886:16519] Parsing options for appintentsnltrainingprocessor
+2026-12-25 11:01:22.153 appintentsnltrainingprocessor[3886:16519] Starting AppIntents SSU YAML Generation
+2026-12-25 11:01:22.153 appintentsnltrainingprocessor[3886:16519] No AppShortcuts found - Skipping.
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest (in target 'PocketDeskTests' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest
+
+RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest (in target 'PocketDeskTests' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest
+
+Touch /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest (in target 'PocketDeskTests' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /usr/bin/touch -c /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/__preview.dylib (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/__preview.dylib
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+Validate /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-validationUtility /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /usr/bin/touch -c /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+2026-12-25 11:05:54.361794+0000 PocketDesk[6564:26846] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x6000002179e0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+Phone ready
+Screens: 402x874
+Test Suite 'Selected tests' started at 2026-12-25 11:05:59.365.
+Test Suite 'PocketDeskTests.xctest' started at 2026-12-25 11:05:59.367.
+Test Suite 'SiteTests' started at 2026-12-25 11:05:59.367.
+Test Case '-[PocketDeskTests.SiteTests testUpdates]' started.
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:06:20.135281+0000 PocketDesk[6564:26846] [Process] WebContent process (0x1290b00c0) took 20.456716 seconds to launch
+2026-12-25 11:06:20.161091+0000 PocketDesk[6564:27666] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: E9A01C8A-5150-4751-AF1F-5941B98C4AB1])
+Screens: 402x874
+2026-12-25 11:06:23.367248+0000 PocketDesk[6564:26846] [Process] 0x1290b00c0 - [PID=6723] WebProcessProxy::didBecomeUnresponsive:
+2026-12-25 11:06:23.367571+0000 PocketDesk[6564:26846] [Process] 0x112847020 - [pageProxyID=13, webPageID=14, PID=6723] WebPageProxy::processDidBecomeUnresponsive:
+Screens: 402x874
+2026-12-25 11:06:27.412005+0000 PocketDesk[6564:26846] [Process] GPU process (0x1290f81e0) took 27.559840 seconds to launch
+2026-12-25 11:06:28.741919+0000 PocketDesk[6564:26846] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-25 11:06:28.742335+0000 PocketDesk[6564:26846] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-25 11:06:28.742821+0000 PocketDesk[6564:26846] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+Screens: 402x874
+2026-12-25 11:06:31.243814+0000 PocketDesk[6564:26846] [Process] Networking process (0x129138190) took 11.086493 seconds to launch
+Screens: 402x874
+2026-12-25 11:06:32.443272+0000 PocketDesk[6564:26846] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-25 11:06:32.484747+0000 PocketDesk[6564:27479] [nto] No URL for Apple ID Authorization
+2026-12-25 11:06:33.706087+0000 PocketDesk[6564:28310] [nto] No URL for Apple ID Authorization
+Screens: 402x874
+Site: Update check, which found 1.0.16,: works
+Test Case '-[PocketDeskTests.SiteTests testUpdates]' passed (36.008 seconds).
+Test Case '-[PocketDeskTests.SiteTests testVideo]' started.
+2026-12-25 11:06:35.571960+0000 PocketDesk[6564:26846] [Process] WebContent process (0x1290b0680) took 2.540653 seconds to launch
+2026-12-25 11:06:36.239213+0000 PocketDesk[6564:28310] [nto] No URL for Apple ID Authorization
+Screens: 402x874
+2026-12-25 11:06:39.376194+0000 PocketDesk[6564:26846] [Process] WebContent process (0x1290b0c40) took 3.742373 seconds to launch
+2026-12-25 11:06:39.551726+0000 PocketDesk[6564:30311] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 6723 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 6723 does not exist}>
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:06:56.809598+0000 PocketDesk[6564:26846] [Process] WebContent process (0x1290b1200) took 20.399945 seconds to launch
+2026-12-25 11:06:57.478023+0000 PocketDesk[6564:30337] [nto] No URL for Apple ID Authorization
+2026-12-25 11:06:57.561002+0000 PocketDesk[6564:30271] [ResourceLoadStatistics] WebContent[7622] Unable to hide query parameters from script (missing data)
+2026-12-25 11:06:57.612179+0000 PocketDesk[6564:26846] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:07:03.810252+0000 PocketDesk[6564:26846] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:07:09.524904+0000 PocketDesk[6564:26846] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000ccccc0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Site: Video loads: works
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:07:25.821551+0000 PocketDesk[6564:30271] [ResourceLoadStatistics] WebContent[7614] Unable to hide query parameters from script (missing data)
+Screens: 402x874
+2026-12-25 11:07:28.041268+0000 PocketDesk[6564:30357] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}>
+2026-12-25 11:07:28.107331+0000 PocketDesk[6564:30357] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)" UserInfo={NSLocalizedFailureReason=(originator doesn't have entitlement com.apple.runningboard.assertions.webkit AND originator doesn't have entitlement com.apple.multitasking.systemappassertions)}>
+Screens: 402x874
+Site: Video plays when clicked: works
+Site: Video fills the monitor: works
+Screens: 402x874
+Screens: 402x874
+Site: Escape leaves full screen: works
+Site: Video keeps playing: works
+Test Case '-[PocketDeskTests.SiteTests testVideo]' passed (60.962 seconds).
+Test Case '-[PocketDeskTests.SiteTests testWhatsApp]' started.
+2026-12-25 11:07:36.830545+0000 PocketDesk[6564:30271] [ResourceLoadStatistics] WebContent[7622] Unable to hide query parameters from script (missing data)
+Screens: 402x874
+2026-12-25 11:07:40.127928+0000 PocketDesk[6564:26846] [Process] WebContent process (0x1290b00c0) took 3.247874 seconds to launch
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:08:06.509150+0000 PocketDesk[6564:26846] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000c9e430 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Site: WhatsApp shows its sign-in code: did NOT work
+Screens: 402x874
+Test Case '-[PocketDeskTests.SiteTests testWhatsApp]' passed (66.764 seconds).
+Test Case '-[PocketDeskTests.SiteTests testWikipedia]' started.
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:08:47.698692+0000 PocketDesk[6564:26846] [Process] 0x111010e20 - [pageProxyID=192, webPageID=193, PID=8707] WebPageProxy::didFailProvisionalLoadForFrame: frameID=8589934597, isMainFrame=1, domain=NSURLErrorDomain, code=-1001, isMainFrame=1, willInternallyHandleFailure=0
+Screens: 402x874
+2026-12-25 11:08:52.650884+0000 PocketDesk[6564:26846] [Process] WebContent process (0x1290b0c40) took 9.070857 seconds to launch
+Screens: 402x874
+2026-12-25 11:08:55.076212+0000 PocketDesk[6564:30271] [com.apple.WebKit.WebContent] WebContent[10179] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 11:08:55.077739+0000 PocketDesk[6564:30271] [com.apple.WebKit.WebContent] WebContent[10179] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 11:08:55.138358+0000 PocketDesk[6564:30271] [com.apple.WebKit.WebContent] WebContent[10179] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 11:08:55.141620+0000 PocketDesk[6564:30271] [com.apple.WebKit.WebContent] WebContent[10179] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-25 11:08:55.238175+0000 PocketDesk[6564:30271] [com.apple.WebKit.WebContent] WebContent[10179] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+Screens: 402x874
+Site: Wikipedia opens: works
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Site: Wikipedia suggests while typing: did NOT work
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Site: Wikipedia finds the article: did NOT work
+Screens: 402x874
+Screens: 402x874
+Test Case '-[PocketDeskTests.SiteTests testWikipedia]' passed (83.004 seconds).
+Test Case '-[PocketDeskTests.SiteTests testYouTube]' started.
+2026-12-25 11:10:06.233520+0000 PocketDesk[6564:26846] [Process] 0x110883c20 - [pageProxyID=213, webPageID=214, PID=10179] WebPageProxy::didFailProvisionalLoadForFrame: frameID=8589934598, isMainFrame=1, domain=NSURLErrorDomain, code=-999, isMainFrame=1, willInternallyHandleFailure=0
+Screens: 402x874
+2026-12-25 11:10:08.496794+0000 PocketDesk[6564:26846] [Process] WebContent process (0x1290b17c0) took 1.567393 seconds to launch
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:11:09.399678+0000 PocketDesk[6564:26846] [Process] 0x1110e5e20 - [pageProxyID=362, webPageID=363, PID=11830] WebPageProxy::didFailProvisionalLoadForFrame: frameID=8589934599, isMainFrame=1, domain=NSURLErrorDomain, code=-1001, isMainFrame=1, willInternallyHandleFailure=0
+Site: YouTube opens: did NOT work
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:11:15.722841+0000 PocketDesk[6564:30271] [Process] WebContent[11830] 0x10b80f808 - [webPageID=363] WebPage::runJavaScriptInFrameInScriptWorld: Request to run JavaScript failed with error TypeError: null is not an object (evaluating 'document.querySelector('input[name=search_query],input#search').getBoundingClientRect')
+/Users/runner/work/PocketDesk/PocketDesk/Tests/DesktopTests.swift:75: error: -[PocketDeskTests.SiteTests testYouTube] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=1, WKJavaScriptExceptionMessage=TypeError: null is not an object (evaluating 'document.querySelector('input[name=search_query],input#search').getBoundingClientRect'), WKJavaScriptExceptionColumnNumber=85, NSLocalizedDescription=A JavaScript exception occurred}"
+Screens: 402x874
+Test Case '-[PocketDeskTests.SiteTests testYouTube]' failed (71.045 seconds).
+Test Suite 'SiteTests' failed at 2026-12-25 11:11:17.171.
+	 Executed 5 tests, with 1 failure (1 unexpected) in 317.781 (317.803) seconds
+Test Suite 'PocketDeskTests.xctest' failed at 2026-12-25 11:11:17.173.
+	 Executed 5 tests, with 1 failure (1 unexpected) in 317.781 (317.806) seconds
+Test Suite 'Selected tests' failed at 2026-12-25 11:11:17.175.
+	 Executed 5 tests, with 1 failure (1 unexpected) in 317.781 (317.809) seconds
+2026-12-25 11:13:32.979 xcodebuild[1617:9891] [MT] IDETestOperationsObserverDebug: 730.017 elapsed -- Testing started completed.
+2026-12-25 11:13:32.979 xcodebuild[1617:9891] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 11:13:32.979 xcodebuild[1617:9891] [MT] IDETestOperationsObserverDebug: 730.017 sec, +730.017 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Logs/Test/Test-PocketDesk-2026.12.25_10-59-54-+0000.xcresult
+
+Failing tests:
+	SiteTests.testYouTube()
+
+** TEST FAILED **
+
+Testing started

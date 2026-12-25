@@ -1,0 +1,21 @@
+Site: Update check, which found 1.0.16,: works
+Test Case '-[PocketDeskTests.SiteTests testUpdates]' passed (36.008 seconds).
+Site: Video loads: works
+Site: Video plays when clicked: works
+Site: Video fills the monitor: works
+Site: Escape leaves full screen: works
+Site: Video keeps playing: works
+Test Case '-[PocketDeskTests.SiteTests testVideo]' passed (60.962 seconds).
+Site: WhatsApp shows its sign-in code: did NOT work
+Test Case '-[PocketDeskTests.SiteTests testWhatsApp]' passed (66.764 seconds).
+Site: Wikipedia opens: works
+Site: Wikipedia suggests while typing: did NOT work
+Site: Wikipedia finds the article: did NOT work
+Test Case '-[PocketDeskTests.SiteTests testWikipedia]' passed (83.004 seconds).
+Site: YouTube opens: did NOT work
+/Users/runner/work/PocketDesk/PocketDesk/Tests/DesktopTests.swift:75: error: -[PocketDeskTests.SiteTests testYouTube] : failed: caught error: "Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=1, WKJavaScriptExceptionMessage=TypeError: null is not an object (evaluating 'document.querySelector('input[name=search_query],input#search').getBoundingClientRect'), WKJavaScriptExceptionColumnNumber=85, NSLocalizedDescription=A JavaScript exception occurred}"
+Test Case '-[PocketDeskTests.SiteTests testYouTube]' failed (71.045 seconds).
+	 Executed 5 tests, with 1 failure (1 unexpected) in 317.781 (317.803) seconds
+	 Executed 5 tests, with 1 failure (1 unexpected) in 317.781 (317.806) seconds
+	 Executed 5 tests, with 1 failure (1 unexpected) in 317.781 (317.809) seconds
+** TEST FAILED **

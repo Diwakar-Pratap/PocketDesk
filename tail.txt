@@ -1,0 +1,250 @@
+
+RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest (in target 'PocketDeskTests' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest
+
+Touch /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest (in target 'PocketDeskTests' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /usr/bin/touch -c /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns/PocketDeskTests.xctest
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/__preview.dylib (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/__preview.dylib
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+Validate /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-validationUtility /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /usr/bin/touch -c /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+2026-12-25 11:05:51.180926+0000 PocketDesk[4920:23475] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x6000002209a0> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-25 11:05:53.688134+0000 PocketDesk[4920:24303] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+Phone ready
+2026-12-25 11:05:55.098466+0000 PocketDesk[4920:24312] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Screens: 402x874
+Test Suite 'Selected tests' started at 2026-12-25 11:05:56.408.
+Test Suite 'PocketDeskTests.xctest' started at 2026-12-25 11:05:56.409.
+Test Suite 'WebInputTests' started at 2026-12-25 11:05:56.410.
+Test Case '-[PocketDeskTests.WebInputTests testAFocusedFieldLooksFocusedAndTypingStaysWithThePhone]' started.
+Screens: 402x874
+2026-12-25 11:05:59.739862+0000 PocketDesk[4920:23475] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-25 11:05:59.740330+0000 PocketDesk[4920:23475] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-25 11:05:59.740613+0000 PocketDesk[4920:23475] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-25 11:06:00.334989+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09c0c0) took 3.560210 seconds to launch
+2026-12-25 11:06:00.342827+0000 PocketDesk[4920:24312] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 11A8EA68-80CD-4E09-8B20-F5DF312D8B11])
+2026-12-25 11:06:00.715670+0000 PocketDesk[4920:23475] [Process] GPU process (0x10f1001e0) took 3.748316 seconds to launch
+Screens: 402x874
+2026-12-25 11:06:02.251037+0000 PocketDesk[4920:23475] [Process] Networking process (0x10f130190) took 1.912347 seconds to launch
+2026-12-25 11:06:03.382387+0000 PocketDesk[4920:23475] [Process] 0x10f09c0c0 - [PID=5114] WebProcessProxy::didBecomeUnresponsive:
+2026-12-25 11:06:03.382872+0000 PocketDesk[4920:23475] [Process] 0x10a042a20 - [pageProxyID=13, webPageID=14, PID=5114] WebPageProxy::processDidBecomeUnresponsive:
+2026-12-25 11:06:03.922236+0000 PocketDesk[4920:23475] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-25 11:06:04.239536+0000 PocketDesk[4920:23475] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+Screens: 402x874
+2026-12-25 11:06:06.657602+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09c680) took 2.666606 seconds to launch
+Screens: 402x874
+2026-12-25 11:06:09.676585+0000 PocketDesk[4920:24306] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-25 11:06:11.371572+0000 PocketDesk[4920:24569] [ResourceLoadStatistics] WebContent[5124] Unable to hide query parameters from script (missing data)
+Screens: 402x874
+2026-12-25 11:06:11.593819+0000 PocketDesk[4920:23475] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-25 11:06:11.594838+0000 PocketDesk[4920:23475] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+Test Case '-[PocketDeskTests.WebInputTests testAFocusedFieldLooksFocusedAndTypingStaysWithThePhone]' passed (16.744 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAlertAndLinkInNewTab]' started.
+2026-12-25 11:06:13.209393+0000 PocketDesk[4920:24569] [ResourceLoadStatistics] WebContent[5124] Unable to hide query parameters from script (missing data)
+Screens: 402x874
+2026-12-25 11:06:15.200801+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09c0c0) took 1.795192 seconds to launch
+2026-12-25 11:06:15.759865+0000 PocketDesk[4920:24569] [ResourceLoadStatistics] WebContent[5142] Unable to hide query parameters from script (missing data)
+Screens: 402x874
+2026-12-25 11:06:16.829478+0000 PocketDesk[4920:23475] [AppSSO] SOAuthorizationCoordinator::tryAuthorize (2): Attempting to perform subframe navigation.
+Test Case '-[PocketDeskTests.WebInputTests testAlertAndLinkInNewTab]' passed (4.938 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAPageCannotFakeClicksInAFrame]' started.
+Screens: 402x874
+2026-12-25 11:06:20.461951+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09cc40) took 1.574290 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testAPageCannotFakeClicksInAFrame]' passed (3.560 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAPageThatHandlesTheWheelKeepsIt]' started.
+Screens: 402x874
+2026-12-25 11:06:24.602853+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09d200) took 2.808828 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testAPageThatHandlesTheWheelKeepsIt]' passed (4.393 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickingInsideTextPlacesTheCaret]' started.
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:06:39.589779+0000 PocketDesk[4920:23475] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d05770 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+Screens: 402x874
+2026-12-25 11:08:33.684085+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09d7c0) took 127.457243 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testClickingInsideTextPlacesTheCaret]' passed (128.690 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickOnAPageWithoutAMobileViewport]' started.
+Screens: 402x874
+2026-12-25 11:08:38.336951+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09dd80) took 3.209989 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testClickOnAPageWithoutAMobileViewport]' passed (4.409 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickReachesTheRightElement]' started.
+Screens: 402x874
+2026-12-25 11:08:41.972524+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09e340) took 2.554566 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testClickReachesTheRightElement]' passed (3.715 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testCopyAndRightClickMenu]' started.
+Screens: 402x874
+2026-12-25 11:08:46.103017+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09e900) took 2.945787 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testCopyAndRightClickMenu]' passed (4.252 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDoubleClickSelectsAWord]' started.
+Screens: 402x874
+2026-12-25 11:08:52.383018+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09eec0) took 4.967306 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testDoubleClickSelectsAWord]' passed (7.137 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDragSelectsText]' started.
+Screens: 402x874
+2026-12-25 11:09:02.043095+0000 PocketDesk[4920:23475] [Process] 0x10f09eec0 - [PID=7049] WebProcessProxy::didBecomeUnresponsive:
+2026-12-25 11:09:02.043362+0000 PocketDesk[4920:23475] [Process] 0x10800b420 - [pageProxyID=777, webPageID=778, PID=7049] WebPageProxy::processDidBecomeUnresponsive:
+Screens: 402x874
+2026-12-25 11:09:05.317688+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09f480) took 3.040570 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testDragSelectsText]' passed (13.625 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDropdown]' started.
+Screens: 402x874
+2026-12-25 11:09:12.194562+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f09fa40) took 3.736810 seconds to launch
+Screens: 402x874
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testDropdown]' passed (11.156 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFastTypingKeepsItsOrder]' started.
+Screens: 402x874
+2026-12-25 11:09:20.965319+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2a80c0) took 1.743912 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testFastTypingKeepsItsOrder]' passed (3.049 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFrameFromAnotherSite]' started.
+Screens: 402x874
+2026-12-25 11:09:23.756305+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2a8680) took 1.477959 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testFrameFromAnotherSite]' passed (3.401 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFullscreenFillsTheMonitorAndEscapeLeaves]' started.
+Screens: 402x874
+2026-12-25 11:09:26.904693+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2a8c40) took 1.223896 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testFullscreenFillsTheMonitorAndEscapeLeaves]' passed (2.092 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testHoverStylesEvenWhenTheyNeedAMouse]' started.
+Screens: 402x874
+2026-12-25 11:09:29.609533+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2a9200) took 1.774021 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testHoverStylesEvenWhenTheyNeedAMouse]' passed (2.663 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testMagnifiedPagesStillFitTheWindow]' started.
+2026-12-25 11:09:31.542523+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2a97c0) took 1.129415 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testMagnifiedPagesStillFitTheWindow]' passed (2.717 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testMouseEventsArriveInOrder]' started.
+Screens: 402x874
+2026-12-25 11:09:34.714318+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2a9d80) took 1.583774 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testMouseEventsArriveInOrder]' passed (2.470 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testPagesAreLaidOutAtTheWindowsWidth]' started.
+2026-12-25 11:09:37.340705+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2aa340) took 1.738120 seconds to launch
+Screens: 402x874
+2026-12-25 11:09:40.012516+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2aa900) took 1.770645 seconds to launch
+2026-12-25 11:09:40.768093+0000 PocketDesk[4920:30740] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+Screens: 402x874
+2026-12-25 11:09:40.791356+0000 PocketDesk[4920:30740] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 7171 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 7171 does not exist}>
+2026-12-25 11:09:41.803929+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2aa340) took 1.166130 seconds to launch
+2026-12-25 11:09:42.541604+0000 PocketDesk[4920:31298] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 7187 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 7187 does not exist}>
+2026-12-25 11:09:42.549005+0000 PocketDesk[4920:31298] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 7187 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 7187 does not exist}>
+2026-12-25 11:09:43.587109+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2aa900) took 1.186619 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testPagesAreLaidOutAtTheWindowsWidth]' passed (8.702 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testRichTextEditor]' started.
+2026-12-25 11:09:45.339511+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2aa340) took 1.037345 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testRichTextEditor]' passed (1.869 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testScrollingGoesOnWithoutAskingThePage]' started.
+Screens: 402x874
+2026-12-25 11:09:47.514746+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2aaec0) took 1.335145 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testScrollingGoesOnWithoutAskingThePage]' passed (3.990 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testScrollingThePageAndAnInnerList]' started.
+Test Case '-[PocketDeskTests.WebInputTests testScrollingThePageAndAnInnerList]' passed (2.361 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testSliderDrag]' started.
+Screens: 402x874
+2026-12-25 11:09:54.655970+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f2aba40) took 2.065141 seconds to launch
+Screens: 402x874
+Test Case '-[PocketDeskTests.WebInputTests testSliderDrag]' passed (3.598 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testTextKeepsTheSizeItWasGiven]' started.
+2026-12-25 11:09:57.403250+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f3280c0) took 1.172792 seconds to launch
+Test Case '-[PocketDeskTests.WebInputTests testTextKeepsTheSizeItWasGiven]' passed (2.449 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testTypingEditingAndSubmitting]' started.
+Screens: 402x874
+2026-12-25 11:09:59.847014+0000 PocketDesk[4920:23475] [Process] WebContent process (0x10f328680) took 1.251682 seconds to launch
+Screens: 402x874
+2026-12-25 11:10:07.352810+0000 PocketDesk[4920:23475] dataWithContentsOfUserDictionary requested data from com.apple.TextInput.rdt but timed out after 3 seconds
+Screens: 402x874
+2026-12-25 11:11:14.226471+0000 PocketDesk[4920:23475] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d65380 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 11:11:14.229647+0000 PocketDesk[4920:23475] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d79350 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-25 11:11:14.232419+0000 PocketDesk[4920:23475] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d71c20 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[PocketDeskTests.WebInputTests testTypingEditingAndSubmitting]' passed (75.804 seconds).
+Test Suite 'WebInputTests' passed at 2026-12-25 11:11:14.271.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 317.784 (317.861) seconds
+Test Suite 'PocketDeskTests.xctest' passed at 2026-12-25 11:11:14.273.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 317.784 (317.863) seconds
+Test Suite 'Selected tests' passed at 2026-12-25 11:11:14.274.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 317.784 (317.866) seconds
+2026-12-25 11:11:16.039 xcodebuild[1432:9119] [MT] IDETestOperationsObserverDebug: 596.003 elapsed -- Testing started completed.
+2026-12-25 11:11:16.040 xcodebuild[1432:9119] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-25 11:11:16.040 xcodebuild[1432:9119] [MT] IDETestOperationsObserverDebug: 596.003 sec, +596.003 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Logs/Test/Test-PocketDesk-2026.12.25_10-59-51-+0000.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

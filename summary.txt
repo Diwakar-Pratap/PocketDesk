@@ -1,0 +1,28 @@
+Test Case '-[PocketDeskTests.WebInputTests testAFocusedFieldLooksFocusedAndTypingStaysWithThePhone]' passed (16.744 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAlertAndLinkInNewTab]' passed (4.938 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAPageCannotFakeClicksInAFrame]' passed (3.560 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testAPageThatHandlesTheWheelKeepsIt]' passed (4.393 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickingInsideTextPlacesTheCaret]' passed (128.690 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickOnAPageWithoutAMobileViewport]' passed (4.409 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testClickReachesTheRightElement]' passed (3.715 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testCopyAndRightClickMenu]' passed (4.252 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDoubleClickSelectsAWord]' passed (7.137 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDragSelectsText]' passed (13.625 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testDropdown]' passed (11.156 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFastTypingKeepsItsOrder]' passed (3.049 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFrameFromAnotherSite]' passed (3.401 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testFullscreenFillsTheMonitorAndEscapeLeaves]' passed (2.092 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testHoverStylesEvenWhenTheyNeedAMouse]' passed (2.663 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testMagnifiedPagesStillFitTheWindow]' passed (2.717 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testMouseEventsArriveInOrder]' passed (2.470 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testPagesAreLaidOutAtTheWindowsWidth]' passed (8.702 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testRichTextEditor]' passed (1.869 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testScrollingGoesOnWithoutAskingThePage]' passed (3.990 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testScrollingThePageAndAnInnerList]' passed (2.361 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testSliderDrag]' passed (3.598 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testTextKeepsTheSizeItWasGiven]' passed (2.449 seconds).
+Test Case '-[PocketDeskTests.WebInputTests testTypingEditingAndSubmitting]' passed (75.804 seconds).
+	 Executed 24 tests, with 0 failures (0 unexpected) in 317.784 (317.861) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 317.784 (317.863) seconds
+	 Executed 24 tests, with 0 failures (0 unexpected) in 317.784 (317.866) seconds
+** TEST SUCCEEDED **

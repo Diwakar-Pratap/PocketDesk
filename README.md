@@ -46,6 +46,29 @@ You need [Sideloadly](https://sideloadly.io) and the versions of iTunes and iClo
 
 With a free Apple Account the app stops opening after 7 days until it is installed again. Sideloadly can renew it automatically. A paid developer account makes that a year.
 
+To get updates on the phone without the PC, use SideStore instead, as described next.
+
+## Updates
+
+PocketDesk looks for a new version when it starts and about once a day, and tells you when there is one. You can also look in **Settings > Updates** on the desktop.
+
+iOS lets no app replace itself, so another app has to do the installing. [SideStore](https://sidestore.io) is free and does it on the phone, over Wi-Fi. It also renews the 7 days. You need the PC once to set it up, and [SideStore's own guide](https://docs.sidestore.io/docs/installation/prerequisites) shows each step:
+
+1. On the iPhone, install **LocalDevVPN** from the App Store and connect it. SideStore needs it whenever it installs something.
+2. On the PC, install iTunes and [iloader](https://github.com/nab138/iloader). Connect the iPhone with a cable, sign in with your Apple Account in iloader and choose **Install SideStore**.
+3. On the iPhone, trust your account and turn on Developer Mode as in steps 4 and 5 above. Then open SideStore, sign in with the same Apple Account, go to **My Apps** and tap **7 DAYS** next to SideStore.
+4. In SideStore, go to **Sources**, add this address and install PocketDesk from it:
+
+   ```
+   https://github.com/Diwakar-Pratap/PocketDesk/releases/latest/download/source.json
+   ```
+
+From then on, connect LocalDevVPN and press **Update** in PocketDesk or in SideStore.
+
+- If PocketDesk is on the phone twice after this, the old one still has your notes and settings. Copy what you need before you delete it.
+- With a free Apple Account, iOS allows three apps installed this way. SideStore is one of them.
+- AltStore Classic can use the same address.
+
 ## Use it
 
 ### With a monitor
@@ -87,7 +110,7 @@ Keyboard shortcuts are listed in PocketDesk's Settings. For a Bluetooth or USB m
 
 ## Privacy
 
-There is no account, server or tracking. Notes, files and settings stay on the phone, and so do your photos, contacts and calendar. Websites work as they would in any browser.
+There is no account, server or tracking. To find updates, PocketDesk reads a file on GitHub about once a day. You can turn that off in Settings. Notes, files and settings stay on the phone, and so do your photos, contacts and calendar. Websites work as they would in any browser.
 
 ## Build it
 

@@ -1,6 +1,41 @@
 import XCTest
 @testable import PocketDesk
 
+final class UpdateTests: XCTestCase {
+    private func source(_ versions: String) -> Data { Data(#"{"name": "PocketDesk", "apps": [{"name": "PocketDesk", "versions": [\#(versions)]}], "news": []}"#.utf8) }
+    private func entry(_ build: String, file: String = Updates.home + "/releases/download/build-20/PocketDesk.ipa", iOS: String = "17.0") -> String {
+        #"{"version": "1.0.\#(build)", "buildVersion": "\#(build)", "downloadURL": "\#(file)", "localizedDescription": "• New", "size": 5, "minOSVersion": "\#(iOS)"}"#
+    }
+
+    func testReadsTheNewestVersion() throws {
+        let r = try XCTUnwrap(Release(source: source(entry("20") + "," + entry("19")), iOS: "26.5"))
+        XCTAssertEqual(r.version, "1.0.20")
+        XCTAssertEqual(r.build, 20)
+        XCTAssertEqual(r.news, "• New")
+    }
+
+    func testSkipsVersionsForANewerIOS() {
+        XCTAssertEqual(Release(source: source(entry("20", iOS: "26.10") + "," + entry("19", iOS: "17.0")), iOS: "26.9")?.build, 19)
+        XCTAssertNil(Release(source: source(entry("20", iOS: "27.0")), iOS: "26.5"))
+    }
+
+    func testIgnoresFilesFromElsewhereAndRubbish() {
+        for file in ["https://example.com/PocketDesk.ipa", "http://github.com/Diwakar-Pratap/PocketDesk/releases/download/a.ipa", Updates.home + ".example.com/releases/download/a.ipa"] {
+            XCTAssertNil(Release(source: source(entry("20", file: file)), iOS: "26.5"), file)
+        }
+        XCTAssertNil(Release(source: Data("Not Found".utf8), iOS: "26.5"))
+        XCTAssertNil(Release(source: source(""), iOS: "26.5"))
+    }
+
+    @MainActor func testHandsTheFileToTheInstaller() throws {
+        let file = try XCTUnwrap(URL(string: Updates.home + "/releases/download/build-20/PocketDesk.ipa"))
+        let link = try XCTUnwrap(Updates.Installer.SideStore.link(file))
+        XCTAssertEqual(link.scheme, "sidestore")
+        XCTAssertEqual(link.host, "install")
+        XCTAssertEqual(URLComponents(url: link, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "url" }?.value, file.absoluteString)
+    }
+}
+
 final class TrackpadGestureTests: XCTestCase {
     private var g = TrackpadGesture()
     private var out: [TrackpadGesture.Action] = []

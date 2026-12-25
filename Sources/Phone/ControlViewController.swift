@@ -120,6 +120,7 @@ final class ControlViewController: UIViewController {
         registerMonitor()
         displaysChanged()
         DesktopView.shared.restoreSession()
+        Updates.shared.start()
     }
 
     /// From iOS 27 an app has to ask for the monitor like this. Earlier versions use Info.plist.

@@ -41,6 +41,7 @@ final class Prefs {
     @Stored("clock24") var clock24: Bool = false
     @Stored("searchEngine") var searchEngine: String = "google"
     @Stored("restoreSession") var restoreSession: Bool = true
+    @Stored("checkUpdates") var checkUpdates: Bool = true
     @Stored("pinned") var pinned: [String] = ["files", "photos", "browser", "notes", "web.youtube", "web.gmail", "web.docs", "settings"]
 
     /// Settings the Settings app is allowed to change, with a validity check for each.
@@ -56,6 +57,7 @@ final class Prefs {
         "clock24": { $0 as? Bool },
         "searchEngine": { v in (v as? String).flatMap { Prefs.searchEngines[$0] == nil ? nil : $0 } },
         "restoreSession": { $0 as? Bool },
+        "checkUpdates": { $0 as? Bool },
     ]
 
     static let searchEngines: [String: String] = [
@@ -67,7 +69,7 @@ final class Prefs {
     func snapshot() -> [String: Any] {
         ["uiScale": uiScale, "dark": dark, "accent": accent, "wallpaper": wallpaper,
          "pointerSpeed": pointerSpeed, "naturalScroll": naturalScroll, "haptics": haptics, "dimPhone": dimPhone,
-         "clock24": clock24, "searchEngine": searchEngine, "restoreSession": restoreSession]
+         "clock24": clock24, "searchEngine": searchEngine, "restoreSession": restoreSession, "checkUpdates": checkUpdates]
     }
 
     @discardableResult

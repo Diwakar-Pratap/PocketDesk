@@ -856,6 +856,30 @@ final class BuiltinAppTests: DeskCase {
         try await shot("settings-light")
     }
 
+    func testTellsAboutAnUpdateOnce() async throws {
+        func says(_ text: String, _ v: UIView) -> Bool { (v as? UILabel)?.text == text || v.subviews.contains { says(text, $0) } }
+        let updates = Updates.shared
+        UserDefaults.standard.removeObject(forKey: "updateOffered")
+        defer { updates.state = .idle; UserDefaults.standard.removeObject(forKey: "updateOffered") }
+        let w = try await open("settings", ready: "!!document.querySelector('.sw')")
+        updates.state = .available(Release(version: "1.0.99", build: 99, file: try XCTUnwrap(URL(string: Updates.home + "/releases/download/build-99/PocketDesk.ipa")),
+                                           news: "• The first thing that is new, told in a sentence.\n• The second one."))
+        updates.offer()
+        XCTAssertTrue(says("PocketDesk 1.0.99 is available", desk))
+        try await shot("update-offer")
+        // Nothing on the simulated phone can install it, so it says what is needed.
+        desk.key(.named("Enter"))
+        try await until("the explanation") { says("Updates need SideStore", self.desk) }
+        try await shot("update-help")
+        desk.key(.named("Escape"))
+        try await until("the dialog to close") { !self.desk.isAsking }
+        updates.offer()
+        XCTAssertFalse(desk.isAsking)
+        try await until("Settings to show it") { try await run(w, "document.body.textContent.includes('PocketDesk 1.0.99 is available')") == "true" }
+        _ = try await run(w, "(document.querySelector('[aria-label=\"Look for updates by itself\"]').scrollIntoView({ block: 'center' }), 1)")
+        try await shot("update-settings")
+    }
+
     func testBuiltinAppsRefuseToLoadWebsites() async throws {
         let w = try await open("notes", ready: "!!document.documentElement.dataset.theme")
         _ = try await run(w, "(location.href = 'https://pocketdesk.test/', 1)")

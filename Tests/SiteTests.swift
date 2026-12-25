@@ -38,6 +38,13 @@ final class SiteTests: DeskCase {
 
     private func report(_ name: String, _ ok: Bool) { print("Site: \(name): \(ok ? "works" : "did NOT work")") }
 
+    func testUpdates() async throws {
+        Updates.shared.check()
+        for _ in 0..<60 where Updates.shared.state == .checking { try await pause(0.5) }
+        if case let .available(r) = Updates.shared.state { report("Update check, which found \(r.version),", true) } else { report("Update check", false) }
+        Updates.shared.state = .idle
+    }
+
     func testWikipedia() async throws {
         report("Wikipedia opens", try await visit("en.wikipedia.org", until: "document.querySelector(\"input[name=search]\")"))
         click(try await at("input[name=search]"))

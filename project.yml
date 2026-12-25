@@ -67,8 +67,8 @@ targets:
         NSPhotoLibraryUsageDescription: Shows your photos and videos in the Photos app on the desktop.
         NSContactsUsageDescription: Shows your contacts in the Contacts app on the desktop, so you can call or write to them.
         NSCalendarsFullAccessUsageDescription: Shows your calendar on the desktop and adds events you create there.
-        # The iPhone apps the Start menu may look for. Same list as in PhoneApps.swift.
-        LSApplicationQueriesSchemes: [sms, message, photos-redirect, music, maps, calshow, x-apple-reminderkit, mobilenotes, itms-apps, shortcuts, whatsapp, instagram, youtube, fb, fb-messenger, tg, snapchat, twitter, spotify, nflx, googlegmail, comgooglemaps, googledrive, googlephotos, googlechrome, linkedin, reddit, discord, slack, msteams, zoomus, ms-outlook, sgnl, pinterest, snssdk1233, uber, tez, phonepe, paytmmp, flipkart, swiggy, zomato]
+        # The iPhone apps the Start menu may look for. Same list as in PhoneApps.swift. The last two install updates.
+        LSApplicationQueriesSchemes: [sms, message, photos-redirect, music, maps, calshow, x-apple-reminderkit, mobilenotes, itms-apps, shortcuts, whatsapp, instagram, youtube, fb, fb-messenger, tg, snapchat, twitter, spotify, nflx, googlegmail, comgooglemaps, googledrive, googlephotos, googlechrome, linkedin, reddit, discord, slack, msteams, zoomus, ms-outlook, sgnl, pinterest, snssdk1233, uber, tez, phonepe, paytmmp, flipkart, swiggy, zomato, sidestore, altstore]
         NSCameraUsageDescription: Used only when a website you open, such as a video call, asks for the camera.
         NSMicrophoneUsageDescription: Used only when a website you open, such as a video call, asks for the microphone.
   PocketDeskTests:

@@ -25,12 +25,14 @@ final class BuiltinContent: UIView, WindowContent, WebPaneOwner {
         nc.addObserver(self, selector: #selector(filesChanged), name: .filesChanged, object: nil)
         nc.addObserver(self, selector: #selector(appsChanged), name: .appsChanged, object: nil)
         nc.addObserver(self, selector: #selector(prefsChanged), name: .prefsChanged, object: nil)
+        nc.addObserver(self, selector: #selector(updatesChanged), name: .updatesChanged, object: nil)
     }
     required init?(coder: NSCoder) { fatalError() }
 
     @objc private func filesChanged() { send("files", [:]) }
     @objc private func appsChanged() { send("apps", [:]) }
     @objc private func prefsChanged() { send("prefs", Prefs.shared.snapshot()) }
+    @objc private func updatesChanged() { send("updates", Updates.shared.snapshot()) }
 
     override func layoutSubviews() { super.layoutSubviews(); pane.frame = bounds }
     func takeFocus() { DesktopView.shared.setKeyTarget(pane) }
@@ -159,10 +161,13 @@ final class BuiltinBridge: NSObject, WKScriptMessageHandlerWithReply {
         case "apps.remove": AppCatalog.shared.remove(try str(a, "id"))
         case "clearWeb":
             WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) { desk.toast("Website data cleared") }
+        case "updates": return Updates.shared.snapshot()
+        case "updates.check": Updates.shared.check()
+        case "updates.install": Updates.shared.install()
         case "info":
             let b = desk.bounds.size
             return ["screen": "\(Int(b.width)) × \(Int(b.height))", "monitor": Displays.shared.connected,
-                    "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "", "ios": UIDevice.current.systemVersion]
+                    "version": Updates.shared.version, "ios": UIDevice.current.systemVersion]
         default: throw Oops(errorDescription: "Unknown request: \(method)")
         }
         return nil

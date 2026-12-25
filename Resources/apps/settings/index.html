@@ -5,7 +5,7 @@ body { display: block; overflow: auto; padding: 26px 34px 40px; }
 section { max-width: 700px; margin: 0 auto 26px; } h2 { font-size: 15px; margin: 0 0 8px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 11px; }
 .set { display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-height: 54px; } .set + .set { border-top: 1px solid var(--line); }
-.set small { display: block; color: var(--sub); font-size: 12.5px; }
+.set small { display: block; color: var(--sub); font-size: 12.5px; white-space: pre-line; }
 .sw { width: 44px; height: 26px; border-radius: 13px; background: #8a909c66; padding: 0; position: relative; flex: none; border: 0; }
 .sw::after { content: ''; position: absolute; width: 20px; height: 20px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: left .12s; }
 .sw[aria-checked="true"] { background: var(--accent); } .sw[aria-checked="true"]::after { left: 21px; }
@@ -25,7 +25,14 @@ const sw = (key, name, note) => { const b = el('button', { className: 'sw' }); b
 const seg = (key, name, note, opts) => { const g = el('div', { className: 'seg' }); for (const [v, t] of opts) { const b = el('button', { textContent: t, className: p[key] === v ? 'on' : '' }); b.addEventListener('click', () => set(key, v)); g.append(b); } return row(name, note, g); };
 const section = (name, ...rows) => el('section', {}, el('h2', { textContent: name }), el('div', { className: 'card' }, ...rows));
 const act = (text, fn, cls = 'line') => { const b = el('button', { textContent: text, className: cls }); b.addEventListener('click', fn); return b; };
-let papers = [], apps = [], info = {};
+let papers = [], apps = [], info = {}, news = {};
+const updates = () => {
+  const look = act('Check now', () => desk.attempt(desk.call('updates.check')));
+  look.disabled = news.state === 'checking';
+  if (news.state === 'available') return row(`PocketDesk ${news.next} is available`, news.news, act('Update…', () => desk.attempt(desk.call('updates.install')), 'main'));
+  if (news.state === 'failed') return row('Could not look for updates', news.error, look);
+  return row(news.state === 'checking' ? 'Looking for updates…' : news.state === 'current' ? 'PocketDesk is up to date' : 'PocketDesk', `Version ${news.version || ''}`, look);
+};
 function draw() {
   const pics = el('div', { className: 'pics' });
   papers.forEach((c, i) => { const b = el('button', { className: p.wallpaper === i ? 'on' : '' }); b.style.background = `linear-gradient(160deg, ${c[0]}, ${c[1]} 62%, ${c[2]})`; b.setAttribute('aria-label', `Wallpaper ${i + 1}`); b.addEventListener('click', () => set('wallpaper', i)); pics.append(b); });
@@ -44,9 +51,11 @@ function draw() {
     section('Your web apps', ...(apps.length ? apps.map((a) => row(a.name, a.url, act('Remove', async () => { if (await desk.confirm(`Remove ${a.name}?`, 'Its icon goes away. The website itself isn’t affected.', 'Remove')) desk.call('apps.remove', { id: a.id }); }))) : [row('None yet', 'Add any website and it gets its own icon and window')]),
       row('', '', act('Add a web app', async () => { const url = await desk.prompt('Website address', '', 'Add'); if (url) desk.attempt(desk.call('apps.add', { url })); }, 'main'))),
     section('Keyboard shortcuts', key('Alt Tab', 'Switch window'), key('Ctrl Esc', 'Start menu'), key('Ctrl Alt ← →', 'Snap to half the screen'), key('Ctrl Alt ↑ ↓', 'Maximise, restore'), key('Alt F4', 'Close window'), key('Ctrl T, Ctrl W', 'New tab, close tab'), key('Ctrl + −', 'Zoom the page')),
+    section('Updates', updates(), sw('checkUpdates', 'Look for updates by itself', 'About once a day, on GitHub, where PocketDesk is published')),
     section('About', row('PocketDesk ' + (info.version || ''), `iOS ${info.ios || ''}. ${info.monitor ? 'Monitor connected.' : 'No monitor connected.'}`)));
 }
 desk.on('prefs', (n) => { p = n; draw(); });
+desk.on('updates', (n) => { news = n; draw(); });
 desk.on('apps', async () => { apps = await desk.call('apps.list'); draw(); });
-desk.ready(async (n) => { p = n; [papers, apps, info] = await Promise.all([desk.call('wallpapers'), desk.call('apps.list'), desk.call('info')]); draw(); });
+desk.ready(async (n) => { p = n; [papers, apps, info, news] = await Promise.all([desk.call('wallpapers'), desk.call('apps.list'), desk.call('info'), desk.call('updates')]); draw(); });
 </script></html>

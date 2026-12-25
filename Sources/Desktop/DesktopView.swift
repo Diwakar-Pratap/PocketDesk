@@ -573,6 +573,8 @@ final class DesktopView: UIView {
         d.field?.selectAll()
     }
 
+    var isAsking: Bool { overlay.subviews.contains { $0 is DeskDialog } }
+
     func dialogClosed() {
         if let next = overlay.subviews.last(where: { $0 is DeskDialog }) as? DeskDialog {
             setKeyTarget(next.field ?? next)

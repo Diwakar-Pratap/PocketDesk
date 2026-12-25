@@ -1,0 +1,10 @@
+** BUILD SUCCEEDED **
+Monitor: check, built with iphonesimulator26.5, on -- iOS 26.5 --
+Monitor: the app has started
+Monitor: touches reach the phone, screen in its window: 26.5241 0.962567 79.5103 0.963554
+Monitor: typing 'notes' arrives
+Monitor: the desktop fills the phone
+Monitor: the desktop fills the screen, 1920 × 1080
+Monitor: typing 'Typed on a keyboard' arrives
+Monitor: NOTE, keys for the Start menu: Key: Escape 0 
+Monitor: the desktop fills the screen, 3840 × 2160

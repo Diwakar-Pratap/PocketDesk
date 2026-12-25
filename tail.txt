@@ -1,0 +1,250 @@
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/TrackpadView.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/Updates.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Web/WebPane.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/WindowView.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 Compiling\ PhoneUI.swift,\ Pointer.swift,\ Prefs.swift,\ Shell.swift,\ Theme.swift,\ TouchGesture.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/PhoneUI.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/Pointer.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/Prefs.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Shell.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Theme.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/TouchGesture.swift (in target 'PocketDesk' from project 'PocketDesk')
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/PhoneUI.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/Pointer.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/Prefs.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Shell.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+/Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Shell.swift:313:50: warning: 'where' only applies to the second pattern match in this 'case'
+        case "ArrowDown", "ArrowUp", "ArrowLeft" where !query.isEmpty, "ArrowRight" where !query.isEmpty:
+                                     ~~~~~~~~~~~ ^     ~~~~~~~~~~~~~~
+/Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Shell.swift:313:38: note: disambiguate by adding a line break between them if this is desired
+        case "ArrowDown", "ArrowUp", "ArrowLeft" where !query.isEmpty, "ArrowRight" where !query.isEmpty:
+                                     ^
+/Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Shell.swift:313:27: note: duplicate the 'where' on both patterns to check both patterns
+        case "ArrowDown", "ArrowUp", "ArrowLeft" where !query.isEmpty, "ArrowRight" where !query.isEmpty:
+                          ^~~~~~~~~
+                                    where !query.isEmpty
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Theme.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/TouchGesture.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 Compiling\ AppCatalog.swift,\ AppDelegate.swift,\ Builtin.swift,\ Contents.swift,\ ControlViewController.swift,\ Controls.swift,\ DesktopView.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/AppCatalog.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/App/AppDelegate.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Web/Builtin.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Web/Contents.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/ControlViewController.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Controls.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/DesktopView.swift (in target 'PocketDesk' from project 'PocketDesk')
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/AppCatalog.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/App/AppDelegate.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Web/Builtin.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Web/Contents.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/ControlViewController.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+/Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/ControlViewController.swift:117:40: warning: 'screens' was deprecated in iOS 16.0: Use UIApplication.shared.openSessions to find open sessions with scenes from other screens
+            print("Screens:", UIScreen.screens.map { "\(Int($0.bounds.width))x\(Int($0.bounds.height))" }.joined(separator: " "))
+                                       ^
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Controls.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/DesktopView.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+LinkAssetCatalog /Users/runner/work/PocketDesk/PocketDesk/Assets.xcassets (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-linkAssetCatalog --thinned /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app --plist-output /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/AppIcon76x76@2x~ipad.png (in target 'PocketDesk' from project 'PocketDesk')
+note: Emplaced /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Assets.car (in target 'PocketDesk' from project 'PocketDesk')
+note: Emplaced /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/AppIcon60x60@2x.png (in target 'PocketDesk' from project 'PocketDesk')
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for PocketDesk (in target 'PocketDesk' from project 'PocketDesk')
+
+SwiftDriver\ Compilation\ Requirements PocketDesk normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PocketDesk -Onone @/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -F /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-f45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-generated-files.hmap -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-own-target-headers.hmap -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-project-headers.hmap -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk-Swift.h -working-directory /Users/runner/work/PocketDesk/PocketDesk -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Info.plist /Users/runner/work/PocketDesk/PocketDesk/Generated/Info.plist (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-infoPlistUtility /Users/runner/work/PocketDesk/PocketDesk/Generated/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/assetcatalog_generated_info.plist -o /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Info.plist
+
+SwiftMergeGeneratedHeaders /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources/PocketDesk-Swift.h /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk-Swift.h (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-swiftHeaderTool -arch x86_64 /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk-Swift.h -o /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources/PocketDesk-Swift.h
+
+Copy /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftmodule (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftmodule /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftdoc (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftdoc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.abi.json (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.abi.json /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftsourceinfo (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftsourceinfo /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftCompile normal x86_64 Compiling\ FileStore.swift,\ FullScreenView.swift,\ HardwareMouse.swift,\ KeyCaptureView.swift,\ Motion.swift,\ PhoneApps.swift,\ PhoneData.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/FileStore.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/FullScreenView.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/HardwareMouse.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/KeyCaptureView.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Motion.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/PhoneApps.swift /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/PhoneData.swift (in target 'PocketDesk' from project 'PocketDesk')
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Core/FileStore.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/FullScreenView.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/HardwareMouse.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/KeyCaptureView.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Desktop/Motion.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/PhoneApps.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/PocketDesk/PocketDesk/Sources/Phone/PhoneData.swift (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+
+SwiftDriverJobDiscovery normal x86_64 Compiling TrackpadGesture.swift, TrackpadView.swift, Updates.swift, WebPane.swift, WindowView.swift, GeneratedAssetSymbols.swift (in target 'PocketDesk' from project 'PocketDesk')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling PhoneUI.swift, Pointer.swift, Prefs.swift, Shell.swift, Theme.swift, TouchGesture.swift (in target 'PocketDesk' from project 'PocketDesk')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling FileStore.swift, FullScreenView.swift, HardwareMouse.swift, KeyCaptureView.swift, Motion.swift, PhoneApps.swift, PhoneData.swift (in target 'PocketDesk' from project 'PocketDesk')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AppCatalog.swift, AppDelegate.swift, Builtin.swift, Contents.swift, ControlViewController.swift, Controls.swift, DesktopView.swift (in target 'PocketDesk' from project 'PocketDesk')
+
+SwiftDriver\ Compilation PocketDesk normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name PocketDesk -Onone @/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -F /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -c -j4 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-f45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/PocketDesk/PocketDesk/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-generated-files.hmap -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-own-target-headers.hmap -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-project-headers.hmap -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk-Swift.h -working-directory /Users/runner/work/PocketDesk/PocketDesk -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib normal (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.LinkFileList -install_name @rpath/PocketDesk.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.swiftmodule @/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk-linker-args.resp -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-ExecutorLinkFileList-normal-x86_64.txt (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    construct-stub-executor-link-file-list /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-ExecutorLinkFileList-normal-x86_64.txt
+note: Using stub executor library with Swift entry point. (in target 'PocketDesk' from project 'PocketDesk')
+
+Ld /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk normal (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-DebugDylibPath-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-DebugDylibInstallName-normal-x86_64.txt -Xlinker -filelist -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk-ExecutorLinkFileList-normal-x86_64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk.app-Simulated.xcent.der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk
+
+CopySwiftLibs /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib --scan-folder /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Frameworks --scan-folder /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PlugIns --scan-folder /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/SystemExtensions --scan-folder /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name PocketDesk --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier app.pocketdesk.PocketDesk --output /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app --target-triple x86_64-apple-ios17.0-simulator --binary-file /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk --dependency-file /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk_dependency_info.dat --stringsdata-file /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.SwiftFileList --metadata-file-list /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/Objects-normal/x86_64/PocketDesk.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-25 10:24:53.435 appintentsmetadataprocessor[2712:13275] Starting appintentsmetadataprocessor export
+2026-12-25 10:24:53.461 appintentsmetadataprocessor[2712:13275] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+AppIntentsSSUTraining (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Info.plist --temp-dir-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/ssu --bundle-id app.pocketdesk.PocketDesk --product-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app --extracted-metadata-path /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Metadata.appintents --metadata-file-list /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Intermediates.noindex/PocketDesk.build/Debug-iphonesimulator/PocketDesk.build/PocketDesk.DependencyMetadataFileList --source-file /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/Info.plist --archive-ssu-assets
+2026-12-25 10:24:53.529 appintentsnltrainingprocessor[2714:13279] Parsing options for appintentsnltrainingprocessor
+2026-12-25 10:24:53.530 appintentsnltrainingprocessor[2714:13279] Starting AppIntents SSU YAML Generation
+2026-12-25 10:24:53.577 appintentsnltrainingprocessor[2714:13279] No AppShortcuts found - Skipping.
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/PocketDesk.debug.dylib
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/__preview.dylib (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app/__preview.dylib
+
+CodeSign /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-RegisterExecutionPolicyException /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+Validate /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    builtin-validationUtility /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app (in target 'PocketDesk' from project 'PocketDesk')
+    cd /Users/runner/work/PocketDesk/PocketDesk
+    /usr/bin/touch -c /Users/runner/work/PocketDesk/PocketDesk/DerivedData/Build/Products/Debug-iphonesimulator/PocketDesk.app
+
+** BUILD SUCCEEDED **
+
+Monitor: check, built with iphonesimulator26.5, on -- iOS 26.5 --
+Monitor: the app has started
+Monitor: touches reach the phone, screen in its window: 26.5241 0.962567 79.5103 0.963554
+Monitor: typing 'notes' arrives
+Monitor: the desktop fills the phone
+Screen 2 power state set to off
+Screen 2 power state set to on
+Screen 2 geometry set to 1920x1080 (scale 1.0)
+Monitor: the desktop fills the screen, 1920 × 1080
+Monitor: typing 'Typed on a keyboard' arrives
+Monitor: NOTE, keys for the Start menu: Key: Escape 0 
+Screen 2 power state set to off
+Screen 2 power state set to off
+Screen 2 power state set to on
+Screen 2 geometry set to 3840x2160 (scale 1.0)
+Monitor: the desktop fills the screen, 3840 × 2160
+Monitor: the app has started
+Monitor: the desktop fills the screen, 3840 × 2160
+Screen 2 power state set to off

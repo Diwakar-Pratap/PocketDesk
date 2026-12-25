@@ -96,6 +96,14 @@ final class WebPane: UIView, PointerTarget, KeyTarget {
     /// While a built-in app starts, typing waits for it.
     var isStarting = false { didSet { pump() } }
     var wantsKeyboard: Bool { editable }
+    func findCaret(_ found: @escaping (CGRect?) -> Void) {
+        guard editable else { found(nil); return }
+        send(["t": "caret"]) { [weak self] r in
+            guard let self, let c = r["caret"] as? [Double], c.count == 2 else { found(nil); return }
+            let top = min(max(c[0], 0), 1) * self.bounds.height, end = min(max(c[1], 0), 1) * self.bounds.height
+            found(self.convert(CGRect(x: 0, y: top, width: 1, height: end - top), to: DesktopView.shared))
+        }
+    }
 
     init(configuration: WKWebViewConfiguration) {
         web = DeskWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: configuration)

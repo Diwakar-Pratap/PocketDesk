@@ -109,6 +109,7 @@ final class ControlViewController: UIViewController {
             // With a real keyboard attached the on-screen one would only cover the trackpad.
             self?.setKeyboard(want && GCKeyboard.coalesced == nil)
         }
+        DesktopView.shared.onKey = { [weak self] in self?.full.typed() }
         NotificationCenter.default.addObserver(self, selector: #selector(displaysChanged), name: Displays.changed, object: nil)
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.updateShade(); Displays.shared.look() } }
         registerMonitor()

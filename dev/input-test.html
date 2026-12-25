@@ -80,6 +80,9 @@ const tests = {
     await type('a'); ok('key events', l, ['keydown65KeyA', 'keypress', 'textInput', ...(chrome_ ? [] : ['beforeinput']), 'input', 'keyup']);
     await click(em); await type('a@b.co'); await key('Backspace'); ok('email field', em.value, 'a@b.c');
     await click(t); await type('one two'); await key('Enter'); await type('three'); ok('textarea', t.value, 'one two\nthree');
+    const line = async () => { const r = t.getBoundingClientRect(), c = (await send({ t: 'caret' })).caret; return c ? [c[0] * visualViewport.height - r.top, c[1] * visualViewport.height - r.top, r.height] : []; };
+    const second = await line(); await key('ArrowUp'); const first = await line(); await key('ArrowDown'); await key('End');
+    ok('the text cursor says where it is', first[0] >= 0 && second[0] > first[0] + 5 && second[1] > second[0] && second[1] <= second[2], true);
     await key('ArrowUp'); await type('!'); ok('arrow up', t.value, 'one t!wo\nthree');
     await key('Backspace', 2); ok('delete word', t.value, 'one wo\nthree');
     await send({ t: 'paste', text: 'P' }); ok('paste', t.value, 'one Pwo\nthree');

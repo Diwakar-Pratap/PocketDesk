@@ -36,6 +36,8 @@ final class DesktopView: UIView {
 
     /// Called when the desktop wants the phone's keyboard shown or hidden.
     var onKeyboardWanted: ((Bool) -> Void)?
+    /// Called after every key.
+    var onKey: (() -> Void)?
     /// Called by the taskbar's keyboard button.
     var onKeyboardToggle: () -> Void = {}
     /// True while fingers are used straight on the desktop. They need no pointer, but more room at the edges of windows.
@@ -281,9 +283,12 @@ final class DesktopView: UIView {
     }
 
     func isKeyTarget(_ t: KeyTarget) -> Bool { keyTarget === t }
+    /// Finds the text cursor, if there is one.
+    func findCaret(_ found: @escaping (CGRect?) -> Void) { if let keyTarget { keyTarget.findCaret(found) } else { found(nil) } }
     func refreshKeyboard() { onKeyboardWanted?(keyTarget?.wantsKeyboard ?? false) }
 
     func key(_ k: KeyStroke) {
+        defer { onKey?() }
         if let menu = overlay.subviews.last as? DeskMenu { _ = menu.handleKey(k); return }
         if let dialog = overlay.subviews.last as? DeskDialog {
             if let f = dialog.field, keyTarget === f, f.handleKey(k) { return }

@@ -108,6 +108,7 @@ final class DeskTextField: UIView, PointerTarget, KeyTarget {
     private var anchor = 0
     private var scrollX: CGFloat = 0
     var wantsKeyboard: Bool { true }
+    func findCaret(_ found: @escaping (CGRect?) -> Void) { found(convert(bounds, to: DesktopView.shared)) }
 
     override init(frame: CGRect) {
         super.init(frame: frame)

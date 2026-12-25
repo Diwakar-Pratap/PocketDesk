@@ -290,7 +290,7 @@
   function select(el, a, b, dir) { try { el.setSelectionRange(Math.min(a, b), Math.max(a, b), dir || (b < a ? 'backward' : 'forward')); } catch (e) {} }
 
   // ---- caret and selection. iOS only draws these for a touched field, so they are drawn here.
-  let host = null, layer = null, drawQueued = false, blink = 0;
+  let host = null, layer = null, drawQueued = false, blink = 0, caretBox = null;
   function overlay() {
     if (host && host.isConnected) return layer;
     host = document.createElement('div');
@@ -312,6 +312,7 @@
   }
   function draw() {
     drawQueued = false;
+    caretBox = null;
     clearInterval(blink);
     const el = active(), sel = getSelection();
     const field = isField(el) && canSelect(el);
@@ -356,6 +357,7 @@
     }
     if (caret && !S.quiet) {
       caret.width = 1.5;
+      caretBox = caret;
       const c = box(caret, el && getComputedStyle(el).caretColor.startsWith('rgb') ? getComputedStyle(el).caretColor : color, '1');
       // A page can also move the field or change its text without any event, so that is looked for between blinks.
       const where = () => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, field ? el.value.length : 0].join(); };
@@ -845,7 +847,15 @@
     return on ? { editable: editable(active()) } : {};
   }
 
-  const RUN = { move, down, up: release, scroll, leave, key, paste, pick, icon, state: (e) => attend(e, true), away: (e) => attend(e, false),
+  // How far down the window the text cursor is, so that the phone can keep it above its keyboard. A frame doesn't know its own place.
+  function caret() {
+    if (isFrame(active())) return {};
+    draw();
+    const v = visualViewport || { offsetTop: 0, height: innerHeight };
+    return caretBox ? { caret: [(caretBox.top - v.offsetTop) / v.height, (caretBox.top + caretBox.height - v.offsetTop) / v.height] } : {};
+  }
+
+  const RUN = { move, down, up: release, scroll, leave, key, paste, pick, icon, caret, state: (e) => attend(e, true), away: (e) => attend(e, false),
     exitFullscreen: () => { document.dispatchEvent(new CustomEvent('__pdexitfullscreen')); return {}; } };
   function process(e) {
     try {

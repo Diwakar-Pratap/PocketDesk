@@ -12,6 +12,12 @@ final class FullScreenView: UIView {
     private var keyboard: CGFloat = 0
     var row: CGFloat = 0 { didSet { if row != oldValue { setNeedsLayout() } } }
     private var covered: CGFloat { keyboard + row }
+    /// What the keyboard and its keys leave free.
+    var room: CGFloat { bounds.height - covered }
+    /// Where the text cursor was found last. Without one, the place last touched counts.
+    private var caret: CGRect?
+    private var asked: TimeInterval = 0
+    private var askAgain = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -28,7 +34,7 @@ final class FullScreenView: UIView {
         buttons.distribution = .fillEqually
         for b in [leave, keyboardButton!] { buttons.addArrangedSubview(b) }
         for v in [host, touch, buttons] as [UIView] { addSubview(v) }
-        touch.onPlace = { [weak self] in self?.reveal() }
+        touch.onPlace = { [weak self] in self?.follow() }
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoves), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
     }
     required init?(coder: NSCoder) { fatalError() }
@@ -70,7 +76,7 @@ final class FullScreenView: UIView {
         host.bounds = CGRect(origin: .zero, size: area.size)
         host.center = CGPoint(x: area.midX, y: area.midY)
         touch.frame = area
-        let s = CGSize(width: 44, height: 44 * 2 + 12), room = bounds.height - covered
+        let s = CGSize(width: 44, height: 44 * 2 + 12)
         buttons.frame = CGRect(x: right ? bounds.width - z + (z - s.width) / 2 : (a - s.width) / 2, y: max(4, (room - s.height) / 2), width: s.width, height: s.height)
         // While the phone is still turning, the desktop would be squeezed into an upright screen and its windows with it.
         if bounds.width > bounds.height || traitCollection.userInterfaceIdiom == .pad { take() }
@@ -84,14 +90,32 @@ final class FullScreenView: UIView {
         guard !isHidden else { return }
         setNeedsLayout()
         UIView.animate(withDuration: n.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25) { self.layoutIfNeeded() }
+        typed()
     }
 
-    /// Pushes the desktop up so that the place last touched stays above the keyboard.
+    /// A key may have moved the text cursor behind the keyboard.
+    func typed() { if !isHidden, covered > 0 { follow() } }
+
+    /// Finds the text cursor and keeps it in view. A page answers a little later, and one that hangs or was closed never does.
+    private func follow() {
+        let now = CACurrentMediaTime()
+        guard now - asked > 1 else { askAgain = true; return }
+        asked = now
+        DesktopView.shared.findCaret { [weak self] found in
+            guard let self, self.asked == now else { return }
+            self.asked = 0
+            self.caret = found
+            UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) { self.reveal() }
+            if self.askAgain { self.askAgain = false; self.follow() }
+        }
+    }
+
+    /// Pushes the desktop up so that the text cursor stays above the keyboard.
     private func reveal() {
         let desk = DesktopView.shared
         var up: CGFloat = 0
         if covered > 0, desk.superview === host, desk.bounds.height > 0 {
-            let at = desk.pointerLocation.y * host.bounds.height / desk.bounds.height
+            let at = (caret?.midY ?? desk.pointerLocation.y) * host.bounds.height / desk.bounds.height
             up = min(covered, max(0, at - (host.bounds.height - covered) * 0.45))
         }
         host.transform = CGAffineTransform(translationX: 0, y: -up)
@@ -146,7 +170,7 @@ final class TouchView: UIView {
     private func after() {
         DesktopView.shared.endTouch()
         used()
-        UIView.animate(withDuration: 0.2) { self.onPlace() }
+        onPlace()
     }
 
     /// Forgets the touches in progress.

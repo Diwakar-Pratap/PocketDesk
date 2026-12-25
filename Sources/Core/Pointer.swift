@@ -55,4 +55,9 @@ struct KeyStroke: Equatable {
     func handleKey(_ k: KeyStroke) -> Bool
     var wantsKeyboard: Bool { get }
     func focusChanged(_ focused: Bool)
+    /// Finds the text cursor, in the desktop's coordinates.
+    func findCaret(_ found: @escaping (CGRect?) -> Void)
+}
+extension KeyTarget {
+    func findCaret(_ found: @escaping (CGRect?) -> Void) { found(nil) }
 }

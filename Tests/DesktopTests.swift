@@ -405,8 +405,19 @@ final class PhoneScreenTests: DeskCase {
         type("Written on the phone")
         try await settle("Written on the phone", "document.querySelector('#text').value")
         try await shot("phone-full-keyboard", of: vc.view)
-        let top = vc.view.keyboardLayoutGuide.layoutFrame.minY
-        if top < vc.view.bounds.height - 60 { XCTAssertLessThan(desk.convert(desk.pointerLocation, to: vc.view).y, top) }
+        // The text cursor is in the first line, although the finger was near the last. Later lines may not go behind the keyboard either.
+        func line() async -> CGRect? {
+            let r: CGRect? = await withCheckedContinuation { c in desk.findCaret { c.resume(returning: $0) } }
+            return r.map { self.desk.convert($0, to: vc.view) }
+        }
+        func inView() async -> Bool { await line().map { $0.minY >= 0 && $0.maxY <= vc.full.room } ?? false }
+        XCTAssertLessThan(vc.full.room, vc.view.bounds.height - 40)
+        try await until("the line being typed to be in view") { await inView() }
+        for _ in 0..<9 { type("\n"); try await pause(0.05) }
+        type("The last line")
+        try await until("the last line") { try await value("document.querySelector('#text').value.endsWith('The last line')") == "true" }
+        try await until("the last line to be in view") { await inView() }
+        try await shot("phone-full-typing", of: vc.view)
         vc.setKeyboard(false)
 
         // A connected monitor takes the desktop, and the phone becomes the trackpad.

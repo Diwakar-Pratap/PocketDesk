@@ -320,13 +320,14 @@ final class PhoneScreenTests: DeskCase {
         XCTAssertGreaterThan(pad.frame.height, 150)
         click(button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: desk))
         XCTAssertFalse(keys.showsKeyboard)
+        try await until("the whole trackpad again") { pad.frame == self.phone.view.bounds }
 
         phone.setFull(true)
         XCTAssertFalse(phone.isFull, "the desktop is on the monitor")
         Displays.shared.detach(monitor)
         try await until("the small desktop") { desk.bounds.size == CGSize(width: 1600, height: 900) && desk.window != nil }
-        XCTAssertLessThan(pad.frame.height, phone.view.bounds.height * 0.7)
-        XCTAssertFalse(button.isHidden == false)
+        try await until("the smaller trackpad") { pad.frame.height < self.phone.view.bounds.height * 0.7 }
+        XCTAssertEqual(desk.taskbar.keyboard?.isHidden, true)
     }
 
     func testTheDesktopFillsThePhoneAndIsUsedWithFingers() async throws {
@@ -356,6 +357,7 @@ final class PhoneScreenTests: DeskCase {
             g.ended([finger], time + (hold || slide != nil ? 1.2 : 0.1))
             try await pause(0.05)
         }
+        for i in all(DesktopIcon.self, in: desk) { XCTAssertTrue(desk.workArea.contains(i.convert(i.bounds, to: desk)), "\(i.app.name) is out of reach") }
         // One tap opens an app.
         try await touchAt(middle(try XCTUnwrap(all(DesktopIcon.self, in: desk).first { $0.app.id == "notes" })))
         let w = try XCTUnwrap(desk.active)

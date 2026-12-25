@@ -94,6 +94,7 @@ final class DesktopView: UIView {
         guard laidOut != [bounds.size, workArea.size] else { return }
         laidOut = [bounds.size, workArea.size]
         for w in windows { w.applyState() }
+        buildIcons()
     }
     private var laidOut: [CGSize] = []
 

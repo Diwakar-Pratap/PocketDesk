@@ -15,14 +15,13 @@ final class TrackpadView: UIView {
         super.init(frame: frame)
         isMultipleTouchEnabled = true
         backgroundColor = UIColor(white: 0.09, alpha: 1)
-        layer.cornerRadius = 22
         layer.cornerCurve = .continuous
-        layer.borderWidth = 1
         layer.borderColor = UIColor(white: 1, alpha: 0.09).cgColor
         isAccessibilityElement = true
         accessibilityLabel = "Trackpad"
         accessibilityTraits = .allowsDirectInteraction
         gesture.emit = { [weak self] in self?.perform($0) }
+        frameIt()
     }
     required init?(coder: NSCoder) { fatalError() }
 
@@ -45,13 +44,15 @@ final class TrackpadView: UIView {
         case .stopFling: pacer.stopFling()
         case let .swipe(d):
             if vibrate { tap.impactOccurred() }
-            switch d {
-            case .up: desk.toggleOverview()
-            case .down: desk.showDesktop()
-            case .left: desk.cycleWindows(back: false)
-            case .right: desk.cycleWindows(back: true)
-            }
+            desk.swiped(d)
         }
+    }
+
+    /// Filling the whole phone, it has no edges to show.
+    var isWhole = false { didSet { frameIt() } }
+    private func frameIt() {
+        layer.cornerRadius = isWhole ? 0 : 22
+        layer.borderWidth = isWhole ? 0 : 1
     }
 
     // MARK: Touches

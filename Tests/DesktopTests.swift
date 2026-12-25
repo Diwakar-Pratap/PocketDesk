@@ -108,12 +108,12 @@ import WebKit
         XCTFail("\(expr) should become \"\(want)\" but stays \"\(got)\". Focus is on \(focus).", line: line)
     }
 
-    func shot(_ name: String) async throws {
+    func shot(_ name: String, of view: UIView? = nil) async throws {
         try await pause(0.6)
-        let f = UIGraphicsImageRendererFormat()
-        f.scale = 1
-        let img = UIGraphicsImageRenderer(size: desk.bounds.size, format: f).image { _ in
-            desk.drawHierarchy(in: desk.bounds, afterScreenUpdates: true)
+        let f = UIGraphicsImageRendererFormat(), v = view ?? desk
+        f.scale = view == nil ? 1 : 2
+        let img = UIGraphicsImageRenderer(size: v.bounds.size, format: f).image { _ in
+            v.drawHierarchy(in: v.bounds, afterScreenUpdates: true)
         }
         let a = XCTAttachment(image: img)
         a.name = name
@@ -290,6 +290,136 @@ final class WindowTests: DeskCase {
 }
 
 /// Real WebKit pages, driven only through the desktop pointer and keyboard.
+/// What the phone itself shows.
+final class PhoneScreenTests: DeskCase {
+    private var phone: ControlViewController {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.windows.first?.rootViewController as? ControlViewController }.first!
+    }
+    private func all<T: UIView>(_ type: T.Type, in v: UIView) -> [T] { v.subviews.flatMap { [$0 as? T].compactMap { $0 } + all(type, in: $0) } }
+    private func seen(_ v: UIView) -> Bool { sequence(first: v, next: \.superview).allSatisfy { !$0.isHidden && $0.alpha > 0 } }
+
+    func testWithAMonitorThePhoneIsOnlyATrackpad() async throws {
+        let pad = try XCTUnwrap(all(TrackpadView.self, in: phone.view).first), keys = try XCTUnwrap(all(KeyCaptureView.self, in: phone.view).first)
+        XCTAssertFalse(all(UIButton.self, in: phone.view).filter(seen).isEmpty)
+        try await shot("phone-alone", of: phone.view)
+        let monitor = DesktopHostView(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        Displays.shared.attach(monitor, .main)
+        defer { Displays.shared.detach(monitor) }
+        try await until("the trackpad to fill the phone") { pad.frame == self.phone.view.bounds }
+        XCTAssertEqual(all(UIButton.self, in: phone.view).filter(seen).map { $0.accessibilityLabel ?? "?" }, [])
+        XCTAssertTrue(phone.prefersStatusBarHidden)
+        try await shot("phone-monitor", of: phone.view)
+
+        // The keyboard is called from the monitor.
+        let button = try XCTUnwrap(desk.taskbar.keyboard)
+        XCTAssertFalse(button.isHidden)
+        click(button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: desk))
+        XCTAssertTrue(keys.showsKeyboard)
+        try await pause(1)
+        try await shot("phone-monitor-keyboard", of: phone.view)
+        XCTAssertGreaterThan(pad.frame.height, 150)
+        click(button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: desk))
+        XCTAssertFalse(keys.showsKeyboard)
+
+        phone.setFull(true)
+        XCTAssertFalse(phone.isFull, "the desktop is on the monitor")
+        Displays.shared.detach(monitor)
+        try await until("the small desktop") { desk.bounds.size == CGSize(width: 1600, height: 900) && desk.window != nil }
+        XCTAssertLessThan(pad.frame.height, phone.view.bounds.height * 0.7)
+        XCTAssertFalse(button.isHidden == false)
+    }
+
+    func testTheDesktopFillsThePhoneAndIsUsedWithFingers() async throws {
+        let vc = phone, touch = vc.full.touch, g = touch.gesture
+        vc.setFull(true)
+        defer { vc.setFull(false) }
+        try await until("the phone to turn") { vc.view.bounds.width > vc.view.bounds.height && desk.superview === vc.full.host }
+        try await pause(0.5)
+        XCTAssertGreaterThan(vc.full.host.frame.width, vc.view.bounds.width * 0.8)
+        XCTAssertEqual(vc.full.host.frame.height, vc.view.bounds.height, accuracy: 25)
+        XCTAssertEqual(desk.bounds.height, 600, accuracy: 20)
+        var time = 0.0, finger = 0
+        /// A place on the desktop, as the finger finds it.
+        func on(_ p: CGPoint) -> CGPoint { touch.convert(p, from: desk) }
+        func middle(_ v: UIView) -> CGPoint { v.convert(CGPoint(x: v.bounds.midX, y: v.bounds.midY), to: desk) }
+        func touchAt(_ p: CGPoint, hold: Bool = false, slide: CGVector? = nil) async throws {
+            desk.byTouch = true
+            time += 2; finger += 1
+            g.began(finger, on(p), time)
+            if hold { g.held(time + 0.5) }
+            if let d = slide {
+                for i in 1...12 {
+                    g.moved([(finger, CGPoint(x: on(p).x + d.dx * CGFloat(i) / 12, y: on(p).y + d.dy * CGFloat(i) / 12))], time + 0.5 + Double(i) * 0.02)
+                    try await pause(0.02)
+                }
+            }
+            g.ended([finger], time + (hold || slide != nil ? 1.2 : 0.1))
+            try await pause(0.05)
+        }
+        // One tap opens an app.
+        try await touchAt(middle(try XCTUnwrap(all(DesktopIcon.self, in: desk).first { $0.app.id == "notes" })))
+        let w = try XCTUnwrap(desk.active)
+        XCTAssertEqual(w.app.id, "notes")
+        pane = (w.content as? BuiltinContent)?.pane
+        try await until("the app") { try await value("!!document.querySelector('#text')") == "true" }
+        try await pause(0.6)
+        XCTAssertTrue(desk.bounds.contains(w.frame))
+        try await shot("phone-full", of: vc.view)
+
+        // Sliding on the title bar moves the window, by as much as the finger moved.
+        let k = desk.bounds.height / desk.frame.height, before = w.frame
+        try await touchAt(CGPoint(x: before.midX, y: before.minY + 18), slide: CGVector(dx: 30, dy: 12))
+        XCTAssertEqual(w.frame.minX, before.minX + 30 * k, accuracy: 3)
+        XCTAssertEqual(w.frame.minY, before.minY + 12 * k, accuracy: 3)
+
+        // Holding opens the menu, and a tap elsewhere closes it.
+        try await touchAt(CGPoint(x: desk.bounds.width - 20, y: 20), hold: true)
+        try await until("the desktop's menu") { !all(DeskMenu.self, in: desk).isEmpty }
+        try await touchAt(CGPoint(x: desk.bounds.width - 20, y: desk.workArea.maxY - 20))
+        try await until("the menu to close") { all(DeskMenu.self, in: desk).isEmpty }
+
+        // Where text goes stays above the keyboard.
+        vc.setKeyboard(false)
+        try await touchAt(try await at("#text", 0.5, 0.9))
+        try await until("the keyboard to be wanted") { pane.wantsKeyboard }
+        vc.setKeyboard(true)
+        try await pause(1.2)
+        type("Written on the phone")
+        try await settle("Written on the phone", "document.querySelector('#text').value")
+        try await shot("phone-full-keyboard", of: vc.view)
+        let top = vc.view.keyboardLayoutGuide.layoutFrame.minY
+        if top < vc.view.bounds.height - 60 { XCTAssertLessThan(desk.convert(desk.pointerLocation, to: vc.view).y, top) }
+        vc.setKeyboard(false)
+
+        // A connected monitor takes the desktop, and the phone becomes the trackpad.
+        let monitor = DesktopHostView(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        Displays.shared.attach(monitor, .main)
+        XCTAssertFalse(vc.isFull)
+        XCTAssertTrue(desk.superview === monitor)
+        Displays.shared.detach(monitor)
+        try await until("the phone upright again") { vc.view.bounds.height > vc.view.bounds.width }
+        XCTAssertEqual(desk.bounds.size, CGSize(width: 1600, height: 900))
+    }
+
+    func testAFingerScrollsAPage() async throws {
+        let vc = phone, touch = vc.full.touch
+        vc.setFull(true)
+        defer { vc.setFull(false) }
+        try await until("the phone to turn") { desk.superview === vc.full.host }
+        pane = (desk.open(id: "settings")?.content as? BuiltinContent)?.pane
+        try await until("the app") { try await value("!!document.querySelector('.sw')") == "true" }
+        try await pause(0.6)
+        desk.byTouch = true
+        let p = touch.convert(CGPoint(x: desk.active!.frame.midX, y: desk.active!.frame.midY + 60), from: desk)
+        let moved = "[...document.querySelectorAll('*'), document.scrollingElement].reduce((a, e) => Math.max(a, e.scrollTop), 0)"
+        try await check(moved, "0")
+        touch.gesture.began(1, p, 0)
+        for i in 1...15 { touch.gesture.moved([(1, CGPoint(x: p.x, y: p.y - CGFloat(i) * 6))], Double(i) * 0.02); try await pause(0.02) }
+        touch.gesture.ended([1], 2)
+        try await until("the page to follow the finger") { (Double(try await value(moved)) ?? 0) > 40 }
+    }
+}
+
 final class WebInputTests: DeskCase {
     private func page(_ body: String, viewport: String? = "width=device-width", size: CGSize = CGSize(width: 900, height: 640)) async throws {
         let app = DeskApp(id: "viewer", name: "Test", kind: .viewer, url: nil, symbol: "doc", color: "#64748B")

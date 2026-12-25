@@ -13,6 +13,9 @@ final class Taskbar: UIView, PointerTarget {
     private let battery = UIImageView()
     private let network = UIImageView()
     private var overview: DeskButton?
+    private(set) var keyboard: DeskButton?
+    /// With a monitor the phone shows nothing but the trackpad, so its keyboard is called from here.
+    var hasKeyboardButton = false { didSet { keyboard?.isHidden = !hasKeyboardButton; setNeedsLayout() } }
     private var timer: Timer?
     private let monitor = NWPathMonitor()
     private var path: NWPath?
@@ -78,6 +81,11 @@ final class Taskbar: UIView, PointerTarget {
         let o = DeskButton(symbol: "rectangle.3.group", size: 16) { DesktopView.shared.toggleOverview() }
         addSubview(o)
         overview = o
+        keyboard?.removeFromSuperview()
+        let k = DeskButton(symbol: "keyboard", size: 14) { DesktopView.shared.onKeyboardToggle() }
+        k.isHidden = !hasKeyboardButton
+        addSubview(k)
+        keyboard = k
 
         apps.forEach { $0.removeFromSuperview() }
         apps = []
@@ -128,7 +136,7 @@ final class Taskbar: UIView, PointerTarget {
         let s = px(42), y = (bounds.height - s) / 2, gap = px(4)
         let count = CGFloat(apps.count + 2)
         let total = count * s + (count - 1) * gap
-        let trayLeft = bounds.width - px(250)
+        let trayLeft = bounds.width - px(hasKeyboardButton ? 280 : 250)
         var x = max(px(8), min((bounds.width - total) / 2, trayLeft - total))
         for v in [start as UIView, overview].compactMap({ $0 }) + apps {
             v.frame = CGRect(x: x, y: y, width: s, height: s)
@@ -140,6 +148,7 @@ final class Taskbar: UIView, PointerTarget {
         battery.frame = CGRect(x: r - px(130), y: 0, width: px(30), height: bounds.height)
         status.frame = CGRect(x: r - px(174), y: 0, width: px(40), height: bounds.height)
         network.frame = CGRect(x: r - px(204), y: 0, width: px(26), height: bounds.height)
+        keyboard?.frame = CGRect(x: r - px(250), y: y, width: s, height: s)
     }
 }
 

@@ -137,6 +137,85 @@ final class TrackpadGestureTests: XCTestCase {
     }
 }
 
+final class TouchGestureTests: XCTestCase {
+    private var g = TouchGesture()
+    private var out: [TouchGesture.Action] = []
+
+    override func setUp() {
+        g = TouchGesture()
+        out = []
+        g.emit = { [unowned self] a in if a != .stopFling { self.out.append(a) } }
+    }
+
+    private let a = CGPoint(x: 100, y: 100)
+    private func slide(_ id: Int, by d: CGVector, at t: TimeInterval) {
+        for i in 1...10 { g.moved([(id, CGPoint(x: a.x + d.dx * CGFloat(i) / 10, y: a.y + d.dy * CGFloat(i) / 10))], t + Double(i) * 0.016) }
+    }
+
+    func testATapClicksWhereTheFingerIs() {
+        g.began(1, a, 0); g.moved([(1, CGPoint(x: 103, y: 98))], 0.05); g.ended([1], 0.1)
+        XCTAssertEqual(out, [.point(a), .click])
+    }
+
+    func testASecondTapNearbyCountsAsTheSamePlace() {
+        g.began(1, a, 0); g.ended([1], 0.08)
+        g.began(2, CGPoint(x: 112, y: 91), 0.2); g.ended([2], 0.28)
+        XCTAssertEqual(out, [.point(a), .click, .point(a), .click])
+        g.began(3, CGPoint(x: 112, y: 91), 1.5)
+        XCTAssertEqual(out.last, .point(CGPoint(x: 112, y: 91)))
+    }
+
+    func testSlidingScrollsWithTheFinger() {
+        g.began(1, a, 0); slide(1, by: CGVector(dx: 0, dy: -100), at: 0); g.ended([1], 0.17)
+        var y: CGFloat = 0, flung = false
+        for x in out.dropFirst() {
+            switch x {
+            case let .scroll(_, d): y += d
+            case let .fling(_, v): flung = v > 0
+            default: XCTFail("\(x)")
+            }
+        }
+        XCTAssertEqual(y, 90, accuracy: 1)
+        XCTAssertTrue(flung)
+    }
+
+    func testATitleBarFollowsTheFinger() {
+        g.grabs = { _ in true }
+        g.began(1, a, 0); slide(1, by: CGVector(dx: 50, dy: 20), at: 0); g.ended([1], 0.3)
+        XCTAssertEqual(Array(out.prefix(2)), [.point(a), .press])
+        XCTAssertEqual(Array(out.suffix(2)), [.point(CGPoint(x: 150, y: 120)), .release])
+    }
+
+    func testHoldingOpensTheMenuOrStartsADrag() {
+        g.began(1, a, 0); g.held(0.42); g.ended([1], 0.7)
+        XCTAssertEqual(out, [.point(a), .ready, .rightClick])
+        out = []
+        g.began(2, a, 2); g.held(2.42); slide(2, by: CGVector(dx: 40, dy: 0), at: 2.5); g.ended([2], 2.9)
+        XCTAssertEqual(Array(out.prefix(3)), [.point(a), .ready, .press])
+        XCTAssertEqual(out.last, .release)
+    }
+
+    func testTwoAndThreeFingers() {
+        let b = CGPoint(x: 160, y: 100), c = CGPoint(x: 220, y: 100)
+        g.began(1, a, 0); g.began(2, b, 0.02); g.held(0.42); g.ended([1], 0.1); g.ended([2], 0.12)
+        XCTAssertEqual(out, [.point(a), .rightClick])
+        out = []
+        g.began(3, a, 1); g.began(4, b, 1.01); g.began(5, c, 1.02)
+        for i in 1...10 {
+            let y = 100 - CGFloat(i) * 8
+            g.moved([(3, CGPoint(x: a.x, y: y)), (4, CGPoint(x: b.x, y: y)), (5, CGPoint(x: c.x, y: y))], 1.02 + Double(i) * 0.016)
+        }
+        g.ended([3, 4, 5], 1.3)
+        XCTAssertEqual(out, [.point(a), .swipe(.up)])
+    }
+
+    func testCancelLetsGo() {
+        g.grabs = { _ in true }
+        g.began(1, a, 0); slide(1, by: CGVector(dx: 50, dy: 0), at: 0); g.cancel()
+        XCTAssertEqual(out.last, .release)
+    }
+}
+
 final class AddressTests: XCTestCase {
     func testWhatIsTypedInTheAddressBar() {
         Prefs.shared.searchEngine = "google"

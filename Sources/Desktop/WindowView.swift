@@ -40,6 +40,7 @@ final class WindowView: UIView, PointerTarget {
             guard isFullscreen != oldValue else { return }
             applyState()
             DesktopView.shared.stateChanged()
+            if isFullscreen { DesktopView.shared.toast("To leave full screen, press Escape or swipe down with three fingers") }
         }
     }
     var isActive = false { didSet { paint() } }
@@ -229,7 +230,7 @@ final class WindowView: UIView, PointerTarget {
     }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        let grow = state == .normal && !isFullscreen ? -px(4) : 0
+        let grow = state == .normal && !isFullscreen ? -px(DesktopView.shared.byTouch ? 14 : 4) : 0
         return bounds.insetBy(dx: grow, dy: grow).contains(point)
     }
 
@@ -238,6 +239,8 @@ final class WindowView: UIView, PointerTarget {
         if !edges(at: point).isEmpty { return self }
         return super.hitTest(point, with: event) ?? self
     }
+
+    func grabs(at p: CGPoint) -> Bool { !edges(at: p).isEmpty || (p.y < barHeight && !isFullscreen) }
 
     func cursor(at p: CGPoint) -> CursorKind {
         let e = edges(at: p)

@@ -102,11 +102,10 @@ use_it() {
   : "${TMPDIR:=/tmp}"; swiftc -o "$TMPDIR/mouse" .github/mouse.swift
   wide=$(( $(sips -g pixelWidth "out/shots/$name-phone.png" | awk '/pixelWidth/ {print $2}') / 3 ))
   tall=$(( $(sips -g pixelHeight "out/shots/$name-phone.png" | awk '/pixelHeight/ {print $2}') / 3 ))
-  local low=$(( tall - 66 )) # The row of buttons
   finger 200 560 -70 60 # Slides across the trackpad.
   picture slide
   light
-  finger 45 $low # Start
+  press 'key code 53 using control down' # Ctrl+Escape opens the Start menu.
   picture start
   screencapture -x "out/shots/$name-mac.png"
   press 'keystroke "notes"'
@@ -119,7 +118,7 @@ use_it() {
   choose Device "Rotate Right"
   choose I/O Keyboard "Connect Hardware Keyboard" # Takes the keyboard away, so the phone has to show its own.
   light
-  finger $(( wide - 45 )) $low # Keyboard
+  finger 200 300 # A click, in case that brings the keyboard.
   phone_picture keyboard
   choose Device "Rotate Left"
   phone_picture landscape-keyboard
@@ -142,6 +141,11 @@ whole() {
   [ -d "$SIMULATOR" ] && use_it
   monitor off
   phone_picture unplugged
+  if [ -d "$SIMULATOR" ]; then
+    finger $(( wide - 70 )) 84 # Full screen
+    phone_picture full
+    start_app
+  fi
   monitor 3840x2160
   picture 4k
   start_app # Now with the monitor already connected.

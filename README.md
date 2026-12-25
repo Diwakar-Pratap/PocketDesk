@@ -48,9 +48,11 @@ With a free Apple Account the app stops opening after 7 days until it is install
 
 ## Use it
 
-Open PocketDesk, then plug in the monitor. Without a monitor you get a small live desktop on the phone to try it.
+### With a monitor
 
-| On the phone | Does |
+Open PocketDesk, then plug in the monitor. The phone's whole screen becomes the trackpad.
+
+| On the trackpad | Does |
 | --- | --- |
 | Slide one finger | Moves the pointer |
 | Tap / two-finger tap | Click / right-click |
@@ -59,9 +61,25 @@ Open PocketDesk, then plug in the monitor. Without a monitor you get a small liv
 | Swipe three fingers up / down | All windows / show the desktop |
 | Swipe three fingers left or right | Switches window |
 
-With a monitor connected, you can also hold the phone sideways for a wider trackpad.
+The keyboard opens when you click where you can type, or with the keyboard button on the monitor's taskbar. You can also hold the phone sideways for a wider trackpad.
 
 While a monitor is connected, the phone's screen goes black after 30 seconds without a touch, to save its battery. The trackpad still works in the dark, and a touch lights the phone up again. You can turn this off in Settings on the desktop.
+
+### Without a monitor
+
+The phone shows a small live desktop with the trackpad below it. Tap **Full screen**, or the small desktop itself, to use it over the whole phone, held sideways:
+
+| On the full-screen desktop | Does |
+| --- | --- |
+| Tap | Clicks there |
+| Slide one finger | Scrolls, or moves a window by its title bar |
+| Hold and let go | Right-click |
+| Hold, then slide | Drags |
+| Swipe three fingers up / down | All windows / show the desktop |
+
+The two buttons beside the desktop leave full screen and open the keyboard. If you plug in a monitor, the desktop moves there.
+
+### Keyboard and mouse
 
 Keyboard shortcuts are listed in PocketDesk's Settings. For a Bluetooth or USB mouse, turn on **Settings > Accessibility > Touch > AssistiveTouch**.
 

@@ -35,6 +35,10 @@ final class DesktopView: UIView {
 
     /// Called when the desktop wants the phone's keyboard shown or hidden.
     var onKeyboardWanted: ((Bool) -> Void)?
+    /// Called by the taskbar's keyboard button.
+    var onKeyboardToggle: () -> Void = {}
+    /// True while fingers are used straight on the desktop. They need no pointer, but more room at the edges of windows.
+    var byTouch = false { didSet { if byTouch != oldValue { cursorView.isHidden = byTouch } } }
 
     private override init(frame: CGRect) {
         super.init(frame: frame)
@@ -183,7 +187,8 @@ final class DesktopView: UIView {
 
     /// What lies under the pointer can change while it rests, for example when a window closes.
     private func recheckPointer() {
-        guard !recheckQueued else { return }
+        // A finger that has gone points at nothing.
+        guard !recheckQueued, !byTouch else { return }
         recheckQueued = true
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -220,6 +225,29 @@ final class DesktopView: UIView {
     func click(_ b: PointerButton = .left, mods: KeyMods = []) {
         button(b, down: true, mods: mods)
         button(b, down: false, mods: mods)
+    }
+
+    /// After a touch, nothing on the desktop itself should stay lit. Pages keep it, as they may have a menu open there.
+    func endTouch() {
+        guard byTouch, captured == nil, let h = hovered, !(h is WebPane) else { return }
+        hovered = nil
+        h.pointer(PointerEvent(phase: .exit, location: pointerLocation))
+    }
+
+    /// Whether a finger sliding from here takes hold of a window, by its title bar or an edge.
+    func grabs(at p: CGPoint) -> Bool {
+        guard let w = target(at: p) as? WindowView else { return false }
+        return w.grabs(at: w.convert(p, from: self))
+    }
+
+    /// Three fingers.
+    func swiped(_ d: TrackpadGesture.Direction) {
+        switch d {
+        case .up: toggleOverview()
+        case .down: if let a = active, a.isFullscreen, !a.isMinimized { a.content.leaveFullscreen() } else { showDesktop() }
+        case .left: cycleWindows(back: false)
+        case .right: cycleWindows(back: true)
+        }
     }
 
     func scroll(_ d: CGVector, mods: KeyMods = []) {
@@ -702,7 +730,8 @@ final class DesktopIcon: UIView, PointerTarget {
         case .exit: hovering = false
         case .down: DesktopView.shared.select(self)
         case .up:
-            if e.button == .left, e.clicks == 2 { DesktopView.shared.open(app) }
+            // Phones open an app with a single tap.
+            if e.button == .left, e.clicks == 2 || (DesktopView.shared.byTouch && e.clicks == 1) { DesktopView.shared.open(app) }
             if e.button == .right { DesktopView.shared.showMenu(appMenu(app), at: e.location) }
         case .scroll: break
         }
